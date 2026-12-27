@@ -1330,7 +1330,7 @@ window.addEventListener("DOMContentLoaded",function(){
 "use strict";
 window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Erro: "+(e.message||"desconhecido");clearTimeout(b._hideT);b._hideT=setTimeout(function(){b.style.display="none";},7000);}});
 function $(id){return document.getElementById(id);}
-function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function clamp(v,a,b){v=+v;if(!isFinite(v))return a;return Math.max(a,Math.min(b,v));}
 /* transições em relógio de parede: decisão/corner/resultado duram
    o mesmo em 60fps ou 2fps — acumular dt com teto pendurava a
    decisão por dezenas de segundos em aparelho sofrendo */
@@ -1501,7 +1501,7 @@ var EQUIP=[
  {id:"colete",name:"Protetor de tronco",desc:"+55 de vida, −5% dano",cost:850}
 ];
 /* lateral com teto: compra única, no máximo 3 ativos ao mesmo tempo */
-function equipActive(id){return !!G.equip[id]&&G.equipOn[id]!==false;}
+function equipActive(id){return !!(G.equip&&G.equip[id])&&(!G.equipOn||G.equipOn[id]!==false);}
 function equipCount(){return EQUIP.filter(function(e){return equipActive(e.id);}).length;}
 var MAX_LVL=8;
 /* lutador fantasma: o jogo aprende o estilo do jogador luta a luta */
@@ -1700,12 +1700,34 @@ var PHASE_NAMES=["Oitavas","Quartas","Semifinal","Final"];
 var PHASE_PRIZE=[1,1.35,1.8,2.4];
 var R16_PAIRS=[[-1,0],[1,7],[2,8],[3,9],[4,10],[5,11],[12,13],[6,14]];
 var CHALLENGERS=[6,5,12,13,4,11,3,10,24,25,22,19,17,15]; /* fila de desafiantes do cinturão */
+/* id de entrante pode vir de save antigo como nome ("Otávio")
+   ou fora da lista: resolve pelo nome e nunca derruba a tela.
+   Sem lutador/vencedor ainda (null/undefined/"") continua null
+   ("A definir") — nunca converter antes: +null e +"" viram 0
+   e apontariam pro oponente de índice 0. */
+function entrantId(id){
+ if(id===null||id===undefined||id==="")return null;
+ if(id===-1||id==="-1")return -1;
+ if(typeof id==="string"){
+  for(var i=0;i<OPPONENTS.length;i++)
+   if(OPPONENTS[i].name===id)return i;
+  id=+id;
+ }
+ id=Math.round(+id);
+ return (id>=0&&id<OPPONENTS.length)?id:null;
+}
 function entrantName(id){
+ id=entrantId(id);
  if(id===-1)return G.fighterName||"Você";
- if(id==null||id<-1)return "A definir";
+ if(id==null)return "A definir";
  var o=OPPONENTS[id];return o.name+(o.nick?" “"+o.nick+"”":"");
 }
-function entrantPower(id){return id===-1?68:(OPPONENTS[id].power||60);}
+function entrantPower(id){
+ id=entrantId(id);
+ if(id===-1)return 68;
+ if(id==null)return 60;
+ return OPPONENTS[id].power||60;
+}
 function pushNews(text){
  if(!G.tourney)return;
  G.tourney.news.push(text);
@@ -1796,7 +1818,7 @@ function artName(o){return art(o)+" "+o.name;}
 function doName(o){return (isFem(o)?"da ":"do ")+o.name;}
 function noName(o){return (isFem(o)?"na ":"no ")+o.name;}
 function proName(o){return (isFem(o)?"pra ":"pro ")+o.name;}
-function entrantObj(id){return id===-1?meG():(OPPONENTS[id]||null);}
+function entrantObj(id){id=entrantId(id);return id===-1?meG():(id==null?null:OPPONENTS[id]);}
 var ADJ_FEM={"campeão":"campeã",lutador:"lutadora",vencedor:"vencedora",
  rei:"rainha",dono:"dona",filho:"filha",menino:"menina",parceiro:"parceira",
  novato:"novata",bobo:"boba",moleque:"moleca",herdeiro:"herdeira",
@@ -1953,8 +1975,9 @@ function contractOffer(oppId,from,meetingsDone){
  return G.contract;
 }
 function contractSeriesText(oppId){
- var b=G.rivalBook[oppId]||{w:0,l:0};
- return "tu "+(b.w||0)+" × "+(b.l||0)+" "+OPPONENTS[oppId].name;
+ oppId=entrantId(oppId);
+ var b=(G.rivalBook&&oppId!=null&&G.rivalBook[oppId])||{w:0,l:0};
+ return "tu "+(b.w||0)+" × "+(b.l||0)+" "+entrantName(oppId);
 }
 /* eliminado: a edição continua sem ti e coroa um campeão justo */
 function simRestOfEdition(){
@@ -1972,7 +1995,7 @@ function simRestOfEdition(){
  return fin?fin.w:null;
 }
 function seedContractAdjustment(o){
- var bk=G.rivalBook[G.exMode.oppId];G.rematchAdj=null;
+ var bk=(G.rivalBook&&G.exMode)?G.rivalBook[entrantId(G.exMode.oppId)]:null;G.rematchAdj=null;
  if(!bk||(bk.w+bk.l)===0)return;
  if(bk.lastWin&&bk.topKind&&ADAPT_PLANS[bk.topKind]&&(bk.topShare||0)>=.22){
   var plan=ADAPT_PLANS[bk.topKind];
@@ -2004,11 +2027,14 @@ function playerMatch(){
  return G.tourney.matches[G.tourney.round][0];
 }
 function currentOppId(){
- if(G.gp&&G.gp.active){var gm=gpMatch();return gm?gm.b:0;}
- if(G.champion)return G.challengerId;
- var m=playerMatch();return m?m.b:0;
+ var id;
+ if(G.gp&&G.gp.active){var gm=gpMatch();id=gm?gm.b:0;}
+ else if(G.champion)id=G.challengerId;
+ else{var m=playerMatch();id=m?m.b:0;}
+ id=entrantId(id);
+ return (id==null||id<0)?0:id;
 }
-function opp(){if(G.watching&&G.watchB)return G.watchB;if(G.ghostFight&&G.ghostOpp)return G.ghostOpp;if(G.exFight&&G.exOpp)return G.exOpp;return OPPONENTS[currentOppId()];}
+function opp(){if(G.watching&&G.watchB)return G.watchB;if(G.ghostFight&&G.ghostOpp)return G.ghostOpp;if(G.exFight&&G.exOpp)return G.exOpp;return OPPONENTS[currentOppId()]||OPPONENTS[0];}
 var LEAGUES={
  quebrada:{label:"Liga da Quebrada",prize:1,rival:1,clause:"liberdade total: treina, faz mídia e patrocínio do bairro"},
  nacional:{label:"Liga Nacional",prize:3,rival:1,clause:"bolsa 3x, mas exclusividade: sem mídia da semana e derrota paga multa de 20% da bolsa"},
@@ -2485,7 +2511,10 @@ function loadGame(){
    var _fights=G.wins+G.losses;
    G.body={hits:_fights*18,dmg:_fights*170,kd:Math.round(G.losses*.7),kos:0,blocked:_fights*9};
   }
-  G.challengerId=clamp(+s.challengerId||0,0,OPPONENTS.length-1);
+  /* desafiante de save antigo pode vir como nome ("Otávio"):
+     resolve pelo entrantId, nunca vira o índice 0 por NaN */
+  var _chalId=entrantId(s.challengerId);
+  G.challengerId=(_chalId!=null&&_chalId>=0)?_chalId:6;
   G.edition=Math.max(1,+s.edition||1);
   ATTRS.forEach(function(a){
    G.levels[a.id]=clamp((s.levels&&+s.levels[a.id])||0,0,MAX_LVL);
@@ -2527,12 +2556,13 @@ function loadGame(){
   G._warmupPending=G._awayDays>=2&&(G.wins+G.losses)>0;
   G.camp=["pressao","esquiva","pontos"].indexOf(s.camp)>=0?s.camp:null;
   G.planKey=["ler","fraco","ritmo"].indexOf(s.planKey)>=0?s.planKey:null;
-  G.planOpp=s.planOpp==null?-1:clamp(+s.planOpp,-1,OPPONENTS.length-1); /* id 0 é rival válido */
+  var _planOpp=entrantId(s.planOpp);
+  G.planOpp=_planOpp==null?-1:_planOpp; /* id 0 é rival válido; nome resolve */
   G.rivalBook={};
   if(s.rivalBook&&typeof s.rivalBook==="object"){
    Object.keys(s.rivalBook).slice(0,40).forEach(function(id){
-    var b=s.rivalBook[id],n=+id;
-    if(!b||typeof b!=="object"||!(n>=0&&n<OPPONENTS.length))return;
+    var b=s.rivalBook[id],n=entrantId(id);
+    if(!b||typeof b!=="object"||n==null||n<0)return;
     G.rivalBook[n]={w:clamp(+b.w||0,0,999),l:clamp(+b.l||0,0,999),
      lastWin:!!b.lastWin,lastHow:typeof b.lastHow==="string"?b.lastHow.slice(0,40):"",
      topKind:["jab","direto","cruzado","gancho","cotovelada","chutePerna","chuteCabeca","joelhada"].indexOf(b.topKind)>=0?b.topKind:null,
@@ -2540,9 +2570,10 @@ function loadGame(){
    });
   }
   G.contract=null;
-  if(s.contract&&typeof s.contract==="object"&&OPPONENTS[+s.contract.oppId]){
+  var _ctId=(s.contract&&typeof s.contract==="object")?entrantId(s.contract.oppId):null;
+  if(_ctId!=null&&_ctId>=0){
    var _ct=s.contract;
-   G.contract={oppId:+_ct.oppId,from:typeof _ct.from==="string"?_ct.from.slice(0,20):"torneio",
+   G.contract={oppId:_ctId,from:typeof _ct.from==="string"?_ct.from.slice(0,20):"torneio",
     meetings:clamp(+_ct.meetings||1,1,2),trilogy:!!_ct.trilogy,
     purse:clamp(+_ct.purse||0,0,100000)};}
   G.learned=Array.isArray(s.learned)?s.learned.filter(function(k){return ["jab","direto","cruzado","gancho","cotovelada","chutePerna","chuteCabeca","joelhada"].indexOf(k)>=0;}):[];
@@ -2587,7 +2618,7 @@ function loadGame(){
   G.managerDeal=!!G.team.mgr;
   if(s.phone&&typeof s.phone==="object"){
    G.phone={mood:["estressado","respeita","neutro"].indexOf(s.phone.mood)>=0?s.phone.mood:null,
-    oppId:clamp(+s.phone.oppId||-1,-1,OPPONENTS.length-1),
+    oppId:(function(){var _p=entrantId(s.phone.oppId);return _p==null?-1:_p;})(),
     log:Array.isArray(s.phone.log)?s.phone.log.slice(-30):[],
     threads:{},contactId:typeof s.phone.contactId==="string"?s.phone.contactId.slice(0,30):null,
     provokes:clamp(+s.phone.provokes||0,0,99),
@@ -2618,31 +2649,67 @@ function loadGame(){
     comments:Array.isArray(f.comments)?f.comments.slice(0,6).map(function(c){
      return {who:String((c&&c.who)||"Quebrada").slice(0,40),
       text:String((c&&c.text)||"").slice(0,200)};}):[]};}):[];
-  G.promise=(s.promise&&typeof s.promise==="object"&&
-   ["ko1","semcair","pontos"].indexOf(s.promise.kind)>=0&&OPPONENTS[+s.promise.oppId])?
-   {kind:s.promise.kind,oppId:+s.promise.oppId,
-    oppName:String(s.promise.oppName||OPPONENTS[+s.promise.oppId].name).slice(0,30)}:null;
-  G.scouted=clamp(+s.scouted||-1,-1,OPPONENTS.length-1);G.postKey=typeof s.postKey==="string"?s.postKey:"";G.posts=Math.max(0,+s.posts||0);
-  G.points=(s.points&&typeof s.points==="object")?s.points:{};
+  var _promId=(s.promise&&typeof s.promise==="object")?entrantId(s.promise.oppId):null;
+  G.promise=(_promId!=null&&_promId>=0&&
+   ["ko1","semcair","pontos"].indexOf(s.promise.kind)>=0)?
+   {kind:s.promise.kind,oppId:_promId,
+    oppName:String(s.promise.oppName||OPPONENTS[_promId].name).slice(0,30)}:null;
+  var _scoutId=entrantId(s.scouted);
+  G.scouted=_scoutId==null?-1:_scoutId;
+  G.postKey=typeof s.postKey==="string"?s.postKey:"";G.posts=Math.max(0,+s.posts||0);
+  /* mapas por entrante (pontos/seed/machucado): chave de save
+     antigo pode ser nome ("Otávio") — vira id, lixo sai fora */
+  function cleanIdMap(obj){
+   var out={};
+   if(obj&&typeof obj==="object")Object.keys(obj).slice(0,80).forEach(function(k){
+    var id=entrantId(k);
+    if(id!=null)out[id]=+obj[k]||0;
+   });
+   return out;
+  }
+  G.points=cleanIdMap(s.points);
   if(s.gp&&s.gp.active&&Array.isArray(s.gp.matches)&&s.gp.matches.length===3){
    G.gp={active:true,round:clamp(+s.gp.round||0,0,2),playerHurt:clamp(+s.gp.playerHurt||0,0,.6),
-    hurt:(s.gp.hurt&&typeof s.gp.hurt==="object")?s.gp.hurt:{},
+    hurt:cleanIdMap(s.gp.hurt),
     news:Array.isArray(s.gp.news)?s.gp.news.slice(-14):[],matches:s.gp.matches};
   }else G.gp=null;
   if(s.look&&typeof s.look==="object"){
    var LK=s.look;
-   G.look={shorts:+LK.shorts||+LK.color||0xc21835,gloves:+LK.gloves||+LK.color||0xc21835,skin:+LK.skin||0xa0662c,
+   G.look={gender:LK.gender==="f"?"f":"m",
+    shorts:+LK.shorts||+LK.color||0xc21835,gloves:+LK.gloves||+LK.color||0xc21835,skin:+LK.skin||0xa0662c,
     hairStyle:["fade","mohawk","curly","bun","spiky","bald"].indexOf(LK.hairStyle)>=0?LK.hairStyle:"fade",
     beard:["trimmed","full","goatee","mustache","none"].indexOf(LK.beard)>=0?LK.beard:"trimmed",
     tattoo:["none","arm","chest","sleeve"].indexOf(LK.tattoo)>=0?LK.tattoo:"arm",
     build:["leve","equilibrado","forte"].indexOf(LK.build)>=0?LK.build:"equilibrado"};
   }
+  /* chave/GP de save antigo: entrante pode vir como nome
+     ("Otávio") ou id fora da lista — normaliza pra id válido
+     ou null, nunca quebra a abertura do jogo */
+  function cleanMatches(rounds){
+   if(!Array.isArray(rounds))return null;
+   return rounds.map(function(round){
+    if(!Array.isArray(round))return [];
+    return round.slice(0,8).map(function(m){
+     if(!m||typeof m!=="object")return {a:null,b:null,w:null,m:"",news:""};
+     return {a:entrantId(m.a),b:entrantId(m.b),w:entrantId(m.w),
+      m:typeof m.m==="string"?m.m.slice(0,60):"",
+      news:typeof m.news==="string"?m.news.slice(0,300):"",
+      hurtW:clamp(+m.hurtW||0,0,.6)};
+    });
+   });
+  }
+  if(G.gp&&G.gp.matches){
+   var _gm=cleanMatches(G.gp.matches);
+   if(_gm&&_gm.length===3&&_gm[0].length)G.gp.matches=_gm;
+   else G.gp=null;
+  }
   var t=s.tourney;
   if(t&&Array.isArray(t.matches)&&t.matches.length===4){
-   G.tourney={round:clamp(+t.round||0,0,3),matches:t.matches,
+   G.tourney={round:clamp(+t.round||0,0,3),
+    matches:cleanMatches(t.matches)||[[],[],[],[]],
     news:Array.isArray(t.news)?t.news.slice(-14):[],attempts:+t.attempts||0,
-    seeds:(t.seeds&&typeof t.seeds==="object")?t.seeds:{},
-    hurt:(t.hurt&&typeof t.hurt==="object")?t.hurt:{}};
+    seeds:cleanIdMap(t.seeds),
+    hurt:cleanIdMap(t.hurt)};
    if(!Object.keys(G.tourney.seeds).length&&G.tourney.matches[0]){
     var ids=[];G.tourney.matches[0].forEach(function(m){ids.push(m.a,m.b);});
     ids.filter(function(id){return id!=null&&id>=0;})
@@ -3651,10 +3718,13 @@ window.__body=function(){return {player:playerBody(),opp:bodyOfOpp(opp()),
  reachP:Math.round(reachMult(P,"jab")*100)/100,reachE:Math.round(reachMult(E,"jab")*100)/100};};
 function playerCfg(){ /* visual escolhido no criador de personagem */
  var L=G.look||{};
- return {skin:L.skin||0xa0662c,hair:(G.age||19)>=40?0x9a9a9a:(G.age||19)>=35?0x555049:0x120b06, /* grisalho de lenda */
+ return {gender:L.gender||"m",
+  skin:L.skin||0xa0662c,hair:(G.age||19)>=40?0x9a9a9a:(G.age||19)>=35?0x555049:0x120b06, /* grisalho de lenda */
   hairStyle:L.hairStyle||(L.gender==="f"?"bun":"fade"),beard:L.gender==="f"?"none":(L.beard||"trimmed"),
   tattoo:L.tattoo||"arm",build:buildType().scale,
-  shorts:L.shorts||0xc21835,gloves:L.gloves||0xc21835,word:"QUEBRADA"};
+  shorts:L.shorts||0xc21835,gloves:L.gloves||0xc21835,word:"QUEBRADA",
+  /* lutadora sempre de blusa/top de luta, no conjunto do shorts */
+  shirt:L.gender==="f"?(L.shorts||0xc21835):undefined};
 }
 var COACH_CFG={skin:0x7a4a21,hair:0x3a3a3a,hairStyle:"bald",beard:"full",tattoo:"none",build:1.12,shorts:0x23252e,gloves:0x2e6ff2,word:"MESTRE",shirt:0xf2ead8};
 
@@ -3971,6 +4041,11 @@ function makeAnim(model){
   seg:-1,duckOn:false,koOn:false,innerYaw:0,bruiseShown:-1};
 }
 function makeModel(cfg){
+ /* lutadora nunca sem blusa: rival, jogadora, fantasma e
+    assistida nascem de top de luta (conjunto do shorts),
+    mesmo se o cfg vier sem shirt de algum caminho novo */
+ if(cfg&&!cfg.shirt&&genderOf(cfg)==="f")
+  cfg.shirt=cfg.shorts||0xc21835;
  if(MOCAP.ready){
   var model=buildMocapFighter(cfg);
   return {model:model,anim:makeAnim(model)};
@@ -4470,58 +4545,67 @@ var JUDGE_FIGS=[];
    new THREE.MeshBasicMaterial({color:0xf2ead8,side:THREE.DoubleSide}));
   card.rotation.x=-Math.PI/2.4;card.position.set(0,.78,.05);g.add(card);
   var torso=new THREE.Mesh(new THREE.CapsuleGeometry(.2*cfg.build,.4,7,16),
-   clothMat(cfg.shirt,.75));torso.position.y=1.08;torso.scale.set(1.24,1,.82);
+   clothMat(cfg.shirt,.75));torso.position.y=.94; /* sentado: tronco na cadeira, não em pé atrás da mesa */torso.scale.set(1.24,1,.82);
   torso.castShadow=true;g.add(torso);bodyParts.push(torso);
   [-1,1].forEach(function(sd){
    var shoulder=new THREE.Mesh(new THREE.SphereGeometry(.085*cfg.build,12,10),
     clothMat(cfg.shirt,.78));
-   shoulder.position.set(sd*.24*cfg.build,1.3,0);g.add(shoulder);bodyParts.push(shoulder);
+   shoulder.position.set(sd*.24*cfg.build,1.1,0);g.add(shoulder);bodyParts.push(shoulder);
   });
   var collar=new THREE.Mesh(new THREE.SphereGeometry(.07,12,9),skinMat(cfg.skin));
-  collar.scale.set(1,.8,.6);collar.position.set(0,1.34,.1);g.add(collar);bodyParts.push(collar);
+  collar.scale.set(1,.8,.6);collar.position.set(0,1.14,.1);g.add(collar);bodyParts.push(collar);
   var neckJ=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.07,4,10),skinMat(cfg.skin));
-  neckJ.position.y=1.42;g.add(neckJ);bodyParts.push(neckJ);
+  neckJ.position.y=1.2;g.add(neckJ);bodyParts.push(neckJ);
   var head=new THREE.Mesh(new THREE.SphereGeometry(.145,20,15),skinMat(cfg.skin));
-  head.position.y=1.56;head.scale.set(.94,1.1,.98);head.castShadow=true;g.add(head);bodyParts.push(head);
+  head.position.y=1.32;head.scale.set(.94,1.1,.98);head.castShadow=true;g.add(head);bodyParts.push(head);
   [-1,1].forEach(function(sd){
    var eye=new THREE.Mesh(new THREE.SphereGeometry(.017,8,8),
     clothMat(0x17100a,.3));
-   eye.position.set(sd*.052,1.585,.13);g.add(eye);bodyParts.push(eye);
+   eye.position.set(sd*.052,1.345,.13);g.add(eye);bodyParts.push(eye);
    var ear=new THREE.Mesh(new THREE.SphereGeometry(.03,8,8),skinMat(cfg.skin));
-   ear.position.set(sd*.135,1.56,0);g.add(ear);bodyParts.push(ear);
+   ear.position.set(sd*.135,1.32,0);g.add(ear);bodyParts.push(ear);
   });
   var nose=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),skinMat(cfg.skin));
-  nose.scale.set(.8,1.15,.9);nose.position.set(0,1.545,.14);g.add(nose);bodyParts.push(nose);
+  nose.scale.set(.8,1.15,.9);nose.position.set(0,1.305,.14);g.add(nose);bodyParts.push(nose);
   if(cfg.hairStyle!=="bald"){
    var hair=new THREE.Mesh(new THREE.SphereGeometry(.15,16,11),
     clothMat(cfg.hair,.9));
-   hair.scale.set(1,.64,1.02);hair.position.set(0,1.645,-.018);g.add(hair);bodyParts.push(hair);
+   hair.scale.set(1,.64,1.02);hair.position.set(0,1.405,-.018);g.add(hair);bodyParts.push(hair);
    if(cfg.hairStyle==="bun"){var bun=new THREE.Mesh(
     new THREE.SphereGeometry(.07,12,10),clothMat(cfg.hair,.9));
-    bun.position.set(0,1.71,-.13);g.add(bun);bodyParts.push(bun);}
+    bun.position.set(0,1.47,-.13);g.add(bun);bodyParts.push(bun);}
   }else{
    var shine=new THREE.Mesh(new THREE.SphereGeometry(.09,14,10),
     clothMat(cfg.skin,.35));
-   shine.scale.set(1,.55,1);shine.position.set(0,1.68,-.01);g.add(shine);bodyParts.push(shine);
+   shine.scale.set(1,.55,1);shine.position.set(0,1.44,-.01);g.add(shine);bodyParts.push(shine);
   }
   if(i===1){ /* óculos da juíza do dano */
    var glasses=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,.015),
     clothMat(0x14141c,.35));
-   glasses.position.set(0,1.585,.145);g.add(glasses);bodyParts.push(glasses);
+   glasses.position.set(0,1.345,.145);g.add(glasses);bodyParts.push(glasses);
   }
   [-1,1].forEach(function(sd){
    var arm=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.26,5,10),
     clothMat(cfg.shirt,.8));
-   arm.position.set(sd*.28*cfg.build,1.08,.1);arm.rotation.x=-.75;
+   arm.position.set(sd*.28*cfg.build,.98,.1);arm.rotation.x=-.75;
    arm.rotation.z=sd*.28;g.add(arm);bodyParts.push(arm);
    var fore=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.2,5,10),
     skinMat(cfg.skin));
-   fore.position.set(sd*.21,.9,.26);fore.rotation.x=-1.25;g.add(fore);bodyParts.push(fore);
+   fore.position.set(sd*.21,.86,.26);fore.rotation.x=-1.25;g.add(fore);bodyParts.push(fore);
    var hand=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),skinMat(cfg.skin));
-   hand.scale.set(1,.7,1.25);hand.position.set(sd*.18,.8,.36);g.add(hand);bodyParts.push(hand);
+   hand.scale.set(1,.7,1.25);hand.position.set(sd*.18,.78,.36);g.add(hand);bodyParts.push(hand);
+  });
+  /* assento + coxas horizontais: sentado de verdade */
+  var seat=new THREE.Mesh(new THREE.BoxGeometry(.52,.07,.46),clothMat(0x1b1e33,.6));
+  seat.position.set(0,.46,-.16);g.add(seat);
+  [-1,1].forEach(function(sd){
+   var thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.3,5,10),
+    clothMat(0x14141c,.7));
+   thigh.position.set(sd*.13,.5,.02);thigh.rotation.x=Math.PI/2.15;
+   g.add(thigh);bodyParts.push(thigh);
   });
   var lab=labelSprite(cfg.label,"#ffd23e");
-  lab.scale.set(.78,.17,1);lab.position.y=1.86;g.add(lab);
+  lab.scale.set(.78,.17,1);lab.position.y=1.6;g.add(lab);
   g.visible=false;scene.add(g);
   JUDGE_FIGS.push({group:g,label:lab,phase:i*2.1,cfg:cfg,body:bodyParts});
  });
@@ -4907,14 +4991,14 @@ var FEET_BY_NAME={Diego:"pressionador",Rafael:"circulador",Rui:"centro",
  Anderson:"centro",Valentina:"centro"};
 function feetStyleOf(o){
  if(!o)return FEET_STYLES.centro;
- var id=o.feet||FEET_BY_NAME[o.name];
+ var id=o.feet||(typeof FEET_BY_NAME!=="undefined"?FEET_BY_NAME[o.name]:null);
  if(!id)id=o.speed>=1.12?"circulador":(o.aggro>=.72?"pressionador":
   (o.block>=.4?"centro":"cortador"));
  return FEET_STYLES[id]||FEET_STYLES.centro;
 }
 function feetIdOf(o){
  if(!o)return "centro";
- return o.feet||FEET_BY_NAME[o.name]||
+ return o.feet||(typeof FEET_BY_NAME!=="undefined"?FEET_BY_NAME[o.name]:null)||
   (o.speed>=1.12?"circulador":(o.aggro>=.72?"pressionador":
   (o.block>=.4?"centro":"cortador")));
 }
@@ -7261,6 +7345,53 @@ function updateReferee(dt,realDt){
    REF.danger=Math.max(0,REF.danger-dt*.5);
  }
 }
+/* árbitro fora do corpo dos lutadores, mesmo prensado na
+   grade: empurra pra fora e, se a grade devolver, desliza
+   ao redor do lutador até um ponto livre dentro do octógono */
+function refClearOf(f,rMin){
+ if(typeof REF_F==="undefined"||!f)return;
+ var dx=REF_F.pos.x-f.pos.x,dz=REF_F.pos.z-f.pos.z;
+ var d=Math.hypot(dx,dz);
+ if(d>=rMin)return;
+ if(d<.001){dx=-Math.sin(f.yaw||0);dz=-Math.cos(f.yaw||0);d=1;}
+ REF_F.pos.x=f.pos.x+dx/d*rMin;
+ REF_F.pos.z=f.pos.z+dz/d*rMin;
+ clampToOctagon(REF_F);
+ if(Math.hypot(REF_F.pos.x-f.pos.x,REF_F.pos.z-f.pos.z)>=rMin-.01)return;
+ var base=Math.atan2(dx,dz),best=null,bestScore=1e9;
+ for(var ai=1;ai<=16;ai++){
+  [1,-1].forEach(function(sd){
+   var a=base+sd*ai*Math.PI/16;
+   var cx=f.pos.x+Math.sin(a)*rMin,cz=f.pos.z+Math.cos(a)*rMin;
+   var sup=0;
+   for(var pi=0;pi<8;pi++){var pa=pi*Math.PI/4;
+    sup=Math.max(sup,cx*Math.sin(pa)+cz*Math.cos(pa));}
+   if(sup>OCT_R-.68)return;
+   var score=Math.hypot(cx-REF_F.pos.x,cz-REF_F.pos.z)+ai*.01;
+   if(score<bestScore){bestScore=score;best=[cx,cz];}
+  });
+  if(best)break;
+ }
+ if(best){REF_F.pos.x=best[0];REF_F.pos.z=best[1];}
+ clampToOctagon(REF_F);
+}
+/* passada final do quadro: raiz desenhada e rótulo ÁRBITRO
+   junto do corpo dele, longe dos dois lutadores */
+function syncRefereeClear(){
+ if(typeof REF_F==="undefined"||!REF_F.model.root.visible)return;
+ if(["entrance","intro","fighting","roundEnd","decision",
+     "finished","result","replay"].indexOf(G.phase)<0)return;
+ refClearOf(P,.88);refClearOf(E,.88);refClearOf(P,.88);
+ /* raiz desenhada (avanço do golpe) também não encosta nele */
+ [P,E].forEach(function(f){
+  if(f.model&&f.model.root)
+   refClearOf({pos:f.model.root.position,yaw:f.yaw},.84);
+ });
+ REF_F.model.root.position.x=REF_F.pos.x;
+ REF_F.model.root.position.z=REF_F.pos.z;
+ if(REF_F._label){REF_F._label.visible=true;
+  REF_F._label.position.set(REF_F.pos.x,1.94,REF_F.pos.z);}
+}
 /* corpo do árbitro: ronda a ação pelo lado de fora, cola no
    sufoco/chão, entra no meio na falta/parada e levanta o braço
    (guarda alta) no sinal. Nunca atravessa os lutadores. */
@@ -7297,13 +7428,7 @@ function updateRefereeVisual(dt){
  if(dl>.03){REF_F.pos.x+=dx/dl*step;REF_F.pos.z+=dz/dl*step;}
  for(var rp=0;rp<3;rp++){
   [P,E].forEach(function(f){
-   var rdx=REF_F.pos.x-f.pos.x,rdz=REF_F.pos.z-f.pos.z;
-   var rd=Math.hypot(rdx,rdz),rMin=(between||close)?bodyRadius(f)+.4:1.55;
-   if(rd<rMin){
-    if(rd<.001){rdx=-camDx/camDl;rdz=-camDz/camDl;rd=1;}
-    REF_F.pos.x=f.pos.x+rdx/rd*rMin;
-    REF_F.pos.z=f.pos.z+rdz/rd*rMin;
-   }
+   refClearOf(f,(between||close)?bodyRadius(f)+.44:1.55);
   });
   clampToOctagon(REF_F);
  }
@@ -7457,13 +7582,15 @@ function updateFighter(f,foe,dt){
   if(G.phase==="fighting"&&!foe.down&&f.attack!=="especial"&&f.atkT<A.hit&&!(typeof GRAP!=="undefined"&&GRAP.mode)){
    var sd=distPE();
    if(sd>minBodyDist()+.01){
-    var stepV=(A.step/A.hit)*dt;
+    /* passo nunca passa da parede do tronco, nem em quadro longo */
+    var stepV=Math.min((A.step/A.hit)*dt,sd-minBodyDist());
     f.pos.x+=Math.sin(f.yaw)*stepV;f.pos.z+=Math.cos(f.yaw)*stepV;
     clampToOctagon(f);
    }
   }
   if(G.phase==="fighting"&&f.attack==="especial"&&!foe.down&&distPE()>minBodyDist()+.02){
-   f.pos.x+=Math.sin(f.yaw)*.55*dt;f.pos.z+=Math.cos(f.yaw)*.55*dt;
+   var espStep=Math.min(.55*dt,distPE()-minBodyDist());
+   f.pos.x+=Math.sin(f.yaw)*espStep;f.pos.z+=Math.cos(f.yaw)*espStep;
    clampToOctagon(f);
   }
   if(f.attack==="especial"){
@@ -7491,6 +7618,22 @@ function updateFighter(f,foe,dt){
     ["entrance","intro","fighting","roundEnd","decision","finished","result","replay"].indexOf(G.phase)>=0){
   var _minD=minBodyDist(),_cdx=f.pos.x-foe.pos.x,_cdz=f.pos.z-foe.pos.z;
   var _cd=Math.hypot(_cdx,_cdz);
+  /* varredura: quadro longo/empurrão forte não atravessa o
+     centro do rival e sai do outro lado — para no ponto de
+     entrada do círculo do tronco e desliza dali */
+  var _ox=_oldX-foe.pos.x,_oz=_oldZ-foe.pos.z,_od=Math.hypot(_ox,_oz);
+  if(_od>=_minD&&(_ox*_cdx+_oz*_cdz)<0){
+   var _mx=f.pos.x-_oldX,_mz=f.pos.z-_oldZ;
+   var _qa=_mx*_mx+_mz*_mz,_qb=2*(_ox*_mx+_oz*_mz),
+    _qc=_od*_od-_minD*_minD,_disc=_qb*_qb-4*_qa*_qc;
+   if(_qa>0&&_disc>=0){
+    var _tt=clamp((-_qb-Math.sqrt(_disc))/(2*_qa),0,1);
+    f.pos.x=_oldX+_mx*_tt;f.pos.z=_oldZ+_mz*_tt;
+    _cdx=f.pos.x-foe.pos.x;_cdz=f.pos.z-foe.pos.z;_cd=Math.hypot(_cdx,_cdz);
+    var _in2=_cd>0?(f.vel.x*_cdx+f.vel.z*_cdz)/_cd:0;
+    if(_in2<0&&_cd>0){f.vel.x-=_cdx/_cd*_in2;f.vel.z-=_cdz/_cd*_in2;}
+   }
+  }
   if(_cd<_minD){
    if(_cd<.001){_cdx=_oldX-foe.pos.x;_cdz=_oldZ-foe.pos.z;_cd=Math.hypot(_cdx,_cdz);}
    if(_cd<.001){_cdx=Math.sin(f.yaw+Math.PI);_cdz=Math.cos(f.yaw+Math.PI);_cd=1;}
@@ -7606,7 +7749,11 @@ function separateVisualRoots(){
  if(G.phase==="entrance")return; /* cada um no seu corredor */
  if(P.down||E.down)return;
  if(typeof GRAP!=="undefined"&&(GRAP.mode==="ground"||GRAP.td))return;
- var minVis=(typeof GRAP!=="undefined"&&GRAP.mode==="clinch")?.72:.74;
+ /* tronco desenhado respeita o porte dos dois: grandão não
+    funde com o mesmo mínimo de lutador leve */
+ var _visSum=bodyRadius(P)+bodyRadius(E);
+ var minVis=(typeof GRAP!=="undefined"&&GRAP.mode==="clinch")?
+  clamp(_visSum-.16,.72,.86):clamp(_visSum-.12,.76,.92);
  var rp=P.model.root.position,re=E.model.root.position;
  for(var pass=0;pass<3;pass++){
   var dx=re.x-rp.x,dz=re.z-rp.z,d=Math.hypot(dx,dz);
@@ -7669,12 +7816,7 @@ function enforceArenaBounds(){
  });
  if(typeof REF_F!=="undefined"&&REF_F.model.root.visible){
   REF_F.pos.y=0;REF_F.jumpY=0;clampToOctagon(REF_F);
-  [P,E].forEach(function(f){
-   var rdx=REF_F.pos.x-f.pos.x,rdz=REF_F.pos.z-f.pos.z,rd=Math.hypot(rdx,rdz);
-   if(rd<.86){if(rd<.001){rdx=-Math.sin(f.yaw);rdz=-Math.cos(f.yaw);rd=1;}
-    REF_F.pos.x=f.pos.x+rdx/rd*.86;REF_F.pos.z=f.pos.z+rdz/rd*.86;
-    clampToOctagon(REF_F);}
-  });
+  refClearOf(P,.88);refClearOf(E,.88);refClearOf(P,.88);
  }
  if(typeof GRAP!=="undefined"&&GRAP.mode&&GRAP.holder){
   var victim=grapFoe(GRAP.holder);
@@ -9548,7 +9690,10 @@ function upgradeJudgesToModel(){
    anim.actions[n].enabled=n==="idle";
    anim.actions[n].setEffectiveWeight(anim.weights[n]);});
   model.root.scale.setScalar(.94);
-  model.root.position.set(0,0,-.2);
+  /* sentado na cadeira atrás da mesa: quadril na altura do
+     assento e cabeça em altura de quem senta — nunca em pé
+     sobre a mesa nem dentro do octógono */
+  model.root.position.set(0,-.48,-.3);
   (j.body||[]).forEach(function(m){m.visible=false;});
   j.group.add(model.root);
   j.anim=anim;j.model=model;
@@ -9632,17 +9777,17 @@ var GYM_STATIONS=[
 var GYM_CIRCLES=[
  [0,-1.6,.84],            /* saco de pancada (balança: folga) */
  [-1.5,-1.6,.5],[1.5,-1.6,.5], /* postes do saco */
- [-2.6,1.8,.52],[2.6,1.8,.52],[-2.6,-3.4,.52],[2.6,-3.4,.52], /* cones: visual + corpo, sem bolso */
- [3.1,.4,.95],            /* pneu */
+ [-2.6,1.8,.53],[2.6,1.8,.53],[-2.6,-3.4,.53],[2.6,-3.4,.53], /* cones: visual + corpo, sem bolso */
+ [3.1,.4,.95],            /* pneu: aro + corpo, sem fechar a passagem cone×banco */
  [-3.15,1.85,.84],        /* corda enrolada */
  [3.15,-2.78,.62],[3.62,-3.02,.52],[4.3,-3.15,.55], /* vara de esquiva: base e ponta */
  [-3.6,8,.5]              /* poste da rua */
 ];
 var GYM_RECTS=[
  [-5.6,-.78,4.62,5.42],[.78,5.6,4.62,5.42], /* parede sul, vão da porta no meio */
- [1.02,3.48,5.42,10.42],  /* o carro inteiro */
- [3.76,4.55,.1,2.7],      /* banco + armários do vestiário */
- [-4.55,-4.02,-.95,1.55]  /* halteres */
+ [.92,3.58,5.42,10.42],   /* o carro inteiro: lateral + corpo encostando */
+ [3.7,4.55,.1,2.7],       /* banco + armários do vestiário */
+ [-4.55,-3.82,-.95,1.55]  /* halteres: prato externo + corpo */
 ];
 /* empurra o corpo pra fora de tudo que ele invadiu, matando só a
    velocidade contra o obstáculo: encostar desliza ao redor, canto
@@ -10409,19 +10554,29 @@ function updateGym(dt){
  if(free&&PHONE3D.target===0){
   playerMove(dt,2.75);
  }else{P.vel.multiplyScalar(Math.max(0,1-dt*8));}
- P.pos.x+=P.vel.x*dt;P.pos.z+=P.vel.z*dt;
+ /* integração em subpassos curtos: quadro longo (celular
+    sofrendo) não pula por cima do centro de NPC/móvel e sai
+    do outro lado — cada subpasso resolve e desliza ao redor */
+ var _gymSteps=Math.max(1,Math.min(8,
+  Math.ceil(Math.hypot(P.vel.x,P.vel.z)*dt/.07)));
+ for(var _gsi=0;_gsi<_gymSteps;_gsi++){
+  P.pos.x+=P.vel.x*dt/_gymSteps;P.pos.z+=P.vel.z*dt/_gymSteps;
+  resolveGymBody(P.pos,P.vel,gymDyn());
+ }
  /* corpo de verdade não atravessa ninguém nem nada: NPCs (Mestre
     da manopla, Tia Neide, Professor Rafa, empresário), molecada,
     saco, postes, cones, pneu, banco, armários, halteres, corda,
     vara, parede e carro — resolveGymBody empurra pra fora e
     desliza ao redor, sem travar o andar. */
  function gymDyn(){
-  var dyn=[[-3.05,-2.35,.7],
-   [TEAM_SPOTS.cut[0],TEAM_SPOTS.cut[1],.7],
-   [TEAM_SPOTS.prep[0],TEAM_SPOTS.prep[1],.7]];
-  if(teamMgr())dyn.push([TEAM_SPOTS.mgr[0],TEAM_SPOTS.mgr[1],.7]);
+  /* raio = tronco do NPC + tronco do jogador: encostar ombro
+     com ombro, nunca um dentro do outro ao deslizar ao redor */
+  var dyn=[[-3.05,-2.35,.74],
+   [TEAM_SPOTS.cut[0],TEAM_SPOTS.cut[1],.74],
+   [TEAM_SPOTS.prep[0],TEAM_SPOTS.prep[1],.74]];
+  if(teamMgr())dyn.push([TEAM_SPOTS.mgr[0],TEAM_SPOTS.mgr[1],.74]);
   if(gymGrowth.kids)gymGrowth.kids.forEach(function(k){
-   if(k.visible)dyn.push([k.position.x,k.position.z,.6]);});
+   if(k.visible)dyn.push([k.position.x,k.position.z,.64]);});
   return dyn;
  }
  resolveGymBody(P.pos,P.vel,gymDyn());
@@ -10487,8 +10642,8 @@ function updateGym(dt){
     });
     npcSpots.forEach(function(sp){
      var dx=k.position.x-sp[0],dz=k.position.z-sp[1],d=Math.hypot(dx,dz);
-     if(d<.78){if(d<.001){dx=1;dz=0;d=1;}
-      k.position.x=sp[0]+dx/d*.78;k.position.z=sp[1]+dz/d*.78;}
+     if(d<.82){if(d<.001){dx=1;dz=0;d=1;}
+      k.position.x=sp[0]+dx/d*.82;k.position.z=sp[1]+dz/d*.82;}
     });
     gymGrowth.kids.forEach(function(o,j){
      if(o===k||!o.visible)return;
@@ -10497,8 +10652,8 @@ function updateGym(dt){
       k.position.x=o.position.x+dx/d*.55;k.position.z=o.position.z+dz/d*.55;}
     });
     var pdx=k.position.x-P.pos.x,pdz=k.position.z-P.pos.z,pd=Math.hypot(pdx,pdz);
-    if(pd<.74){if(pd<.001){pdx=1;pdz=0;pd=1;}
-     k.position.x=P.pos.x+pdx/pd*.74;k.position.z=P.pos.z+pdz/pd*.74;}
+    if(pd<.78){if(pd<.001){pdx=1;pdz=0;pd=1;}
+     k.position.x=P.pos.x+pdx/pd*.78;k.position.z=P.pos.z+pdz/pd*.78;}
    }
   });
  }
@@ -10523,7 +10678,7 @@ function updateGym(dt){
  }
  if(_pocket)G._gymStuckT=(G._gymStuckT||0)+dt;
  else G._gymStuckT=0;
- if(G._gymStuckT>.7){
+ if(G._gymStuckT>.45){
   G._gymStuckT=0;
   var _fx=Math.sin(P.yaw),_fz=Math.cos(P.yaw),_best=null,_bestScore=1e9;
   [[-_fz,_fx],[_fz,-_fx],[-_fx,-_fz]].forEach(function(dir){
@@ -10816,6 +10971,205 @@ window.__rdqCollisionTest=function(mode){
   "dist="+distPE().toFixed(2));
  enterGym(true);
  return out.join("\n");
+};
+/* prova da fatia colisão de corpo: academia (NPC/móvel sem
+   atravessar nem prender, prompt fora do colisor), luta
+   (distância mínima, passo grande sem atravessar, clinch com
+   distância própria e saída do agarrão), árbitro afastado com
+   rótulo junto, juízes sentados atrás da grade, resets e
+   knockdown dentro do octógono, botão do Vestiário no mesmo
+   fluxo do círculo verde e lutadora sempre de top.
+   Rodar: __rdqColisaoTest() */
+window.__rdqColisaoTest=function(){
+ var out=[];
+ function line(name,ok,detail){
+  out.push({name:name,pass:!!ok,detail:detail});}
+ var saveGender=G.look&&G.look.gender;
+ ["menuOverlay","phoneOverlay","bracketOverlay","resultOverlay",
+  "tutorialOverlay","weighOverlay","ghostOverlay","legacyOverlay",
+  "pauseOverlay","cornerOverlay","tut20Overlay","comfortOverlay",
+  "koCardOverlay"].forEach(function(id){$(id).classList.remove("open");});
+ PHONE3D.target=0;joy.x=joy.y=0;
+ function clearKeys(){for(var kk in keys)keys[kk]=false;}
+ function walkSim(sx,sz,keyArr,secs,track){
+  enterGym(false);P.pos.set(sx,0,sz);P.vel.set(0,0,0);
+  clearKeys();keyArr.forEach(function(k){keys[k]=true;});
+  var steps=Math.round(secs*60),minD=1e9;
+  for(var i=0;i<steps&&G.phase==="gym";i++){G.time+=1/60;updateGym(1/60);
+   if(track)minD=Math.min(minD,Math.hypot(P.pos.x-track[0],P.pos.z-track[1]));}
+  clearKeys();
+  return {x:P.pos.x,z:P.pos.z,near:nearStation?nearStation.id:null,
+   prompt:$("interactBtn").style.display,phase:G.phase,minD:minD};
+ }
+ try{
+  /* academia: NPC empurra pra fora, desliza e não prende */
+  var r=walkSim(2.15,4.1,["w"],3,TEAM_SPOTS.cut);
+  var npcMin=r.minD;
+  clearKeys();keys["s"]=true;
+  for(var ei=0;ei<90&&G.phase==="gym";ei++){G.time+=1/60;updateGym(1/60);}
+  clearKeys();
+  var npcEscape=Math.hypot(P.pos.x-TEAM_SPOTS.cut[0],
+   P.pos.z-TEAM_SPOTS.cut[1]);
+  line("academia: NPC sem atravessar nem prender",
+   npcMin>=.7&&npcEscape>1.2,
+   "distMin="+npcMin.toFixed(2)+" escapou pra "+npcEscape.toFixed(2));
+  r=walkSim(3.6,4.5,["w"],3,TEAM_SPOTS.prep);
+  line("academia: Professor Rafa sem fundir",r.minD>=.7,
+   "distMin="+r.minD.toFixed(2));
+  /* academia: móvel sólido + prompt de fora do colisor */
+  r=walkSim(2.9,1.4,["d"],3);
+  line("academia: banco sólido, prompt vestiário fora do colisor",
+   r.x<=3.72&&r.x>3.4&&r.near==="vestiario"&&r.prompt==="block",
+   "x="+r.x.toFixed(2)+" prompt="+r.near);
+  r=walkSim(0,.7,["w"],3,[0,-1.6]);
+  line("academia: saco sólido, prompt força fora do colisor",
+   r.minD>=.82&&r.near==="forca"&&r.prompt==="block",
+   "distMin="+r.minD.toFixed(2)+" prompt="+r.near);
+  r=walkSim(3.1,1.95,["w"],3,[3.1,.4]);
+  line("academia: pneu sólido",r.minD>=.93,
+   "distMin="+r.minD.toFixed(2));
+  /* luta: distância mínima de tronco fora do clinch */
+  G.phase="fighting";G.watching=false;G.roundTime=30;REF.lockT=0;
+  resetGrapple();P.down=E.down=false;P.attack=E.attack=null;
+  gym.visible=false;setArenaVisible(true);
+  P.pos.set(-.2,0,0);E.pos.set(.2,0,0);P.vel.set(0,0,0);E.vel.set(0,0,0);
+  enforceArenaBounds();
+  line("luta: distância mínima de tronco",
+   distPE()>=minBodyDist()-.01,
+   "dist="+distPE().toFixed(2)+" mínimo="+minBodyDist().toFixed(2));
+  /* passo grande em quadro longo não atravessa o rival */
+  P.pos.set(-1.3,0,0);E.pos.set(0,0,0);
+  P.yaw=Math.PI/2;E.yaw=-Math.PI/2;P.vel.set(40,0,0);E.vel.set(0,0,0);
+  updateFighter(P,E,.05);enforceArenaBounds();
+  line("luta: empurrão forte não atravessa o corpo",
+   P.pos.x<E.pos.x&&distPE()>=minBodyDist()-.02,
+   "P.x="+P.pos.x.toFixed(2)+" dist="+distPE().toFixed(2));
+  P.vel.set(0,0,0);
+  /* clinch: distância fixa sem interpenetrar, e dá pra sair */
+  GRAP.mode="clinch";GRAP.holder=E;GRAP.td=null;GRAP.escape=0;
+  GRAP.actCd={};P.grapKind="clinchVictim";E.grapKind="clinchHolder";
+  P.pos.set(-2,0,0);E.pos.set(2,0,0);P.stam=100;
+  enforceArenaBounds();
+  var clinchD=distPE();
+  poseFighter(P,G.time,1/60);poseFighter(E,G.time,1/60);
+  clampVisualRoot(P);clampVisualRoot(E);separateVisualRoots();
+  var clinchVis=Math.hypot(P.model.root.position.x-E.model.root.position.x,
+   P.model.root.position.z-E.model.root.position.z);
+  var saiu=grappleAction(P,"defend")&&GRAP.escape>.2;
+  line("clinch: peito a peito sem fundir e dá pra sair",
+   Math.abs(clinchD-CLINCH_DIST)<.02&&clinchVis>=.7&&saiu,
+   "centros="+clinchD.toFixed(2)+" tronco="+clinchVis.toFixed(2)+
+   " escape="+GRAP.escape.toFixed(2));
+  resetGrapple();P.grapKind=E.grapKind=null;
+  /* árbitro afastado dos dois, rótulo junto do corpo */
+  P.pos.set(OCT_R-1,0,0);E.pos.set(OCT_R-2.2,0,0);
+  REF_F.model.root.visible=true;
+  REF_F.pos.copy(P.pos);
+  updateRefereeVisual(1/60);poseFighter(REF_F,G.time,1/60);
+  syncRefereeClear();
+  var refDP=Math.hypot(REF_F.pos.x-P.pos.x,REF_F.pos.z-P.pos.z);
+  var refDE=Math.hypot(REF_F.pos.x-E.pos.x,REF_F.pos.z-E.pos.z);
+  var labelOk=REF_F._label&&
+   Math.abs(REF_F._label.position.x-REF_F.pos.x)<.01&&
+   Math.abs(REF_F._label.position.z-REF_F.pos.z)<.01;
+  line("árbitro afastado dos dois, rótulo junto",
+   refDP>=.86&&refDE>=.86&&labelOk&&fenceSupport(REF_F)<=OCT_R-.6,
+   "distP="+refDP.toFixed(2)+" distE="+refDE.toFixed(2)+
+   " rótulo="+(labelOk?"junto":"longe"));
+  /* resets dentro da grade e separados; knockdown dentro */
+  G.phase="roundEnd";resetPositions();
+  line("reset de round dentro da grade e separado",
+   fenceSupport(P)<=OCT_R-1.4&&fenceSupport(E)<=OCT_R-1.4&&distPE()>2.8,
+   "dist="+distPE().toFixed(2)+" suporte="+fenceSupport(P).toFixed(2)+
+   "/"+fenceSupport(E).toFixed(2));
+  G.phase="fighting";G.roundTime=30;
+  E.pos.set(0,0,0);P.down=true;P.koT=0;P.pos.set(OCT_R-.4,0,0);
+  settleDownBody(P);enforceArenaBounds();
+  line("knockdown cai dentro da grade",
+   fenceSupport(P)<=OCT_R-1.1,
+   "suporte="+fenceSupport(P).toFixed(2)+" grade="+OCT_R.toFixed(2));
+  P.down=false;P.koT=0;
+  /* juízes atrás da grade, sentados nas mesas */
+  updateJudges(G.time+1);
+  var judgesOk=JUDGE_FIGS.length===3&&JUDGE_FIGS.every(function(j){
+   var seated=j.model?j.model.root.position.y<=-.4:
+    j.label.position.y<=1.65;
+   return j.group.visible&&j.group.position.y===0&&
+    j.group.position.z<-OCT_R&&seated;});
+  line("juízes sentados atrás da grade",judgesOk,
+   JUDGE_FIGS.map(function(j){
+    return "z="+j.group.position.z.toFixed(2)+
+     (j.model?" corpoY="+j.model.root.position.y.toFixed(2):" procedural");
+   }).join(" · "));
+  /* lutadora sempre de blusa/top de luta */
+  var femOpp=null;
+  OPPONENTS.forEach(function(o){if(!femOpp&&o.gender==="f")femOpp=o;});
+  var femCfg=Object.assign({},femOpp);makeModel(femCfg);
+  if(G.look)G.look.gender="f";
+  var femPlayer=playerCfg();
+  if(G.look)G.look.gender=saveGender;
+  /* fantasma da lutadora também nasce de blusa (gênero no perfil) */
+  var femGhost=ghostOpponent({name:"Fantasma Teste",wins:0,losses:0,fame:0,
+   levels:{forca:0,pernas:0,guarda:0,folego:0},
+   look:{gender:"f",shorts:0xc21835,gloves:0xc21835,skin:0xa0662c,
+    hairStyle:"bun",beard:"none",tattoo:"arm",build:"equilibrado"},
+   g:{k:{},atk:0,guard:0,duck:0,grab:0,spec:0,secs:0,press:0,flee:0,
+    dist:[0,0,0],combo:0,fights:0}},true);
+  var femGhostCfg=Object.assign({},femGhost);makeModel(femGhostCfg);
+  line("lutadoras sempre de blusa/top",
+   femCfg.shirt!=null&&femPlayer.shirt!=null&&
+   femGhost.gender==="f"&&femGhostCfg.shirt!=null,
+   femOpp.name+" top="+femCfg.shirt+" jogadora top="+femPlayer.shirt+
+   " fantasma top="+femGhostCfg.shirt);
+  /* save antigo com entrante por nome não derruba a tela */
+  var _champSave=G.champion,_chalSave=G.challengerId;
+  G.champion=true;G.challengerId="Otávio";
+  var otavioOk=entrantName("Otávio").indexOf("Otávio")>=0&&
+   entrantPower("Otávio")>0&&opp()&&opp().name==="Otávio"&&
+   entrantName(999)==="A definir";
+  G.champion=_champSave;G.challengerId=_chalSave;
+  line("entrante por nome (Otávio) sem crash",otavioOk,
+   "nome="+entrantName("Otávio")+" poder="+entrantPower("Otávio"));
+  /* partida ainda sem lutador/vencedor continua "A definir":
+     null/undefined/"" nunca viram o oponente de índice 0 */
+  var vazioOk=entrantId(null)===null&&entrantId(undefined)===null&&
+   entrantId("")===null&&entrantId("Otávio")>=0&&
+   OPPONENTS[entrantId("Otávio")].name==="Otávio"&&
+   entrantName(null)==="A definir"&&entrantName("")==="A definir";
+  line("entrante vazio (null/undefined/\"\") continua A definir",vazioOk,
+   "null="+entrantId(null)+" undefined="+entrantId(undefined)+
+   " vazio="+entrantId("")+" Otávio="+entrantId("Otávio"));
+  /* círculo verde e botão do Vestiário: mesmo fluxo */
+  enterGym(true);P.pos.set(.9,0,7.95);P.vel.set(0,0,0);
+  updateGym(1/60);
+  var circlePrompt=nearStation&&nearStation.id==="carro"&&
+   $("interactBtn").style.display==="block"&&G.phase==="gym";
+  doInteract(true);
+  var circleCar=G.phase==="car";
+  finishCarRide();
+  var circleWeigh=G.phase==="menu"&&
+   $("weighOverlay").classList.contains("open");
+  $("weighOverlay").classList.remove("open");
+  enterGym(true);renderMenu();
+  $("menuOverlay").classList.add("open");
+  $("fightBtn").click();
+  var buttonCar=G.phase==="car";
+  finishCarRide();
+  var buttonWeigh=G.phase==="menu"&&
+   $("weighOverlay").classList.contains("open");
+  $("weighOverlay").classList.remove("open");
+  line("botão do Vestiário = fluxo do círculo verde",
+   circlePrompt&&circleCar&&circleWeigh&&buttonCar&&buttonWeigh,
+   "círculo prompt="+!!circlePrompt+" carro="+circleCar+
+   " pesagem="+circleWeigh+" · botão carro="+buttonCar+
+   " pesagem="+buttonWeigh);
+ }catch(err){
+  line("erro no teste",false,err.message);
+ }
+ clearKeys();resetGrapple();
+ if(G.look)G.look.gender=saveGender;
+ enterGym(true);
+ return out;
 };
 function updatePhone3d(dt){
  PHONE3D.t+=(PHONE3D.target-PHONE3D.t)*clamp(dt*7,0,1);
@@ -12032,7 +12386,7 @@ function planKeyLabel(o){
  var k=planKeys(o).filter(function(x){return x.id===G.planKey;})[0];
  return k?k.label:null;
 }
-function rivalBookOf(){return G.rivalBook[currentOppId()]||null;}
+function rivalBookOf(){return (G.rivalBook&&G.rivalBook[currentOppId()])||null;}
 function dossierLines(o){
  var feet=feetStyleOf(o),book=rivalBookOf();
  var favLabel=o.fav&&ATTACKS[o.fav]?ATTACKS[o.fav].label.toLowerCase():"golpe assinatura";
@@ -13917,7 +14271,7 @@ function fighterDetailHtml(id){
   " · <b>"+((G.points&&G.points[id])||0)+" pts</b> na classificação"+(ht>=.18?" · <b>🩹 chega machucad"+adjG(o,"o","a")+"</b> da luta anterior":"")+"<br>"+
   "Treinador: <b>"+o.coach+"</b> · Estilo: <b>"+o.style+"</b> · Base: <b>"+stanceOfOpp(o)+"</b>"+(o.switcher?" (troca de base na luta)":"")+"<br>"+
   "Golpe assinatura: <b>"+o.sig+"</b> · Ponto fraco: <b>"+o.weak+"</b>"+
-  (function(){var b=G.rivalBook[id];
+  (function(){var b=G.rivalBook&&G.rivalBook[id];
    if(!b||(b.w+b.l)===0)return "";
    return "<br>📋 Histórico contigo: <b>tu "+b.w+" × "+b.l+"</b> · última: "+
     (b.lastWin?"vitória tua":"derrota tua")+
@@ -14455,7 +14809,7 @@ function finishFight(){
      " ("+opp().coach+"). Assinatura: "+opp().sig.toLowerCase()+"; ponto fraco: "+opp().weak.toLowerCase()+". Olha a chave e as notícias.”";
     rows+="<div class='earnRow'><span>Avançou no torneio</span><span class='amt'>"+PHASE_NAMES[G.tourney.round]+" · vs "+entrantName(currentOppId())+"</span></div>";
     /* quem perdeu pede revanche: só por contrato, fora da chave */
-    var _bkW=G.rivalBook[m?m.b:-1]||{w:0,l:0};
+    var _bkW=(G.rivalBook&&G.rivalBook[m?entrantId(m.b):-1])||{w:0,l:0};
     var _offerW=contractOffer(m?m.b:0,"torneio",(_bkW.w||0)+(_bkW.l||0)+1);
     if(_offerW){
      rows+="<div class='earnRow'><span>📝 "+escHtml(OPPONENTS[_offerW.oppId].name)+" pediu revanche por contrato</span><span class='amt'>bolsa "+fmt(_offerW.purse)+" · no celular</span></div>";
@@ -14490,7 +14844,7 @@ function finishFight(){
    var _mElim=playerMatch();
    if(_mElim){_mElim.w=_elimId;_mElim.m=method;
     _mElim.news="Você caiu pra "+_elimName+" ("+method.toLowerCase()+") e tá eliminad"+adjG(meG(),"o","a")+" da edição.";}
-   var _bkL=G.rivalBook[_elimId]||{w:0,l:0};
+   var _bkL=(G.rivalBook&&G.rivalBook[_elimId])||{w:0,l:0};
    var _offerL=contractOffer(_elimId,"torneio",(_bkL.w||0)+(_bkL.l||0)+1);
    pushNews("Você caiu nas "+PHASE_NAMES[roundBefore].toLowerCase()+" pra "+_elimName+
     " e tá ELIMINAD"+adjG(meG(),"O","A")+" da edição "+G.edition+". Sem repescagem: a chave segue sem ti.");
@@ -14563,6 +14917,7 @@ function finishFight(){
  var _fc=G.fightKindCounts||{},_top=null,_topN=0,_tot=0;
  for(var _k in _fc){_tot+=_fc[_k];if(_fc[_k]>_topN){_top=_k;_topN=_fc[_k];}}
  var _share=_tot?_topN/_tot:0;
+ if(!G.rivalBook)G.rivalBook={};
  var _bk=G.rivalBook[oppIdBefore]||{w:0,l:0};
  if(win)_bk.w++;else _bk.l++;
  _bk.lastWin=!!win;_bk.lastHow=method;_bk.topKind=_top;_bk.topShare=_share;
@@ -15184,7 +15539,8 @@ function loop(ts){
   if(["entrance","intro","fighting","roundEnd","decision","finished","result","replay","paused"].indexOf(G.phase)>=0){
    clampVisualRoot(P);clampVisualRoot(E);
    separateVisualRoots(); /* tronco desenhado não funde, nem no clinch */
-   if(REF_F.model.root.visible)clampVisualRoot(REF_F);
+   if(REF_F.model.root.visible){clampVisualRoot(REF_F);
+    syncRefereeClear(); /* árbitro desenhado longe dos dois, rótulo junto */}
   }
   updatePhone3d(paused?0:rawDt);
   /* telão vivo */
@@ -15891,7 +16247,7 @@ function renderPhoneDeal(){
  html+="<p style='color:#cfc9f2;font-weight:700;font-size:13px;line-height:1.5'>Contrato se aceita aqui no celular — mas lê a cláusula, que ela morde.</p>";
  html+="<div class='cTitle' style='color:#ffd23e;font-weight:900;font-size:11px;letter-spacing:.2em'>LUTA DE CONTRATO · REVANCHE</div>";
  if(G.contract&&OPPONENTS[G.contract.oppId]){
-  var _co=OPPONENTS[G.contract.oppId],_cb=G.rivalBook[G.contract.oppId]||{w:0,l:0};
+  var _co=OPPONENTS[G.contract.oppId],_cb=(G.rivalBook&&G.rivalBook[G.contract.oppId])||{w:0,l:0};
   html+="<p style='color:#cfc9f2;font-weight:700;font-size:12.5px;line-height:1.5'>"+
    (G.contract.trilogy?"<b style='color:#ffd23e'>🔥 TRILOGIA!</b> Série empatada e bolsa <b>dobrada</b>. ":
     "Revanche <b>fora da chave</b>: perdeu no torneio, tá eliminad"+adjG(meG(),"o","a")+" — aqui é contrato, a chave não muda. ")+
@@ -16043,7 +16399,8 @@ function ghostSnapshot(){ /* meu fantasma, formato interno normalizado */
  return {name:(G.fighterName||"Cria da Quebrada").slice(0,28),
   wins:G.wins,losses:G.losses,fame:G.fame,
   levels:{forca:G.levels.forca,pernas:G.levels.pernas,guarda:G.levels.guarda,folego:G.levels.folego},
-  look:{shorts:L.shorts||0xc21835,gloves:L.gloves||0xc21835,skin:L.skin||0xa0662c,
+  look:{gender:L.gender==="f"?"f":"m",
+   shorts:L.shorts||0xc21835,gloves:L.gloves||0xc21835,skin:L.skin||0xa0662c,
    hairStyle:L.hairStyle||(L.gender==="f"?"bun":"fade"),beard:L.gender==="f"?"none":(L.beard||"trimmed"),tattoo:L.tattoo||"arm",
    build:L.build||"equilibrado"},
   g:{k:k,atk:g.atk,guard:Math.round(g.guard*10)/10,duck:g.duck,grab:g.grab,spec:g.spec,
@@ -16053,7 +16410,7 @@ function ghostSnapshot(){ /* meu fantasma, formato interno normalizado */
 function ghostPack(p){ /* compacto pro link caber no WhatsApp */
  return {v:1,n:p.name,w:p.wins,l:p.losses,f:p.fame,
   lv:[p.levels.forca,p.levels.pernas,p.levels.guarda,p.levels.folego],
-  lk:[p.look.shorts,p.look.gloves,p.look.skin,p.look.hairStyle,p.look.beard,p.look.tattoo,p.look.build],
+  lk:[p.look.shorts,p.look.gloves,p.look.skin,p.look.hairStyle,p.look.beard,p.look.tattoo,p.look.build,p.look.gender==="f"?"f":"m"],
   g:{k:GHOST_KINDS.map(function(kind){return p.g.k[kind]||0;}),
    a:p.g.atk,gu:p.g.guard,du:p.g.duck,gr:p.g.grab,sp:p.g.spec,se:p.g.secs,
    pr:p.g.press,fl:p.g.flee,di:p.g.dist,co:p.g.combo,fi:p.g.fights}};
@@ -16072,7 +16429,8 @@ function ghostUnpack(o){ /* valida tudo que veio do link: nada entra cru */
   fame:clamp(Math.round(+o.f||0),0,99999),
   levels:{forca:clamp(Math.round(+lv[0]||0),0,8),pernas:clamp(Math.round(+lv[1]||0),0,8),
    guarda:clamp(Math.round(+lv[2]||0),0,8),folego:clamp(Math.round(+lv[3]||0),0,8)},
-  look:{shorts:col(lk[0],0xc21835),gloves:col(lk[1],0xc21835),skin:col(lk[2],0xa0662c),
+  look:{gender:lk[7]==="f"?"f":"m",
+   shorts:col(lk[0],0xc21835),gloves:col(lk[1],0xc21835),skin:col(lk[2],0xa0662c),
    hairStyle:pick(lk[3],["fade","mohawk","curly","bun","spiky","bald"],"fade"),
    beard:pick(lk[4],["trimmed","full","goatee","mustache","none"],"trimmed"),
    tattoo:pick(lk[5],["none","arm","chest","sleeve"],"arm"),
@@ -16160,6 +16518,7 @@ function ghostOpponent(p,own){
   skin:ghostMixHex(p.look.skin,0x9fd4ff,.38),hair:0xbfd9ff,
   hairStyle:p.look.hairStyle,beard:p.look.beard,tattoo:p.look.tattoo,
   build:buildScale,shorts:p.look.shorts,gloves:p.look.gloves,
+  shirt:(p.look&&p.look.gender==="f")?(p.look.shorts||0xc21835):undefined,
   coach:"Teu espelho",sig:"Teu "+ATTACKS[st.fav].label.toLowerCase()+
    " ("+Math.round(st.favShare*100)+"% dos golpes)",
   weak:st.weak,power:power,fav:st.fav,
@@ -16450,7 +16809,7 @@ function startExtraFight(type,step){
   G.exMode={type:"contrato",oppId:ct.oppId,purse:ct.purse,
    trilogy:!!ct.trilogy,meetings:ct.meetings};
   G.exOpp=scaledOpp(OPPONENTS[ct.oppId],1,1);
-  var _bkC=G.rivalBook[ct.oppId];
+  var _bkC=G.rivalBook&&G.rivalBook[ct.oppId];
   if(_bkC&&_bkC.lastWin)G.exOpp.block=clamp(G.exOpp.block+.04,0,.55); /* camp ajustado */
  }else if(type==="heavy"){
   if(!heavyUnlocked())return;
@@ -16607,6 +16966,7 @@ function finishExtraFight(){
   /* contrato mexe no cartel e na série, nunca na chave */
   var _fc2=G.fightKindCounts||{},_top2=null,_topN2=0,_tot2=0;
   for(var _k2 in _fc2){_tot2+=_fc2[_k2];if(_fc2[_k2]>_topN2){_top2=_k2;_topN2=_fc2[_k2];}}
+  if(!G.rivalBook)G.rivalBook={};
   var bk2=G.rivalBook[m.oppId]||{w:0,l:0};
   if(win)bk2.w++;else bk2.l++;
   bk2.lastWin=!!win;bk2.lastHow=method;bk2.topKind=_top2;
