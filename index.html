@@ -1795,14 +1795,14 @@ function seedContractAdjustment(o){
     showCoachHint("⚠ <b>Revanche ajustada:</b> "+o.name+" treinou o camp pra "+
      plan.rival+" — teu "+ATTACKS[bk.topKind].label.toLowerCase()+
      " da última luta. Não é imunidade: tu "+plan.advice+", ou finta pra quebrar o plano dele.",3.8);
-  },5400);
+  },10200);
  }else if(!bk.lastWin){
   G.rematchAdj={type:"confiante"};
   setTimeout(function(){
    if(G.phase==="fighting"||G.phase==="intro"||G.phase==="entrance")
     showCoachHint("Ele ganhou a última e vem <b>confiante</b>, repetindo a assinatura ("+
      o.sig+"). Bloqueia ela na altura certa e contra-ataca — confiança vira previsibilidade.",3.6);
-  },5400);
+  },10200);
  }
 }
 function playerMatch(){
@@ -8576,7 +8576,7 @@ var GYM_STATIONS=[
  {id:"vestiario",x:3.62,z:1.4,ly:1.98,r:1.15,label:"🪞 Vestiário",sub:"equipamento · visual · camp",color:"#b78cff"},
  {id:"chave",x:-3.95,z:-3.95,ly:2.52,r:1.05,label:"🏆 Quadro da chave",sub:"ver o torneio dos 16",color:"#ffd23e"},
  {id:"hall",x:-4.25,z:3.3,ly:2.25,r:1.0,label:"🏅 Hall da Quebrada",sub:"recordes e lendas",color:"#ffd23e"},
- {id:"carro",x:.7,z:3.95,ly:2.05,r:1.75,label:"🚗 Ir pra luta",sub:"de carro, rapidinho",color:"#37e08b"}
+ {id:"carro",x:.95,z:7.95,ly:2.5,r:.9,label:"🚗 Ir pra luta",sub:"chega do lado do carro pra entrar",color:"#37e08b"}
 ];
 var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
 (function buildGymWorld(){
@@ -8726,47 +8726,172 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
    new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffd98a,emissiveIntensity:2.4}));
   lamp.position.set(-3.6,3.65,8+pi2*6.5);gym.add(lamp);
  }
- /* carro da quebrada: hatch bonitinho esperando na porta */
- var carPaint=new THREE.MeshPhysicalMaterial({color:0xd7263d,roughness:.28,metalness:.15,clearcoat:.7,clearcoatRoughness:.3});
+ /* carro da quebrada: hatch esportivo de verdade — carroceria
+    extrudada com curva (capô, teto, traseira), vidro escuro,
+    rodas com raio, farol, grade e porta que abre pra fora.
+    Frente = +z, porta do motorista do lado esquerdo (-x). */
+ var carPaint=new THREE.MeshPhysicalMaterial({color:0xd7263d,roughness:.24,metalness:.18,clearcoat:.85,clearcoatRoughness:.22});
+ var carGlass=new THREE.MeshPhysicalMaterial({color:0x16283f,roughness:.08,metalness:.35,clearcoat:1,clearcoatRoughness:.08});
  var carDark=clothMat(0x14141c,.5);
- var bodyLow=new THREE.Mesh(new THREE.BoxGeometry(1.72,.52,3.5),carPaint);
- bodyLow.position.y=.52;bodyLow.castShadow=true;gymCar.add(bodyLow);
- var nose=new THREE.Mesh(new THREE.BoxGeometry(1.6,.34,.7),carPaint);
- nose.position.set(0,.44,1.95);nose.castShadow=true;gymCar.add(nose);
- var cabin=new THREE.Mesh(new THREE.BoxGeometry(1.5,.55,1.85),
-  new THREE.MeshPhysicalMaterial({color:0x9fd8ff,roughness:.12,metalness:.2,clearcoat:.8}));
- cabin.position.set(0,1.02,-.15);cabin.castShadow=true;gymCar.add(cabin);
- var roof=new THREE.Mesh(new THREE.BoxGeometry(1.56,.09,1.7),carPaint);
- roof.position.set(0,1.33,-.15);gymCar.add(roof);
- var stripe=new THREE.Mesh(new THREE.BoxGeometry(1.74,.13,3.52),clothMat(0xffd23e,.5));
- stripe.position.y=.38;gymCar.add(stripe);
- var spoiler=new THREE.Mesh(new THREE.BoxGeometry(1.6,.07,.42),carDark);
- spoiler.position.set(0,1.08,-1.82);gymCar.add(spoiler);
- [-.62,.62].forEach(function(x){
-  var post=new THREE.Mesh(new THREE.BoxGeometry(.09,.3,.09),carDark);
-  post.position.set(x,.9,-1.82);gymCar.add(post);
-  var head=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),
-   new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xffe9a8,emissiveIntensity:2.6}));
-  head.scale.set(1.25,.75,.5);head.position.set(x,.55,2.28);gymCar.add(head);
-  var tail=new THREE.Mesh(new THREE.BoxGeometry(.42,.13,.05),
-   new THREE.MeshStandardMaterial({color:0xff3b3b,emissive:0xd7263d,emissiveIntensity:1.6}));
-  tail.position.set(x,.62,-1.77);gymCar.add(tail);
+ var carChrome=new THREE.MeshStandardMaterial({color:0xdfe8f5,roughness:.22,metalness:.85});
+ function carExtrude(shape,width,mat,bevel){
+  var geo=new THREE.ExtrudeGeometry(shape,{depth:width-(bevel||0)*2,bevelEnabled:!!bevel,
+   bevelThickness:bevel||0,bevelSize:(bevel||0)*.9,bevelSegments:3,curveSegments:14,steps:1});
+  geo.translate(0,0,-(width-(bevel||0)*2)/2);
+  geo.rotateY(-Math.PI/2); /* shape x (comprimento, frente +) vira +z; largura vira x */
+  var m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;gymCar.add(m);return m;
+ }
+ /* carroceria: perfil lateral com capô caindo e traseira curta */
+ var bodyShape=new THREE.Shape();
+ bodyShape.moveTo(-2.02,.30);
+ bodyShape.quadraticCurveTo(-2.12,.52,-2.04,.70);
+ bodyShape.quadraticCurveTo(-1.98,.84,-1.72,.86);
+ bodyShape.lineTo(.72,.84);
+ bodyShape.quadraticCurveTo(1.55,.80,1.96,.66);
+ bodyShape.quadraticCurveTo(2.16,.58,2.14,.40);
+ bodyShape.quadraticCurveTo(2.12,.26,1.92,.24);
+ bodyShape.lineTo(-1.86,.24);
+ bodyShape.quadraticCurveTo(-2.0,.24,-2.02,.30);
+ carExtrude(bodyShape,1.74,carPaint,.07);
+ /* cabine de vidro: para-brisa inclinado, teto e vidro traseiro */
+ var glassShape=new THREE.Shape();
+ glassShape.moveTo(-1.52,.82);
+ glassShape.quadraticCurveTo(-1.18,1.24,-.78,1.30);
+ glassShape.lineTo(.08,1.32);
+ glassShape.quadraticCurveTo(.52,1.28,.86,.84);
+ glassShape.lineTo(-1.52,.82);
+ carExtrude(glassShape,1.46,carGlass,.06);
+ /* teto na cor do carro por cima do vidro */
+ var roofShape=new THREE.Shape();
+ roofShape.moveTo(-.92,1.285);
+ roofShape.quadraticCurveTo(-.4,1.365,.16,1.345);
+ roofShape.quadraticCurveTo(.34,1.335,.30,1.29);
+ roofShape.quadraticCurveTo(-.35,1.315,-.88,1.245);
+ roofShape.closePath();
+ carExtrude(roofShape,1.52,carPaint,.035);
+ /* saias, para-choques e friso lateral */
+ [-1,1].forEach(function(side){
+  var skirt=new THREE.Mesh(new THREE.BoxGeometry(.06,.17,3.1),carDark);
+  skirt.position.set(side*.855,.27,-.05);gymCar.add(skirt);
+  var crease=new THREE.Mesh(new THREE.BoxGeometry(.025,.045,2.9),
+   new THREE.MeshStandardMaterial({color:0xffd23e,roughness:.35,metalness:.4}));
+  crease.position.set(side*.885,.62,-.1);gymCar.add(crease);
+  /* maçanetas */
+  [.28,-.72].forEach(function(z){
+   var handle=new THREE.Mesh(new THREE.BoxGeometry(.035,.045,.24),carChrome);
+   handle.position.set(side*.89,.76,z);gymCar.add(handle);
+  });
+  /* retrovisor na coluna A */
+  var stalk=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,.05),carDark);
+  stalk.position.set(side*.82,.98,.78);gymCar.add(stalk);
+  var mirror=new THREE.Mesh(new THREE.SphereGeometry(.11,14,10),carPaint);
+  mirror.scale.set(.55,.75,1.25);mirror.position.set(side*.94,1.02,.78);
+  mirror.castShadow=true;gymCar.add(mirror);
  });
+ var frontBumper=new THREE.Mesh(new THREE.BoxGeometry(1.58,.2,.16),carDark);
+ frontBumper.position.set(0,.3,2.08);gymCar.add(frontBumper);
+ var rearBumper=new THREE.Mesh(new THREE.BoxGeometry(1.6,.22,.15),carDark);
+ rearBumper.position.set(0,.32,-2.06);gymCar.add(rearBumper);
+ /* grade + faróis afiados com DRL */
+ var grille=new THREE.Mesh(new THREE.BoxGeometry(.92,.17,.07),carDark);
+ grille.position.set(0,.52,2.13);grille.rotation.x=-.18;gymCar.add(grille);
+ var logo=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.04,20),carChrome);
+ logo.rotation.x=Math.PI/2-.18;logo.position.set(0,.53,2.17);gymCar.add(logo);
+ [-1,1].forEach(function(side){
+  var head=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),
+   new THREE.MeshStandardMaterial({color:0xeaf6ff,emissive:0xcfe9ff,emissiveIntensity:1.9,roughness:.15}));
+  head.scale.set(1.7,.55,.8);head.position.set(side*.58,.62,2.06);
+  head.rotation.y=side*-.28;gymCar.add(head);
+  var drl=new THREE.Mesh(new THREE.BoxGeometry(.44,.035,.03),
+   new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xeaf6ff,emissiveIntensity:3}));
+  drl.position.set(side*.58,.685,2.12);drl.rotation.y=side*-.28;gymCar.add(drl);
+  var fog=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),
+   new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xffe9a8,emissiveIntensity:2.2}));
+  fog.scale.set(1.3,.7,.5);fog.position.set(side*.66,.33,2.15);gymCar.add(fog);
+  /* lanterna traseira em L */
+  var tail=new THREE.Mesh(new THREE.BoxGeometry(.5,.11,.05),
+   new THREE.MeshStandardMaterial({color:0xff3b3b,emissive:0xd7263d,emissiveIntensity:2}));
+  tail.position.set(side*.56,.68,-2.08);gymCar.add(tail);
+ });
+ var lightBar=new THREE.Mesh(new THREE.BoxGeometry(.66,.05,.04),
+  new THREE.MeshStandardMaterial({color:0xff3b3b,emissive:0xd7263d,emissiveIntensity:1.6}));
+ lightBar.position.set(0,.68,-2.09);gymCar.add(lightBar);
+ /* aerofólio discreto + antena barbatana + escapamento */
+ var spoiler=new THREE.Mesh(new THREE.BoxGeometry(1.42,.05,.3),carDark);
+ spoiler.position.set(0,.97,-1.88);spoiler.rotation.x=.16;spoiler.castShadow=true;gymCar.add(spoiler);
+ [-.55,.55].forEach(function(x){
+  var post=new THREE.Mesh(new THREE.BoxGeometry(.07,.16,.07),carDark);
+  post.position.set(x,.87,-1.84);gymCar.add(post);
+ });
+ var fin=new THREE.Mesh(new THREE.ConeGeometry(.07,.17,4),carPaint);
+ fin.scale.set(.45,1,1.7);fin.position.set(0,1.42,-.72);gymCar.add(fin);
+ var exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.055,.06,.18,14),carChrome);
+ exhaust.rotation.x=Math.PI/2;exhaust.position.set(.58,.22,-2.12);gymCar.add(exhaust);
+ /* placa da quebrada */
+ var plateTex=canvasTex(256,80,function(x,w,h){
+  x.fillStyle="#f4f6fb";x.fillRect(0,0,w,h);
+  x.fillStyle="#1d4ed8";x.fillRect(0,0,w,20);
+  x.fillStyle="#ffffff";x.font="900 15px Archivo, Arial";x.textAlign="center";
+  x.fillText("BRASIL",w/2,15);
+  x.fillStyle="#14141c";x.font="900 38px Archivo, Arial";
+  x.fillText("QBR·2026",w/2,62);
+ });
+ var plate=new THREE.Mesh(new THREE.PlaneGeometry(.52,.165),
+  new THREE.MeshStandardMaterial({map:plateTex,roughness:.4}));
+ plate.position.set(0,.47,-2.145);plate.rotation.y=Math.PI;gymCar.add(plate);
+ /* rodas: pneu, aro com 5 raios e caixa de roda escura atrás */
  carWheels=[];
- [[-.82,1.25],[.82,1.25],[-.82,-1.2],[.82,-1.2]].forEach(function(wp){
+ [[-.8,1.32],[.8,1.32],[-.8,-1.28],[.8,-1.28]].forEach(function(wp){
+  var arch=new THREE.Mesh(new THREE.CircleGeometry(.455,24),carDark);
+  arch.position.set(wp[0]>0?.878:-.878,.37,wp[1]);
+  arch.rotation.y=wp[0]>0?Math.PI/2:-Math.PI/2;gymCar.add(arch);
+  var trim=new THREE.Mesh(new THREE.TorusGeometry(.455,.028,8,24,Math.PI),carDark);
+  trim.position.set(wp[0]>0?.885:-.885,.37,wp[1]);
+  trim.rotation.y=Math.PI/2;gymCar.add(trim);
   var wheel=new THREE.Group();
-  var tire2=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.24,20),carDark);
+  var tire2=new THREE.Mesh(new THREE.CylinderGeometry(.355,.355,.25,26),
+   clothMat(0x101014,.85));
   tire2.rotation.z=Math.PI/2;tire2.castShadow=true;wheel.add(tire2);
-  var hub=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.26,14),clothMat(0xdfe8f5,.3));
-  hub.rotation.z=Math.PI/2;wheel.add(hub);
-  wheel.position.set(wp[0],.34,wp[1]);gymCar.add(wheel);carWheels.push(wheel);
+  var rim=new THREE.Mesh(new THREE.CylinderGeometry(.215,.215,.26,22),carChrome);
+  rim.rotation.z=Math.PI/2;wheel.add(rim);
+  for(var si2=0;si2<5;si2++){
+   var spoke=new THREE.Mesh(new THREE.BoxGeometry(.27,.075,.17),carDark);
+   var ang=si2/5*Math.PI*2;
+   spoke.position.set(0,Math.sin(ang)*.105,Math.cos(ang)*.105);
+   spoke.rotation.x=-ang;wheel.add(spoke);
+  }
+  var hubCap=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.28,14),
+   new THREE.MeshStandardMaterial({color:0xffd23e,roughness:.3,metalness:.6}));
+  hubCap.rotation.z=Math.PI/2;wheel.add(hubCap);
+  wheel.position.set(wp[0],.355,wp[1]);gymCar.add(wheel);carWheels.push(wheel);
  });
- carDoor=new THREE.Group();carDoor.position.set(-.87,.78,.62);
- var doorPanel=new THREE.Mesh(new THREE.BoxGeometry(.06,.72,1.05),carPaint);
- doorPanel.position.set(0,-.08,-.52);doorPanel.castShadow=true;carDoor.add(doorPanel);
- var doorWin=new THREE.Mesh(new THREE.BoxGeometry(.05,.4,.9),
-  new THREE.MeshPhysicalMaterial({color:0x9fd8ff,roughness:.12,clearcoat:.8}));
- doorWin.position.set(0,.42,-.5);carDoor.add(doorWin);
+ /* porta do motorista: dobradiça na frente, abre pra FORA (-x) */
+ carDoor=new THREE.Group();carDoor.position.set(-.885,0,.68);
+ var doorShape=new THREE.Shape();
+ doorShape.moveTo(0,.30);
+ doorShape.lineTo(0,.84);
+ doorShape.quadraticCurveTo(-.1,1.18,-.42,1.27);
+ doorShape.lineTo(-1.08,1.27);
+ doorShape.quadraticCurveTo(-1.22,1.0,-1.22,.84);
+ doorShape.lineTo(-1.22,.32);
+ doorShape.quadraticCurveTo(-.6,.26,0,.30);
+ var doorGeo=new THREE.ExtrudeGeometry(doorShape,{depth:.045,bevelEnabled:true,
+  bevelThickness:.012,bevelSize:.01,bevelSegments:2,curveSegments:10});
+ doorGeo.rotateY(-Math.PI/2); /* shape x (pra trás = -) vira -z; espessura vira -x */
+ var doorPanel=new THREE.Mesh(doorGeo,carPaint);
+ doorPanel.castShadow=true;carDoor.add(doorPanel);
+ var doorGlassShape=new THREE.Shape();
+ doorGlassShape.moveTo(-.06,.88);
+ doorGlassShape.quadraticCurveTo(-.14,1.14,-.44,1.22);
+ doorGlassShape.lineTo(-1.04,1.22);
+ doorGlassShape.quadraticCurveTo(-1.15,1.02,-1.16,.88);
+ doorGlassShape.closePath();
+ var doorGlassGeo=new THREE.ExtrudeGeometry(doorGlassShape,{depth:.05,bevelEnabled:false,curveSegments:10});
+ doorGlassGeo.rotateY(-Math.PI/2);
+ var doorWin=new THREE.Mesh(doorGlassGeo,carGlass);
+ doorWin.position.x=-.004;carDoor.add(doorWin);
+ var doorHandle=new THREE.Mesh(new THREE.BoxGeometry(.04,.045,.24),carChrome);
+ doorHandle.position.set(-.045,.76,-1.02);carDoor.add(doorHandle);
  gymCar.add(carDoor);
  gymCar.position.set(2.25,0,7.9);gym.add(gymCar);
  /* placa do Hall da Quebrada na parede esquerda */
@@ -8856,14 +8981,14 @@ function refreshGymControls(){
  if(free&&typeof GYM_STATIONS!=="undefined")nearStation=nearestGymStation();
  if(!inGym||!free)nearStation=null;
  var btn=$("interactBtn");
- if(free&&nearStation){
+ if(free&&nearStation&&nearStation.id!=="carro"){
   _promptStation=nearStation;
   var html=gymPromptHtml(nearStation);
   if(html!==_gymPromptCache){_gymPromptCache=html;btn.innerHTML=html;
    btn.style.borderColor=nearStation.color;}
  }else _promptStation=null;
  var hint=$("gymHint"),fab=$("phoneFab");
- var wantHint=free?"block":"none",wantBtn=free&&nearStation?"block":"none";
+ var wantHint=free?"block":"none",wantBtn=free&&nearStation&&nearStation.id!=="carro"?"block":"none";
  if(hint.style.display!==wantHint)hint.style.display=wantHint;
  if(fab.style.display!==wantHint)fab.style.display=wantHint;
  if(btn.style.display!==wantBtn)btn.style.display=wantBtn;
@@ -8884,6 +9009,17 @@ function gymCamFrame(aspect,outPos,outLook){
  var pos=outPos||new THREE.Vector3(),look=outLook||new THREE.Vector3();
  pos.set(clamp(P.pos.x*.8,-3.1,3.1),up,Math.min(P.pos.z+back,maxZ));
  look.set(P.pos.x*.9,lerp(.85,.9,south),P.pos.z-lerp(1.1,-1.1,south));
+ /* na rua: câmera desce pro lado da porta do motorista e o carro
+    entra no quadro inteiro — dá pra ver onde encostar pra entrar */
+ var street=smooth(clamp((P.pos.z-4.55)/1.7,0,1));
+ if(street>0){
+  pos.x=lerp(pos.x,clamp(P.pos.x*.45-2.1,-3.2,-.6),street);
+  pos.y=lerp(pos.y,portrait?3.7:3.3,street);
+  pos.z=lerp(pos.z,11.9,street);
+  look.x=lerp(look.x,clamp(P.pos.x*.35+.85,-.2,1.6),street);
+  look.y=lerp(look.y,.95,street);
+  look.z=lerp(look.z,7.8,street);
+ }
  return {pos:pos,look:look};
 }
 /* marcador do jogador na academia (não confundir com o Mestre) */
@@ -8927,7 +9063,7 @@ function enterGym(spawn){
  PREP_F.pos.set(TEAM_SPOTS.prep[0],0,TEAM_SPOTS.prep[1]);
  MGR_F.pos.set(TEAM_SPOTS.mgr[0],0,TEAM_SPOTS.mgr[1]);
  if(spawn!==false||!isFinite(P.pos.x)||!isFinite(P.pos.z)||
-    Math.abs(P.pos.x)>4.55||P.pos.z<-4.65||P.pos.z>4.55)
+    Math.abs(P.pos.x)>4.55||P.pos.z<-4.65||P.pos.z>9.15)
   resetFighter(P,0,1.55,Math.PI);
  /* volta pra academia sempre visivel e em pe (carro/round passado
     nao deixam corpo invisivel nem pose de KO/vitoria vazando) */
@@ -8984,7 +9120,7 @@ function doInteract(fromButton){
    var _d=Math.hypot(P.pos.x-st2.x,P.pos.z-st2.z);
    if(_d<_bd){_bd=_d;nearStation=st2;}
   });
-  if(_bd>2.6)return;
+  if(_bd>2.6||nearStation.id==="carro")return; /* carro só do lado dele */
  }
  var _ib=$("interactBtn");if(_ib&&document.activeElement===_ib)_ib.blur();
  audio();var id=nearStation.id;
@@ -8997,9 +9133,12 @@ var CAR={t:0,fromX:0,fromZ:0,done:false};
 function startCarRide(){
  G.phase="car";G.phaseT=0;CAR.t=0;CAR.done=false;
  CAR.fromX=P.pos.x;CAR.fromZ=P.pos.z;
+ CAR.walkDur=clamp(Math.hypot(.98-P.pos.x,7.95-P.pos.z)/2.3,.3,.9);
+ P.vel.set(0,0,0);
  $("menuOverlay").classList.remove("open");$("bracketOverlay").classList.remove("open");
  $("controls").classList.remove("open");
  $("gymHint").style.display="none";$("phoneFab").style.display="none";$("interactBtn").style.display="none";
+ if(typeof setStationLabelsVisible==="function")setStationLabelsVisible(false);
  $("replaySkip").textContent="Pular ida ▸";$("replaySkip").style.display="block";
  showBanner("BORA PRA LUTA! 🚗",phaseLabel()+" · "+venueLine()+" · você × "+opp().name+" · bolsa "+fmt(currentPrize()),2.2);
  sfx("engine");buzz(30);
@@ -9023,26 +9162,32 @@ function finishCarRide(){
 }
 function updateCar(dt){
  CAR.t+=dt*(REDUCED?2.1:1);
- var t=CAR.t;
- if(t<.85){ /* anda até a porta do carro */
-  var k=smooth(clamp(t/.85,0,1));
-  P.pos.x=lerp(CAR.fromX,1.0,k);P.pos.z=lerp(CAR.fromZ,7.65,k);
-  P.yaw=Math.atan2(1.0-CAR.fromX,7.65-CAR.fromZ);
+ var t=CAR.t,wd=CAR.walkDur||.6;
+ if(t<wd){ /* anda até encostar na porta do motorista */
+  var k=smooth(clamp(t/wd,0,1));
+  P.pos.x=lerp(CAR.fromX,.98,k);P.pos.z=lerp(CAR.fromZ,7.95,k);
+  P.yaw=Math.atan2(.98-CAR.fromX,7.95-CAR.fromZ);
   P.speedNow=2.1;
- }else P.speedNow=0;
- if(carDoor)carDoor.rotation.y=-smooth(clamp((t-.55)/.45,0,1))*.95;
- if(t>1.02)P.model.root.visible=false;
- if(t>1.15){ /* acelera pela rua da quebrada */
-  var k2=clamp((t-1.15)/2.15,0,1),ease=k2*k2*(2-k2);
+ }else{ /* chegou: encara a porta e entra */
+  P.speedNow=0;
+  var wantDoor=Math.atan2(2.25-P.pos.x,7.95-P.pos.z);
+  var dd=((wantDoor-P.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+  P.yaw+=dd*clamp(dt*8,0,1);
+ }
+ /* porta abre pra FORA (dobradiça na frente, giro positivo) */
+ if(carDoor)carDoor.rotation.y=smooth(clamp((t-wd*.45)/.45,0,1))*.95;
+ if(t>wd+.5)P.model.root.visible=false;
+ if(t>wd+.68){ /* acelera pela rua da quebrada */
+  var k2=clamp((t-wd-.68)/2.15,0,1),ease=k2*k2*(2-k2);
   gymCar.position.z=7.9+ease*19;
   gymCar.position.x=2.25+Math.sin(ease*2.4)*.55-ease*1.1;
   gymCar.rotation.y=Math.cos(ease*2.4)*.07;
   gymCar.position.y=Math.abs(Math.sin(t*22))*.012*k2;
   carWheels.forEach(function(w){w.rotation.x+=dt*(4+k2*26);});
-  if(carDoor&&t>1.3)carDoor.rotation.y*=.82;
+  if(carDoor&&t>wd+.85)carDoor.rotation.y*=.82;
  }
  COACH.yaw=Math.atan2(P.pos.x-COACH.pos.x,P.pos.z-COACH.pos.z);
- if(t>3.35)finishCarRide();
+ if(t>wd+2.9)finishCarRide();
 }
 function updateGym(dt){
  var free=!gymOverlayOpen();
@@ -9051,14 +9196,33 @@ function updateGym(dt){
  }else{P.vel.multiplyScalar(Math.max(0,1-dt*8));}
  P.pos.x+=P.vel.x*dt;P.pos.z+=P.vel.z*dt;
  /* paredes e obstáculos com deslize: empurra pra fora e mata só a
-    velocidade contra o obstáculo — canto não vira bolso sem saída */
+    velocidade contra o obstáculo — canto não vira bolso sem saída.
+    Academia + rua: sai pelo vão da porta na parede sul, anda na
+    calçada e chega do lado do carro. Fora do vão a parede bloqueia;
+    o carro é sólido (ninguém atravessa a lataria). */
+ function pushRect(rc){ /* [x0,x1,z0,z1] já com o raio do corpo */
+  if(P.pos.x>rc[0]&&P.pos.x<rc[1]&&P.pos.z>rc[2]&&P.pos.z<rc[3]){
+   var opts=[[P.pos.x-rc[0],"l"],[rc[1]-P.pos.x,"r"],
+    [P.pos.z-rc[2],"b"],[rc[3]-P.pos.z,"f"]];
+   opts.sort(function(a,b){return a[0]-b[0];});
+   var side=opts[0][1];
+   if(side==="l"){P.pos.x=rc[0];if(P.vel.x>0)P.vel.x=0;}
+   else if(side==="r"){P.pos.x=rc[1];if(P.vel.x<0)P.vel.x=0;}
+   else if(side==="b"){P.pos.z=rc[2];if(P.vel.z>0)P.vel.z=0;}
+   else{P.pos.z=rc[3];if(P.vel.z<0)P.vel.z=0;}
+  }
+ }
  for(var pass=0;pass<2;pass++){
-  P.pos.x=clamp(P.pos.x,-4.55,4.55);
-  P.pos.z=clamp(P.pos.z,-4.65,4.55);
-  if(P.pos.x<=-4.55&&P.vel.x<0)P.vel.x=0;
-  if(P.pos.x>=4.55&&P.vel.x>0)P.vel.x=0;
+  var xLim=P.pos.z>5.05?4.35:4.55;
+  P.pos.x=clamp(P.pos.x,-xLim,xLim);
+  P.pos.z=clamp(P.pos.z,-4.65,9.15);
+  if(P.pos.x<=-xLim&&P.vel.x<0)P.vel.x=0;
+  if(P.pos.x>=xLim&&P.vel.x>0)P.vel.x=0;
   if(P.pos.z<=-4.65&&P.vel.z<0)P.vel.z=0;
-  if(P.pos.z>=4.55&&P.vel.z>0)P.vel.z=0;
+  if(P.pos.z>=9.15&&P.vel.z>0)P.vel.z=0;
+  pushRect([-5.6,-.78,4.62,5.42]); /* parede sul esquerda da porta */
+  pushRect([.78,5.6,4.62,5.42]);   /* parede sul direita da porta */
+  pushRect([1.02,3.48,5.42,10.42]); /* o carro inteiro */
   /* corpo de verdade nao atravessa ninguem nem nada: NPCs, molecada,
      saco, postes, CONES, pneu, corda enrolada e a VARA de esquiva
      (base + ponta projetada no chao) */
@@ -9066,7 +9230,7 @@ function updateGym(dt){
    [TEAM_SPOTS.cut[0],TEAM_SPOTS.cut[1],.84],[TEAM_SPOTS.prep[0],TEAM_SPOTS.prep[1],.84],
    [-2.6,1.8,.64],[2.6,1.8,.64],[-2.6,-3.4,.64],[2.6,-3.4,.64],
    [3.1,.4,.86],[-3.15,1.85,.78],[3.15,-2.78,.62],[3.62,-3.02,.52],
-   [-4.35,-4.35,.5]];
+   [-4.35,-4.35,.5],[-3.6,8,.42]];
   if(teamMgr())_obs.push([TEAM_SPOTS.mgr[0],TEAM_SPOTS.mgr[1],.84]);
   if(gymGrowth.kids)gymGrowth.kids.forEach(function(k){
    if(k.visible)_obs.push([k.position.x,k.position.z,.7]);});
@@ -9098,7 +9262,7 @@ function updateGym(dt){
   });
  }
  P.pos.x=clamp(P.pos.x,-4.55,4.55);
- P.pos.z=clamp(P.pos.z,-4.65,4.55);
+ P.pos.z=clamp(P.pos.z,-4.65,9.15);
  playerRing.visible=true;
  playerRing.position.set(P.pos.x,.04,P.pos.z);
  playerRing.material.opacity=.65+.3*Math.sin(G.time*4);
@@ -9135,27 +9299,36 @@ function updateGym(dt){
    var vn2=P.vel.x*(dx2/d2)+P.vel.z*(dz2/d2);
    if(vn2<0){P.vel.x-=vn2*(dx2/d2);P.vel.z-=vn2*(dz2/d2);}}
  });
- P.pos.x=clamp(P.pos.x,-4.55,4.55);P.pos.z=clamp(P.pos.z,-4.65,4.55);
+ P.pos.x=clamp(P.pos.x,-4.55,4.55);P.pos.z=clamp(P.pos.z,-4.65,9.15);
  playerRing.position.set(P.pos.x,.04,P.pos.z);
  nearStation=free?nearestGymStation():null;
  GYM_STATIONS.forEach(function(st,i){
   var on=st===nearStation;
   var camD=Math.hypot(camPos.x-st.x,camPos.z-st.z);
   var base=clamp(camD*.07,.36,.82); /* teto de tamanho: nunca gigante */
+  if(st.id==="carro")base*=1.75; /* carro se anuncia de longe */
   var sc=on?1.12+Math.sin(G.time*6)*.04:1;
   st.sprite.scale.set(base*sc,base*.22*sc,1);
   var labD=Math.hypot(P.pos.x-st.x,P.pos.z-st.z);
   /* longe some, perto acende: sem pilha de rótulo cobrindo a tela */
-  st.sprite.visible=on||labD<4.4;
-  st.sprite.material.opacity=on?1:(labD>3.2?.3:.55);
+  if(st.id==="carro"){ /* carro se anuncia pela porta da academia */
+   st.sprite.visible=labD<8.2;
+   st.sprite.material.opacity=on?1:clamp(1.12-labD*.09,.38,.92);
+  }else{
+   st.sprite.visible=on||labD<4.4;
+   st.sprite.material.opacity=on?1:(labD>3.2?.3:.55);
+  }
   if(!on)st.sprite.scale.set(base*.82,base*.18,1);
   st.sprite.position.set(st.x,st.ly||2.45,st.z-(st.id==="forca"?.75:0));
-  st.ring.visible=labD<3.6||on;
+  st.ring.visible=labD<(st.id==="carro"?5.2:3.6)||on;
   st.ring.material.opacity=on?.95:.32;
   var rs=on?1+Math.sin(G.time*6)*.12:1;
   st.ring.scale.set(rs,rs,1);
  });
  refreshGymControls(); /* prompt da estação sai daqui, uma vez só */
+ /* chegou do lado da porta do motorista: entra direto, sem botão */
+ if(free&&PHONE3D.target===0&&P.pos.x>.28&&P.pos.x<1.3&&
+    P.pos.z>7.28&&P.pos.z<8.62){startCarRide();}
 }
 function updatePhone3d(dt){
  PHONE3D.t+=(PHONE3D.target-PHONE3D.t)*clamp(dt*7,0,1);
@@ -9554,6 +9727,14 @@ function playerMove(dt,baseSpeed){
  if(keys["s"]||keys["arrowdown"])iy+=1;
  var mag=Math.hypot(ix,iy);
  if(mag>1){ix/=mag;iy/=mag;mag=1;}
+ /* analógico de verdade: empurrar pouquinho anda pouquinho e dá
+    pra parar onde quer — antes qualquer toque já era quase
+    velocidade cheia e ele ia até o fim da academia */
+ if(mag<=.12){ix=0;iy=0;mag=0;}
+ else{
+  var curved=Math.pow((mag-.12)/.88,1.35);
+  ix*=curved/mag;iy*=curved/mag;mag=curved;
+ }
  var autoMv=null;
  if(G.comfort.oneFinger&&G.phase==="fighting"&&mag<=.08&&!P.down&&!E.down){
   /* um dedo: footwork automático — mantém distância de golpe e circula devagar */
@@ -9582,23 +9763,37 @@ function playerMove(dt,baseSpeed){
  if(P.tauntT>0)sp*=.3; /* provocando, o pé pesa */
  if(P.guard)sp*=.45;
  if(P.duckT>0)sp*=.3;
- /* relativo à câmera */
- var fwd=new THREE.Vector3();camera.getWorldDirection(fwd);fwd.y=0;fwd.normalize();
- var right=new THREE.Vector3(-fwd.z,0,fwd.x);
- var mv=autoMv||new THREE.Vector3()
-  .addScaledVector(fwd,-iy).addScaledVector(right,ix);
+ if(G.phase==="gym")sp=Math.min(sp,2.5); /* academia não é pista */
+ var mv;
+ if(autoMv)mv=autoMv;
+ else if(G.phase==="gym"){
+  /* academia e rua: direção fixa — direita é direita, pra baixo
+     sai pela porta. Relativo à câmera, segurar uma direção
+     desenhava curva quando a câmera abria pra rua. */
+  mv=new THREE.Vector3(ix,0,iy);
+ }else{
+  /* luta/treino: relativo à câmera */
+  var fwd=new THREE.Vector3();camera.getWorldDirection(fwd);fwd.y=0;fwd.normalize();
+  var right=new THREE.Vector3(-fwd.z,0,fwd.x);
+  mv=new THREE.Vector3().addScaledVector(fwd,-iy).addScaledVector(right,ix);
+ }
  /* velocidade desejada com freio: soltou o WASD/joystick, para —
     antes a inércia deslizava sem atrito na academia, passava do
     anel da estação e a troca de direção parecia girada. Empurrão
     de golpe ainda entra, mas decai no mesmo ritmo do atrito. */
  var dvx=0,dvz=0;
- if(mag>.08&&!P.down){
+ if(mag>.02&&!P.down){
   var mvScale=autoMv?.85:1; /* mv manual já tem o tamanho do analógico */
   dvx=mv.x*sp*mvScale;dvz=mv.z*sp*mvScale;
  }
- var vk=1-Math.exp(-dt*(mag>.08?9:10));
+ /* soltou, parou: freio bem mais forte que o arranque, e trocar
+    de direção mata a velocidade velha em vez de desenhar curva.
+    Na academia o arranque é suave: toque curto = passinho. */
+ var reversing=(dvx*P.vel.x+dvz*P.vel.z)<0;
+ var rate=mag<=.02?18:(reversing?15:(G.phase==="gym"?6.5:9));
+ var vk=1-Math.exp(-dt*rate);
  P.vel.x+=(dvx-P.vel.x)*vk;P.vel.z+=(dvz-P.vel.z)*vk;
- if(mag<=.08&&Math.hypot(P.vel.x,P.vel.z)<.04){P.vel.x=0;P.vel.z=0;}
+ if(mag<=.02&&Math.hypot(P.vel.x,P.vel.z)<.07){P.vel.x=0;P.vel.z=0;}
  P.speedNow=Math.hypot(P.vel.x,P.vel.z);
 }
 (function bindJoystick(){
@@ -9611,10 +9806,18 @@ function playerMove(dt,baseSpeed){
   if(d>max){dx*=max/d;dy*=max/d;}
   joy.x=dx/max;joy.y=dy/max;setKnob(dx,dy);
  }
- base.addEventListener("pointerdown",function(e){e.preventDefault();audio();joy.id=e.pointerId;base.setPointerCapture(e.pointerId);handle(e);});
+ base.addEventListener("pointerdown",function(e){e.preventDefault();audio();joy.id=e.pointerId;try{base.setPointerCapture(e.pointerId);}catch(_e){}handle(e);});
  base.addEventListener("pointermove",function(e){if(joy.id===e.pointerId)handle(e);});
  function end(e){if(joy.id===e.pointerId){joy.id=null;joy.x=0;joy.y=0;setKnob(0,0);}}
  base.addEventListener("pointerup",end);base.addEventListener("pointercancel",end);
+ base.addEventListener("lostpointercapture",end);
+ /* soltou o mouse fora da janela, trocou de aba ou minimizou:
+    o joystick NUNCA fica grudado andando sozinho até a parede */
+ window.addEventListener("pointerup",end);
+ window.addEventListener("pointercancel",end);
+ window.addEventListener("blur",function(){end({pointerId:joy.id});});
+ document.addEventListener("visibilitychange",function(){
+  if(document.hidden)end({pointerId:joy.id});});
 })();
 
 function playerAction(action,gesture){
@@ -9661,7 +9864,7 @@ function bindGestureBtn(id,action){
  var el=$(id),charge=el.querySelector(".charge");
  var start=null;
  el.addEventListener("pointerdown",function(e){
-  e.preventDefault();audio();el.setPointerCapture(e.pointerId);el.classList.add("held");
+  e.preventDefault();audio();try{el.setPointerCapture(e.pointerId);}catch(_e){}el.classList.add("held");
   start={t:performance.now(),x:e.clientX,y:e.clientY,id:e.pointerId,guardOn:false,consumed:false,guardH:"alta",heightSwiped:false};
   /* agarrado, gesto não existe: o botão age no toque, sem esperar soltar
      (e DEFESA vira empurrar/fechar, não escudo segurado) */
@@ -9795,7 +9998,9 @@ Array.prototype.forEach.call(document.querySelectorAll(".sepBtn"),function(b){
 });
 
 window.addEventListener("keydown",function(e){
- var k=e.key.toLowerCase();keys[k]=true;audio();
+ var k=e.key.toLowerCase();
+ if(/^Key[A-Z]$/.test(e.code||""))k=e.code.slice(3).toLowerCase();
+ keys[k]=true;audio();
  var typing=e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"");
  if(!typing&&!e.repeat&&(e.code==="KeyP"||k==="p"||k==="escape")){
   var otherOverlay=["koCardOverlay","ghostOverlay","phoneOverlay","menuOverlay",
@@ -9848,8 +10053,14 @@ window.addEventListener("keydown",function(e){
   else togglePause();
  }
 });
+/* perdeu o foco com tecla apertada: nenhuma tecla fica presa */
+window.addEventListener("blur",function(){for(var kk in keys)keys[kk]=false;});
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden)for(var kk in keys)keys[kk]=false;});
 window.addEventListener("keyup",function(e){
- var k=e.key.toLowerCase();keys[k]=false;
+ var k=e.key.toLowerCase();
+ if(/^Key[A-Z]$/.test(e.code||""))k=e.code.slice(3).toLowerCase();
+ keys[k]=false;
  if(k==="shift")dropGuard(P);
  else if((k==="s"||k==="arrowdown")&&keys["shift"]&&P.guard&&
    G.phase==="fighting")setGuard(P,"alta"); /* soltou o S: guarda volta alta */
@@ -10004,6 +10215,15 @@ function updateCamera(dt){
    if(G.phase==="finished"||G.phase==="decision"||G.phase==="result")dist=Math.min(dist,6.8);
    desired.set(mid.x*.78,camY,Math.min(mid.z*.4+dist,Math.max(10.4*cageCam,dist)));
    look.set(mid.x*.95,lookY,mid.z*.9);
+   if(G.phase==="entrance"){
+    /* transmissão: câmera fecha em quem tá sendo apresentado */
+    var _et=phaseElapsed();
+    var _foc=(_et>=1.8&&_et<4.2)?E:(_et>=4.2&&_et<6.4)?P:null;
+    if(_foc){
+     desired.set(_foc.pos.x*.62,aspect<.8?3.05:2.72,aspect<.8?8.9:7.7);
+     look.set(_foc.pos.x,1.3,_foc.pos.z);
+    }
+   }
   }
  }
  var kPos=1-Math.exp(-dt*(G.phase==="menu"?1.6:G.phase==="gym"?3.4:G.phase==="car"?2.2:G.phase==="replay"?3.2:2.5));
@@ -10661,22 +10881,22 @@ function tvTakedown(top){
 }
 function announcer(o){ /* apresentacao da transmissao + leitura do rival */
  var _fv=G.fightVenue&&VENUE_BY_ID[G.fightVenue.venue];
- var line="AO VIVO"+(_fv?", "+_fv.announce:"")+"! Você contra "+o.name+
-  (o.nick?", o "+o.nick:"")+" — a torcida tá de pé!";
+ var line="AO VIVO"+(_fv?", "+_fv.announce:"")+"! Noite de luta: você contra "+o.name+
+  (o.nick?", o "+o.nick:"")+". Apresentação dos lutadores já já!";
  tvSay("narrador",line,{prio:2,force:true});
  if(teachActive()&&(G.wins+G.losses)===0)return; /* estreia: Mestre ensina */
  var read="Olho no "+o.name+": "+
   (o.sig?"assinatura dele é "+o.sig.toLowerCase()+". ":"")+
   (o.weak?"Ponto fraco: "+o.weak.charAt(0).toLowerCase()+o.weak.slice(1)+".":
    "Quem fechar o round leva o cartão.");
- setTimeout(function(){
+ setTimeout(function(){ /* leitura na encarada, sem atropelar apresentação */
   if(G.phase==="entrance"||G.phase==="intro")
    tvSay("comentarista",read,{prio:1});
- },2700);
+ },6500);
  setTimeout(function(){
-  if(G.phase==="intro"||G.phase==="fighting")
+  if(G.phase==="intro")
    refSay("Eu comando: "+curRef().desc+". Knockdown sem contagem — defende-te no chão!",3);
- },4600);
+ },8150);
 }
 /* ===== provocação com temperamento + promessa pública =====
    Cada rival tem um TEMPERAMENTO (lê no vestiário, no celular e na
@@ -11466,7 +11686,7 @@ function watchFight(nextRival){
  showBanner("🏟️ ENTRADA · "+a.name.toUpperCase()+" × "+b.name.toUpperCase(),
   venueLine({venue:_wv,cage:_wv.cage,big:false})+" · 3 rounds, sem nocaute os juízes decidem. "+
   (nextRival?"Olha o "+a.sig+" dele: no fim tu aprende a leitura e ganha vantagem na luta de verdade.":
-  "Olheiro: estuda os dois. Assinaturas: "+a.sig+" × "+b.sig+".")+" A torcida tá de pé!",3.9);
+  "Olheiro: estuda os dois. Assinaturas: "+a.sig+" × "+b.sig+".")+" A torcida tá de pé!",1.75);
  $("replaySkip").textContent="Pular entrada ▸";$("replaySkip").style.display="none";
  tamborzao();sfx("cheer");updateHud();updateCombo();
  if(typeof tvSay==="function"){
@@ -12118,6 +12338,7 @@ function finishEntrance(){
  if(E.ai){E.ai.atkCd=Math.max(E.ai.atkCd||0,1.35);E.ai.think=Math.max(E.ai.think||0,.6);}
  if(G.watching&&P.ai){P.ai.atkCd=Math.max(P.ai.atkCd||0,1.35);P.ai.think=Math.max(P.ai.think||0,.6);}
  $("replaySkip").style.display="none";
+ if(typeof warmLight!=="undefined")warmLight.position.set(0,6.5,-4);
  setPhase("intro");setActLight("luta");
  showBanner(G.watching?"👀 "+G.watchA.name.toUpperCase()+" × "+G.watchB.name.toUpperCase():"ROUND 1",
   G.watching?"Entrada feita. Agora é luta de verdade: distância, leitura e saída do bolso.":
@@ -12149,7 +12370,7 @@ function startFight(){
  P.hp=Math.round(P.maxHp*(1-((G.gp&&G.gp.active)?G.gp.playerHurt*.55:0)));
  P.special=G.fightMods?G.fightMods.specialStart:0;
  if(G.warmupBoost){P.special=clamp(P.special+25,0,100);G.warmupBoost=false;saveGame();
-  setTimeout(function(){showCoachHint("Mestre: “Reaquecimento valeu: especial já em <b>25</b>.”",2.4);},3200);}
+  setTimeout(function(){showCoachHint("Mestre: “Reaquecimento valeu: especial já em <b>25</b>.”",2.4);},9600);}
  /* estreia ensinando: rival pega leve enquanto aprende um golpe por vez */
  if(teachActive()&&(G.wins+G.losses)===0){
   if(!G.fightMods)G.fightMods={eSpeed:1,eDmg:1,eAggro:1,badCut:false,pDmg:1,specialStart:0,eBlock:1};
@@ -12171,9 +12392,9 @@ function startFight(){
   if(G.phase==="fighting"||G.phase==="intro"||G.phase==="entrance")
    showCoachHint(campSouthpaw()?
     "🔀 <b>"+o.name+" é canhoto</b> — e tu treinou <b>sparring canhoto</b>: lê a mão de trás dele e troca de base rápido no botão <b>🔀 Base</b>.":
-    "🔀 <b>"+o.name+" é canhoto!</b> Base invertida, mão de trás pesada. Direto reto fura a base aberta, ou troca pra base igual no botão <b>🔀 Base</b> (guarda aberta na troca!).",3.6);},4600);
- if(hurtOpp>=.18)setTimeout(function(){showCoachHint("🩹 <b>"+o.name+" chegou machucado</b> da luta anterior dele: vida e fôlego menores. Aproveita cedo!",3);},2900);
- if(G.gp&&G.gp.active&&G.gp.playerHurt>=.15)setTimeout(function(){showCoachHint("🩹 Tu tá carregando o dano da luta anterior do GP. Guarda alta e pontua sem trocar muito.",3);},3400);
+    "🔀 <b>"+o.name+" é canhoto!</b> Base invertida, mão de trás pesada. Direto reto fura a base aberta, ou troca pra base igual no botão <b>🔀 Base</b> (guarda aberta na troca!).",3.6);},9800);
+ if(hurtOpp>=.18)setTimeout(function(){showCoachHint("🩹 <b>"+o.name+" chegou machucado</b> da luta anterior dele: vida e fôlego menores. Aproveita cedo!",3);},9200);
+ if(G.gp&&G.gp.active&&G.gp.playerHurt>=.15)setTimeout(function(){showCoachHint("🩹 Tu tá carregando o dano da luta anterior do GP. Guarda alta e pontua sem trocar muito.",3);},9500);
  G.round=1;G.roundTime=40;G.combo=0;G.maxCombo=0;G.cornerMods=null;G.cornerOpen=false;G._cornerDoneRound=0;G._cornerDeadlineAt=null;G.result=null;G.hintIdx=-1;resetScore();
  /* cabeça dele já entra mexida se tu provocou antes do sino */
  headReset((G.fightMods?(G.fightMods.headSeed||(G.fightMods.provoked?8:0)):0)+
@@ -12202,7 +12423,7 @@ function startFight(){
      showCoachHint("⚠ <b>Revanche ajustada:</b> "+o.name+" treinou o camp pra "+
       _plan.rival+" — teu "+ATTACKS[_book.topKind].label.toLowerCase()+
       " da última luta. Tu "+_plan.advice+", ou finta pra quebrar o plano dele.",3.8);
-   },5400);
+   },10200);
   }else if(!_book.lastWin){
    G.rematchAdj={type:"confiante"};
    setTimeout(function(){
@@ -12211,7 +12432,7 @@ function startFight(){
       o.sig+"). "+(planActive("ler")?
        "Tua <b>chave de leitura</b> tá treinada: bloqueia ela e contra-ataca.":
        "Guarda alta nela — ou treina a chave de leitura no camp da próxima."),3.6);
-   },5400);
+   },10200);
   }
  }else if(deal.big||G.champion||(G.tourney&&G.tourney.round===3)){
   /* luta grande: Mestre entrega o dossiê em voz alta antes do sino */
@@ -12221,7 +12442,7 @@ function startFight(){
      o.weak.toLowerCase()+". "+(planKeyLabel(o)?
       "Chave treinada no camp: <b>"+planKeyLabel(o)+"</b>.":
       "Tu não treinou chave nenhuma no camp — luta no improviso."),3.8);
-  },5400);
+  },10200);
  }
  G.objStats={headKicks:0,kdTaken:0,maxRoundPts:0,takedowns:0};G.fightKindCounts={};G._lastCleanKind=null;G._lastCleanCounter=false;G.entranceSig=false;G.lowHpHint=false;G.decisionSilence=false;
  G._bodySnap=Object.assign({},G.body||bodyBlank());G._bodyStageUp=null;
@@ -12244,14 +12465,14 @@ function startFight(){
  if(G.fightMods&&G.fightMods.faceLine){var _faceLine=G.fightMods.faceLine;
   setTimeout(function(){
    if(G.phase==="entrance"||G.phase==="intro"||G.phase==="fighting")
-    showCoachHint(_faceLine,3.8);},6600);}
+    showCoachHint(_faceLine,3.8);},10800);}
  showBanner("🏟️ ENTRADA · VOCÊ × "+o.name.toUpperCase(),
-  venueLine(deal)+" · Assinatura: "+o.sig+" · treinador "+o.coach+". "+o.quote+" A torcida tá de pé!",3.9);
+  venueLine(deal)+" · Assinatura: "+o.sig+" · treinador "+o.coach+". "+o.quote+" A torcida tá de pé!",1.75);
  if(G._venueHintId!==deal.venue.id+deal.cage){G._venueHintId=deal.venue.id+deal.cage;
   setTimeout(function(){if(G.phase==="fighting"||G.phase==="intro")
    showCoachHint("Mestre: “<b>"+deal.venue.label+", "+CAGES[deal.cage].label.toLowerCase()+
     ":</b> "+CAGES[deal.cage].desc+".”",3);},4300);}
- $("replaySkip").textContent="Pular entrada ▸";$("replaySkip").style.display="none"; /* pular só depois do golpe-assinatura: entrada não some sozinha */
+ $("replaySkip").textContent="Pular entrada ▸";$("replaySkip").style.display="none"; /* pular aparece na apresentação do rival */
  sfx("cheer");
  updateHud();updateCombo();
 }
@@ -12748,7 +12969,14 @@ document.addEventListener("visibilitychange",function(){
 });
 window.addEventListener("blur",autoPause);
 window.addEventListener("pagehide",autoPause);
-$("fightBtn").addEventListener("click",function(){audio();startCarRide();});
+$("fightBtn").addEventListener("click",function(){
+ audio();
+ /* ir pra luta é andando: sai pela porta e chega do lado do carro */
+ $("menuOverlay").classList.remove("open");
+ if(G.phase!=="gym")enterGym(true);
+ refreshGymControls();sfx("good");
+ showCoachHint("🚗 <b>Bora pra luta!</b> Sai pela porta da academia e <b>chega do lado do carro</b> — encostou na porta dele, tu entra.",3.6);
+});
 $("replaySkip").addEventListener("click",function(){
  if(G.phase==="entrance")finishEntrance();
  else if(G.phase==="car")finishCarRide();
@@ -12765,8 +12993,8 @@ $("watchBtn").addEventListener("click",function(){watchFight(false);});
 $("bracketBtn").addEventListener("click",function(){audio();openBracket();});
 $("bracketClose").addEventListener("click",function(){$("bracketOverlay").classList.remove("open");refreshGymControls();});
 $("bracketFightBtn").addEventListener("click",function(){
- /* preparar é vestiário (camp, equipamento, visual) — carro é
-    só no botão explícito de ir pra luta */
+ /* preparar é vestiário (camp, equipamento, visual) — ir pra
+    luta é andando até o carro na rua */
  $("bracketOverlay").classList.remove("open");
  if(G.phase!=="gym")enterGym(true);
  renderMenu();$("menuOverlay").classList.add("open");
@@ -12904,31 +13132,110 @@ function loop(ts){
    updateFighter(P,E,dt);updateFighter(E,P,dt);
    P.pos.set(-1.35,0,.4);E.pos.set(1.35,0,-.4);
   }else if(G.phase==="entrance"){
+   /* ENTRADA DE TRANSMISSÃO: igual luta de verdade — primeiro o
+      rival é apresentado no canto vermelho, depois você no azul,
+      cada um entra andando, encara a torcida, solta a assinatura
+      no ar, e os dois se encaram no centro antes do ROUND 1.
+      Dá pra pular depois da primeira apresentação. */
    G.phaseT=phaseElapsed();
-   var et=smooth(clamp(G.phaseT/3.25,0,1)),es=OCT_R/4.55;
-   P.pos.set(lerp(-3.35*es,-2.15,et),0,lerp(1.75*es,0,et));
-   E.pos.set(lerp(3.35*es,2.15,et),0,lerp(-1.75*es,0,et));
-   P.yaw=Math.atan2(E.pos.x-P.pos.x,E.pos.z-P.pos.z);
-   E.yaw=Math.atan2(P.pos.x-E.pos.x,P.pos.z-E.pos.z);
-   P.speedNow=E.speedNow=et<1?1.65:0;
-   if(G.phaseT>2.75){var _sk=$("replaySkip");
+   var et=G.phaseT,es=OCT_R/4.55;
+   if(G._entKey!==G._phaseStartAt){G._entKey=G._phaseStartAt;
+    G._ent1=G._ent2=G._ent3=G._entSigE=G._entSigP=false;}
+   var _oE=G.watching?G.watchB:opp();
+   var _oP=G.watching?G.watchA:null;
+   var nameE=_oE?_oE.name:"Rival";
+   var nameP=_oP?_oP.name:(G.fighterName||"Você");
+   var mark=clamp(OCT_R-1.75,1.55,2.1);
+   function eseg(a,b){return smooth(clamp((et-a)/(b-a),0,1));}
+   function entPose(){
+    var kE1=eseg(1.8,3.05),kE2=eseg(4.2,5.15),kE3=eseg(6.4,7.05);
+    E.pos.set(lerp(lerp(lerp(2.95*es,1.18,kE1),mark,kE2),.88,kE3),0,
+     lerp(lerp(lerp(-2.0*es,0,kE1),0,kE2),0,kE3));
+    var kP1=eseg(4.2,5.45),kP3=eseg(6.4,7.05);
+    P.pos.set(lerp(lerp(-2.95*es,-1.18,kP1),-.88,kP3),0,
+     lerp(lerp(-2.0*es,0,kP1),0,kP3));
+    /* apresentado encara a torcida; o resto do tempo, o rival */
+    var yawE=(et>=2.95&&et<4.2)?0:Math.atan2(P.pos.x-E.pos.x,P.pos.z-E.pos.z);
+    var yawP=(et>=5.35&&et<6.4)?0:Math.atan2(E.pos.x-P.pos.x,E.pos.z-P.pos.z);
+    [[E,yawE],[P,yawP]].forEach(function(pair){
+     var f=pair[0],diff=((pair[1]-f.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+     f.yaw+=diff*clamp(dt*4.5,0,1);
+    });
+    E.speedNow=(et>1.8&&et<3.05)||(et>4.2&&et<5.15)||(et>6.4&&et<7.05)?1.55:
+     (et<1.8?.45:0);
+    P.speedNow=(et>4.2&&et<5.45)||(et>6.4&&et<7.05)?1.55:
+     (et<4.2?.45:0);
+    /* holofote segue quem tá sendo apresentado */
+    var spot=(et>=1.8&&et<4.2)?E:(et>=4.2&&et<6.4)?P:null;
+    if(typeof warmLight!=="undefined"){
+     var sx=spot?spot.pos.x:0,sz=spot?spot.pos.z+1.3:-4;
+     warmLight.position.x+=(sx-warmLight.position.x)*clamp(dt*3,0,1);
+     warmLight.position.z+=(sz-warmLight.position.z)*clamp(dt*3,0,1);
+     warmLight.position.y=5.6;
+    }
+   }
+   entPose();
+   if(et>1.55){var _sk=$("replaySkip");
     if(_sk&&_sk.style.display!=="block")_sk.style.display="block";}
-   if(G.phaseT>2.55&&!G.entranceSig){
-    G.entranceSig=true;
-    var _eo=G.watching?G.watchB:opp();
-    G._showAtk=true;P._showOnly=true;E._showOnly=true;
-    if(_eo&&_eo.fav)startAttack(E,_eo.fav); /* golpe-assinatura no ar, pra torcida */
-    startAttack(P,G.watching&&G.watchA.fav?G.watchA.fav:"jab");
+   if(et>=1.8&&!G._ent1){ /* apresentação do rival */
+    G._ent1=true;G.crowdHype=1;sfx("cheer");
+    showBanner(nameE.toUpperCase()+(_oE&&_oE.nick?" “"+_oE.nick.toUpperCase()+"”":""),
+     "CANTO VERMELHO"+(_oE?" · "+_oE.rank+" · "+_oE.style+
+      " · treinador "+_oE.coach+" · assinatura: "+_oE.sig:"")+
+     ". A torcida vaia e aplaude ao mesmo tempo!",2.35);
+    drawScreen(nameE.toUpperCase(),
+     ("CANTO VERMELHO"+(_oE?" · "+_oE.rank:"")).toUpperCase(),"#ff4757");
+    if(typeof tvSay==="function")tvSay("narrador",
+     "No canto vermelho: "+nameE+(_oE&&_oE.nick?", o "+_oE.nick:"")+"! "+
+     (_oE?_oE.style+". Treinador: "+_oE.coach+".":""),{prio:2,force:true});
+   }
+   if(et>=3.15&&!G._entSigE){ /* assinatura dele no ar, pra torcida */
+    G._entSigE=true;G.entranceSig=true;
+    G._showAtk=true;E._showOnly=true;
+    if(_oE&&_oE.fav)startAttack(E,_oE.fav);
     G._showAtk=false;
-    if(_eo)drawScreen(_eo.name.toUpperCase(),("ASSINATURA: "+_eo.sig).toUpperCase(),"#ff5d8f");
+    if(_oE)drawScreen(nameE.toUpperCase(),
+     ("ASSINATURA: "+_oE.sig).toUpperCase(),"#ff5d8f");
     sfx("cheer");G.crowdHype=1;
-    spawnParticles(headPos(P),0xffd23e,26,1.8,2.2,.9);
     spawnParticles(headPos(E),0xff5d8f,26,1.8,2.2,.9);
    }
+   if(et>=4.2&&!G._ent2){ /* tua apresentação */
+    G._ent2=true;G.crowdHype=1;sfx("cheer");tamborzao();
+    showBanner(nameP.toUpperCase()+(_oP&&_oP.nick?" “"+_oP.nick.toUpperCase()+"”":""),
+     "CANTO AZUL · "+(_oP?_oP.rank+" · "+_oP.style+" · treinador "+_oP.coach:
+      lifeTag()+" · "+G.wins+"V · "+G.losses+"D · fama "+G.fame+" · "+agePhase())+
+     ". A quebrada inteira de pé!",2.15);
+    drawScreen(nameP.toUpperCase(),
+     ("CANTO AZUL · "+(_oP?_oP.rank:G.wins+"V · "+G.losses+"D")).toUpperCase(),"#38c8ff");
+    if(typeof tvSay==="function")tvSay("narrador",
+     "E no canto azul: "+nameP+(_oP&&_oP.nick?", o "+_oP.nick:
+      ", "+lifeTag())+"! "+(_oP?_oP.style+".":
+      G.wins+" vitórias, "+G.losses+" derrotas. A quebrada tá com você!"),
+     {prio:2,force:true});
+   }
+   if(et>=5.55&&!G._entSigP){ /* tua assinatura no ar */
+    G._entSigP=true;
+    G._showAtk=true;P._showOnly=true;
+    startAttack(P,_oP&&_oP.fav?_oP.fav:"jab");
+    G._showAtk=false;
+    drawScreen(nameP.toUpperCase(),"A QUEBRADA TÁ DE PÉ!","#ffd23e");
+    sfx("cheer");G.crowdHype=1;
+    spawnParticles(headPos(P),0xffd23e,26,1.8,2.2,.9);
+   }
+   if(et>=6.4&&!G._ent3){ /* encarada no centro */
+    G._ent3=true;G.crowdHype=1;sfx("cheer");
+    showBanner("ENCARADA",
+     nameP+" × "+nameE+" — olho no olho no centro do octógono. "+
+     "O árbitro já tá entre os dois…",1.4);
+    drawScreen(nameP.toUpperCase()+"  ×  "+nameE.toUpperCase(),
+     "ENCARADA · ROUND 1 JÁ JÁ","#ffd23e");
+    if(G.watching&&typeof tvSay==="function")tvSay("narrador",
+     "Encarada no centro! "+nameP+" contra "+nameE+", olho no olho!",
+     {prio:2,force:true});
+   }
    updateFighter(P,E,dt);updateFighter(E,P,dt);
-   P.pos.set(lerp(-3.35*es,-2.15,et),0,lerp(1.75*es,0,et));
-   E.pos.set(lerp(3.35*es,2.15,et),0,lerp(-1.75*es,0,et));
-   if(G.phaseT>4.15)finishEntrance();
+   entPose();
+   if(et>7.85)finishEntrance();
   }else if(G.phase==="intro"){
    G.phaseT=phaseElapsed();
    updateFighter(P,E,dt);updateFighter(E,P,dt);
@@ -13917,8 +14224,8 @@ function startGhostFight(profile,own){
   own?"CONTRA TEU PRÓPRIO FANTASMA":"DESAFIO DE FANTASMA · SEM SERVIDOR","#7dd8ff");
  applyControlMode();tamborzao();announcer(o);
  showBanner("🏟️ ENTRADA · VOCÊ × "+o.name.toUpperCase(),
-  o.style+" · assinatura: "+o.sig+". "+o.quote+" A torcida tá de pé!",3.9);
- $("replaySkip").textContent="Pular entrada ▸";$("replaySkip").style.display="none"; /* pular só depois do golpe-assinatura: entrada não some sozinha */
+  o.style+" · assinatura: "+o.sig+". "+o.quote+" A torcida tá de pé!",1.75);
+ $("replaySkip").textContent="Pular entrada ▸";$("replaySkip").style.display="none"; /* pular aparece na apresentação do rival */
  sfx("cheer");
  setTimeout(function(){spawnParticles(headPos(E),0x7dd8ff,30,1.7,2.4,1.1);},350);
  updateHud();updateCombo();
@@ -14164,7 +14471,7 @@ function startExtraFight(type,step){
  $("playerHudBox").classList.remove("lowHp");
  if(type==="ladder"&&step>1&&hpFrac<.99)
   setTimeout(function(){showCoachHint("🪜 Tu subiu carregando o dano: vida em <b>"+
-   Math.round(hpFrac*100)+"%</b>. O corner devolve um pedaço a cada degrau vencido.",3);},2900);
+   Math.round(hpFrac*100)+"%</b>. O corner devolve um pedaço a cada degrau vencido.",3);},9200);
  G.round=1;G.roundTime=40;G.combo=0;G.maxCombo=0;G.cornerMods=null;
  G.cornerOpen=false;G._cornerDoneRound=0;G._cornerDeadlineAt=null;G.result=null;G.hintIdx=-1;resetScore();headReset(0);
  G.readCounts={};G.readTotal=0;G.readKind=null;G.readShare=0;G.chantT=0;
@@ -14195,9 +14502,9 @@ function startExtraFight(type,step){
   type==="contrato"?((G.exMode.trilogy?"Trilogia valendo a série, bolsa dobrada de ":"Revanche por contrato, bolsa de ")+
    fmt(G.exMode.purse)+" · série "+contractSeriesText(G.exMode.oppId)+
    ". Fora da chave: o torneio não muda. Assinatura: "+o.sig+". "+o.quote):
-  ("Assinatura: "+o.sig+" · treinador "+o.coach+". "+o.quote),3.9);
- if(type==="heavy")setTimeout(function(){showCoachHint("Mestre: “Olha o tamanho dele! <b>Teu jab não alcança</b> da distância de sempre e o dele chega de longe. Chuta a <b>perna</b>, finta pra entrar e trabalha <b>mão curta e clinch</b>.”",3.6);},2900);
- $("replaySkip").textContent="Pular entrada ▸";$("replaySkip").style.display="none"; /* pular só depois do golpe-assinatura: entrada não some sozinha */
+  ("Assinatura: "+o.sig+" · treinador "+o.coach+". "+o.quote),1.75);
+ if(type==="heavy")setTimeout(function(){showCoachHint("Mestre: “Olha o tamanho dele! <b>Teu jab não alcança</b> da distância de sempre e o dele chega de longe. Chuta a <b>perna</b>, finta pra entrar e trabalha <b>mão curta e clinch</b>.”",3.6);},9200);
+ $("replaySkip").textContent="Pular entrada ▸";$("replaySkip").style.display="none"; /* pular aparece na apresentação do rival */
  sfx("cheer");
  updateHud();updateCombo();
 }
