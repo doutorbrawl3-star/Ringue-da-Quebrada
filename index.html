@@ -3541,12 +3541,12 @@ function buildFighter(cfg){
  waist.position.y=.13;waist.scale.z=.82;waist.castShadow=true;hips.add(waist);
  /* tronco: abdômen, peito, peitorais, dorsais, trapézio */
  var torso=new THREE.Group();torso.position.y=.1;hips.add(torso);
- var abdomen=capsule(torso,cfg.shirt?clothMat(cfg.shirt,.85):skin,0,.17,0,.155*B,.2);abdomen.scale.set(1.12,1,.78);
+ var abdomen=capsule(torso,cfg.shirt?clothMat(cfg.shirt,.85):skin,0,.17,0,.16*B,.2);abdomen.scale.set(1.2,1,.8);
  if(!cfg.shirt){
   ball(torso,skinDark,-.062*B,.2,.105,.055,.07,.035);ball(torso,skinDark,.062*B,.2,.105,.055,.07,.035);
   ball(torso,skinDark,-.062*B,.07,.1,.055,.06,.035);ball(torso,skinDark,.062*B,.07,.1,.055,.06,.035);
  }
- var chest=capsule(torso,cfg.shirt?clothMat(cfg.shirt,.85):skin,0,.42,0,.185*B,.17);chest.scale.set(1.28,1,.8);
+ var chest=capsule(torso,cfg.shirt?clothMat(cfg.shirt,.85):skin,0,.42,0,.19*B,.17);chest.scale.set(1.38,1,.82);
  if(!cfg.shirt){
   ball(torso,skin,-.105*B,.47,.115,.105,.085,.06);ball(torso,skin,.105*B,.47,.115,.105,.085,.06);
   ball(torso,skinDark,-.21*B,.34,-.05,.07,.16,.09);ball(torso,skinDark,.21*B,.34,-.05,.07,.16,.09);
@@ -3613,16 +3613,16 @@ function buildFighter(cfg){
  /* braços */
  function buildArm(side){ /* side -1 esquerdo, +1 direito */
   var sh=new THREE.Group();sh.position.set(side*.245*B,.55,0);torso.add(sh);
-  ball(sh,cfg.shirt?clothMat(cfg.shirt,.85):skin,side*.01,.01,0,.085*B,.09,.085); /* deltoide */
+  ball(sh,cfg.shirt?clothMat(cfg.shirt,.85):skin,side*.01,.01,0,.096*B,.1,.094); /* deltoide */
   var sleeveTat=(cfg.tattoo==="sleeve"&&side>0)||(cfg.tattoo==="arm"&&side<0);
   var upperM=sleeveTat?clothMat(0x232c44,.55):skin;
-  var upper=capsule(sh,upperM,0,-.15,0,.062*B,.17);
+  var upper=capsule(sh,upperM,0,-.15,0,.072*B,.17);
   ball(sh,upperM,0,-.1,.028,.062*B,.085,.06); /* bíceps */
   if(sleeveTat){var band=new THREE.Mesh(new THREE.TorusGeometry(.066*B,.014,8,20),clothMat(0x0e1424,.6));
    band.rotation.x=Math.PI/2;band.position.y=-.2;sh.add(band);}
   var el=new THREE.Group();el.position.y=-.3;sh.add(el);
   ball(el,skin,0,0,0,.05,.05,.05);
-  capsule(el,sleeveTat?clothMat(0x2a3552,.55):skin,0,-.125,0,.05*B,.14);
+  capsule(el,sleeveTat?clothMat(0x2a3552,.55):skin,0,-.125,0,.057*B,.14);
   ball(el,sleeveTat?clothMat(0x2a3552,.55):skin,0,-.07,-.02,.052,.07,.05); /* antebraço */
   var wrist=new THREE.Group();wrist.position.y=-.27;el.add(wrist);
   /* luva MMA: corpo, nós dos dedos, polegar, tira, dedos abertos */
@@ -3654,7 +3654,7 @@ function buildFighter(cfg){
  /* pernas */
  function buildLeg(side){
   var hip=new THREE.Group();hip.position.set(side*.115*B,-.04,0);hips.add(hip);
-  capsule(hip,skin,0,-.21,0,.097*B,.26);
+  capsule(hip,skin,0,-.21,0,.11*B,.26);
   ball(hip,skin,0,-.16,.045,.082*B,.15,.07); /* quadríceps */
   var sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.135*B,.15*B,.3,20,1,true),
    new THREE.MeshPhysicalMaterial({color:cfg.shorts,roughness:.5,sheen:.8,sheenRoughness:.5,envMapIntensity:.65,side:THREE.DoubleSide}));
@@ -3665,7 +3665,7 @@ function buildFighter(cfg){
   stripe.position.set(side*.13*B,-.13,0);hip.add(stripe);
   var knee=new THREE.Group();knee.position.y=-.44;hip.add(knee);
   ball(knee,skin,0,0,.03,.058,.06,.055);
-  capsule(knee,skin,0,-.2,0,.064*B,.24);
+  capsule(knee,skin,0,-.2,0,.074*B,.24);
   ball(knee,skinDark,0,-.13,-.04,.06,.11,.055); /* panturrilha */
   var ankle=new THREE.Group();ankle.position.y=-.43;knee.add(ankle);
   var wrap=new THREE.Mesh(new THREE.CylinderGeometry(.062,.066,.11,14),clothMat(cfg.gloves,.75));
@@ -3835,10 +3835,14 @@ function drawBruiseLayer(cv,step){
 }
 function buildMocapFighter(cfg){
  var B=cfg.build||1;
+ /* largura de lutador: a malha base e magrela (perna de palito,
+    tronco estreito) — alarga x/z sem mudar a altura, e todo o
+    equipamento (olho, luva, cabelo, shorts) acompanha em W */
+ var W=B*1.17;
  var root=new THREE.Group(),body=new THREE.Group();
  root.add(body);
  var inner=THREE.SkeletonUtils.clone(MOCAP.scene);
- inner.scale.set(B,.97+(B-1)*.35,B);
+ inner.scale.set(W,.97+(B-1)*.35,W);
  body.add(inner);
  var mats={},bones={};
  inner.traverse(function(o){
@@ -3850,14 +3854,14 @@ function buildMocapFighter(cfg){
   if(o.isBone)bones[o.name.replace(/[^A-Za-z0-9]/g,"").replace(/^mixamorig/,"")]=o; /* dígito fica: Spine1/Spine2 são ossos diferentes */
  });
  function paint(name,hex){if(mats[name])mats[name].color.setHex(hex);}
- var skinHex=new THREE.Color(cfg.skin).multiplyScalar(.92).getHex(); /* tom rico de antes, sem clarear */
+ var skinHex=new THREE.Color(cfg.skin).multiplyScalar(.88).getHex(); /* bronze rico: luz forte nao lava a pele */
  paint("mat_skin",skinHex);
  paint("mat_torso",cfg.shirt||skinHex);
  paint("mat_shorts",cfg.shorts);
  /* cós sem serrilha: branco puro marcava cada vértice da região;
     tom perto do shorts lê como elástico de verdade (cinturão é ouro) */
  paint("mat_trim",cfg.belt?0xd4a017:
-  new THREE.Color(cfg.shorts).lerp(new THREE.Color(0xf5f2ea),.22).getHex());
+  new THREE.Color(cfg.shorts).lerp(new THREE.Color(0xf5f2ea),.07).getHex()); /* cos discreto, sem franja rosa */
  paint("mat_gloves",cfg.noGloves?cfg.skin:cfg.gloves);
  paint("mat_ankle",cfg.noGloves?0x14141c:cfg.gloves);
  paint("mat_hair",cfg.hairStyle==="bald"?cfg.skin:cfg.hair);
@@ -3899,8 +3903,8 @@ function buildMocapFighter(cfg){
   inner.traverse(function(o){if(o.isSkinnedMesh&&o.material===old)o.material=m;});
   mats[name]=m;
  }
- upgrade("mat_skin",{rough:.4,coat:.5,coatRough:.42,sheen:.42,sheenColor:0xff7a5c,env:.62});
- if(!cfg.shirt)upgrade("mat_torso",{rough:.4,coat:.5,coatRough:.42,sheen:.42,sheenColor:0xff7a5c,env:.62});
+ upgrade("mat_skin",{rough:.42,coat:.45,coatRough:.45,sheen:.22,sheenColor:0xd98a63,env:.55});
+ if(!cfg.shirt)upgrade("mat_torso",{rough:.42,coat:.45,coatRough:.45,sheen:.22,sheenColor:0xd98a63,env:.55});
  upgrade("mat_gloves",{rough:.2,coat:.95,coatRough:.24,env:1.15});
  upgrade("mat_shorts",{rough:.52,sheen:.85,env:.65});
  upgrade("mat_ankle",{rough:.55,sheen:.6,env:.55});
@@ -3935,7 +3939,7 @@ function buildMocapFighter(cfg){
  if(cfg.noGloves)shareSkin("mat_gloves");
  if(mats.mat_skin&&mats.mat_skin.emissive){
   mats.mat_skin.emissive.setHex(0x2a0f08);
-  mats.mat_skin.emissiveIntensity=.16;} /* pele morena não apaga na sombra, sem lavar o tom */
+  mats.mat_skin.emissiveIntensity=.1;} /* pele morena não apaga na sombra, sem lavar o tom */
  /* corpo MakeHuman/MPFB de verdade (CC0): sem bolinha procedural por cima.
     So olho/sobrancelha vivos, bucal e o estilo de cabelo do criador. */
  inner.updateMatrixWorld(true);
@@ -3946,24 +3950,24 @@ function buildMocapFighter(cfg){
  var sy=inner.scale.y;var eyes=[],brows=[];
  [-1,1].forEach(function(sd){
   /* olho vivo: branco, íris e brilho — cara de gente, não boneco */
-  eyes.push(attachGear(bones.Head,gearBall(eyeW,.016,.012,.007),sd*.03*B,1.645*sy,.087*B));
-  eyes.push(attachGear(bones.Head,gearBall(eyeM,.0085,.0105,.006),sd*.03*B,1.645*sy,.094*B));
+  eyes.push(attachGear(bones.Head,gearBall(eyeW,.016,.012,.007),sd*.03*W,1.645*sy,.087*W));
+  eyes.push(attachGear(bones.Head,gearBall(eyeM,.0085,.0105,.006),sd*.03*W,1.645*sy,.094*W));
   attachGear(bones.Head,gearBall(clothMat(0xffffff,.1),.003,.003,.002),
-   sd*.027*B,1.652*sy,.099*B);
+   sd*.027*W,1.652*sy,.099*W);
   var brow=new THREE.Mesh(new THREE.BoxGeometry(.04,.0095,.01),hairM);
   brow.userData.gearScale=new THREE.Vector3(1,1,1);brow.castShadow=true;
   brow.userData.side=sd;brows.push(brow);
-  attachGear(bones.Head,brow,sd*.033*B,1.674*sy,.091*B,-sd*.16);
+  attachGear(bones.Head,brow,sd*.033*W,1.674*sy,.091*W,-sd*.16);
   /* orelha dos dois lados */
   attachGear(bones.Head,gearBall(skinMat(skinHex),.014,.026,.02),
-   sd*.096*B,1.628*sy,-.002*B);
+   sd*.096*W,1.628*sy,-.002*W);
  });
  if(!cfg.noGloves){var guard=new THREE.Mesh(new THREE.BoxGeometry(.042,.013,.014),clothMat(cfg.gloves,.38));
  guard.userData.gearScale=new THREE.Vector3(1,1,1);guard.castShadow=true;
- attachGear(bones.Head,guard,0,1.56*sy,.1*B);}
+ attachGear(bones.Head,guard,0,1.56*sy,.1*W);}
  else{ /* boca de verdade pra quem não luta de bucal */
   var lipM=clothMat(new THREE.Color(cfg.skin).multiplyScalar(.58).getHex(),.5);
-  attachGear(bones.Head,gearBall(lipM,.03,.011,.014),0,1.552*sy,.094*B);
+  attachGear(bones.Head,gearBall(lipM,.03,.011,.014),0,1.552*sy,.094*W);
  }
  /* luva grande e contrastante: casca de couro sobre a mão do GLB,
     com remendo branco — a mão se lê de longe, no soco e na guarda */
@@ -3972,45 +3976,47 @@ function buildMocapFighter(cfg){
  var patchM=clothMat(0xf5f2ea,.5);
  if(!cfg.noGloves)[-1,1].forEach(function(sd){
   var bone=sd<0?bones.RightHand:bones.LeftHand; /* Mixamo: direita é -x */
-  attachGear(bone,gearBall(gloveM,.092,.102,.118),sd*.72*B,1.375*sy,.215*B); /* luva grande de antes cobre a mão toda */
-  attachGear(bone,gearBall(patchM,.036,.042,.02),sd*.72*B,1.398*sy,.315*B);
+  attachGear(bone,gearBall(gloveM,.088,.1,.114),sd*.72*W,1.375*sy,.215*W); /* luva grande cobre a mão toda */
+  attachGear(bone,gearBall(gloveM,.068,.072,.075),sd*.665*W,1.375*sy,.145*W); /* punho da luva, sem bola solta */
  });
+ /* shorts pintado na malha acompanha quadril e coxa no corpo
+    mais largo; equipamento cilindrico virava barril/tubo solto */
  /* cabelo com volume e forma por estilo (antes era só a região
     pintada do GLB: capacete chapado igual pra todo mundo).
     A região pintada vira a base do fade; o volume desenha o corte. */
  var hs=cfg.hairStyle||"fade";
  function hairBall(sx,sy2,sz,x,y,z){
-  attachGear(bones.Head,gearBall(hairM,sx,sy2,sz),x*B,y*sy,z*B);}
+  attachGear(bones.Head,gearBall(hairM,sx,sy2,sz),x*W,y*sy,z*W);}
  if(hs==="fade"){
-  hairBall(.098,.068,.106,0,1.726,-.02);      /* topo do fade com volume */
-  hairBall(.09,.072,.052,0,1.682,-.064);      /* nuca */
-  hairBall(.02,.05,.07,-.088,1.678,-.02);     /* lateral raspada */
-  hairBall(.02,.05,.07,.088,1.678,-.02);
+  hairBall(.098,.064,.1,0,1.744,-.036);       /* topo do fade, testa livre */
+  hairBall(.09,.07,.052,0,1.692,-.068);       /* nuca */
+  hairBall(.02,.046,.068,-.092,1.688,-.026);  /* lateral raspada */
+  hairBall(.02,.046,.068,.092,1.688,-.026);
  }else if(hs==="bun"){
-  hairBall(.099,.07,.107,0,1.728,-.022);
-  hairBall(.09,.074,.054,0,1.684,-.066);
-  hairBall(.05,.05,.05,0,1.762,-.092);        /* coque */
-  hairBall(.056,.02,.056,0,1.738,-.082);      /* amarrado */
+  hairBall(.099,.066,.101,0,1.746,-.038);
+  hairBall(.09,.072,.054,0,1.694,-.07);
+  hairBall(.05,.05,.05,0,1.778,-.096);        /* coque */
+  hairBall(.056,.02,.056,0,1.754,-.086);      /* amarrado */
  }else if(hs==="curly"){
-  hairBall(.1,.062,.108,0,1.72,-.02);
+  hairBall(.1,.06,.102,0,1.738,-.036);
   for(var ci=0;ci<16;ci++){
    var ca=ci/16*Math.PI*2,cr=.052+((ci*37)%10)/10*.038;
    hairBall(.031,.031,.031,Math.cos(ca)*cr,
-    1.745+((ci*53)%10)/10*.035,-.02+Math.sin(ca)*cr*.92);}
-  hairBall(.034,.034,.034,0,1.782,-.02);
+    1.76+((ci*53)%10)/10*.035,-.036+Math.sin(ca)*cr*.92);}
+  hairBall(.034,.034,.034,0,1.796,-.036);
  }else if(hs==="mohawk"){
-  hairBall(.09,.045,.1,0,1.7,-.02);
+  hairBall(.09,.042,.096,0,1.714,-.034);
   var mo=new THREE.Mesh(new THREE.BoxGeometry(.024,.085,.2),hairM);
   mo.userData.gearScale=new THREE.Vector3(1,1,1);mo.castShadow=true;
-  attachGear(bones.Head,mo,0,1.79*sy,-.012*B);
-  hairBall(.026,.05,.05,0,1.755,.082);
+  attachGear(bones.Head,mo,0,1.802*sy,-.02*W);
+  hairBall(.026,.05,.05,0,1.768,.07);
  }else if(hs==="spiky"){
-  hairBall(.097,.056,.104,0,1.718,-.02);
+  hairBall(.097,.054,.098,0,1.734,-.036);
   for(var si=0;si<7;si++){
    var spike=new THREE.Mesh(new THREE.ConeGeometry(.02,.095,8),hairM);
    spike.userData.gearScale=new THREE.Vector3(1,1,1);spike.castShadow=true;
-   attachGear(bones.Head,spike,(-.055+si*.018)*B,
-    (1.79-Math.abs(si-3)*.008)*sy,(-.055+(si%3)*.035)*B);
+   attachGear(bones.Head,spike,(-.055+si*.018)*W,
+    (1.802-Math.abs(si-3)*.008)*sy,(-.07+(si%3)*.035)*W);
   }
  }
  return {root:root,body:body,inner:inner,bones:bones,mats:mats,eyes:eyes,brows:brows,cfg:cfg,mocap:true,
@@ -4048,8 +4054,11 @@ function makeModel(cfg){
  if(cfg&&!cfg.shirt&&genderOf(cfg)==="f")
   cfg.shirt=cfg.shorts||0xc21835;
  if(MOCAP.ready){
-  var model=buildMocapFighter(cfg);
-  return {model:model,anim:makeAnim(model)};
+  try{
+   var model=buildMocapFighter(cfg);
+   if(!model.bones||!model.bones.Hips||!model.bones.Head)throw new Error("GLB sem ossos");
+   return {model:model,anim:makeAnim(model)};
+  }catch(e){if(window.console)console.warn("modelo mocap falhou, procedural assume",e);}
  }
  return {model:buildFighter(cfg),anim:null};
 }
@@ -9764,10 +9773,10 @@ var GYM_STATIONS=[
  {id:"pernas",x:-2.85,z:-2.25,ly:2.18,r:1.3,label:"🎯 Manopla do Mestre",sub:"treinar Pernas",color:"#ffd23e"},
  {id:"guarda",x:3.15,z:-2.45,ly:2.3,r:1.15,label:"🌀 Vara de esquiva",sub:"treinar Guarda",color:"#38c8ff"},
  {id:"folego",x:-3.15,z:1.85,ly:1.92,r:.95,label:"🪢 Corda de pular",sub:"treinar Fôlego",color:"#ff5d8f"},
- {id:"vestiario",x:3.62,z:1.4,ly:1.98,r:1.15,label:"🪞 Vestiário",sub:"equipamento · visual · camp",color:"#b78cff"},
+ {id:"vestiario",x:3.62,z:1.4,ly:1.98,r:1.4,label:"🪞 Vestiário",sub:"equipamento · visual · camp",color:"#b78cff"},
  {id:"chave",x:-3.95,z:-3.95,ly:2.52,r:1.05,label:"🏆 Quadro da chave",sub:"ver o torneio dos 16",color:"#ffd23e"},
  {id:"hall",x:-4.25,z:3.3,ly:2.25,r:1.0,label:"🏅 Hall da Quebrada",sub:"recordes e lendas",color:"#ffd23e"},
- {id:"carro",x:.95,z:7.95,ly:1.9,r:.9,label:"🚗 Ir pra luta",sub:"toca pra entrar no carro e ir pra pesagem",color:"#37e08b"}
+ {id:"carro",x:.95,z:7.95,ly:1.9,r:1.1,label:"🚗 Ir pra luta",sub:"toca pra entrar no carro e ir pra pesagem",color:"#37e08b"}
 ];
 /* ===== colisão sólida da academia =====
    Círculos [x,z,raio] e retângulos [x0,x1,z0,z1] já com o raio
@@ -10430,7 +10439,7 @@ function enterGym(spawn){
  P.hp=P.maxHp=playerMaxHp();P.attack=null;P.guard=false;resetAnim(P);
  P.model.root.visible=true;
  COACH.model.root.visible=true;resetAnim(COACH);
- gymCar.position.set(2.25,0,7.9);gymCar.rotation.y=0;if(carDoor)carDoor.rotation.y=0;
+ gymCar.visible=true;gymCar.position.set(2.25,0,7.9);gymCar.rotation.y=0;if(carDoor)carDoor.rotation.y=0;
  PHONE3D.target=0;
  $("menuOverlay").classList.remove("open");
  hideFightHud();$("trainHud").style.display="none";
@@ -18697,7 +18706,13 @@ window.__FIGHTER_GLB_B64="".join("");
     if(G.phase==="gym"){enterGym(false);renderMenu();}
    }else if(G.phase==="menu"){renderMenu();}
    else{if(G.ghostFight)applyGhostVisual();} /* chegou no meio da luta: troca sem sair dela */
-   }catch(e){if(window.console)console.warn("troca de modelo falhou",e);}
+   }catch(e){if(window.console)console.warn("troca de modelo falhou, volta pro procedural",e);
+   MOCAP.ready=false;
+   try{rebuildFighter(P,P.cfg&&P.cfg.word==="QUEBRADA"?playerCfg():P.cfg);
+    rebuildFighter(E,E.cfg);rebuildFighter(COACH,COACH_CFG);
+    rebuildFighter(REF_F,curRef().cfg);
+    [P,E,COACH,REF_F].forEach(function(f){f.model.root.visible=true;});
+    if(G.phase==="gym")enterGym(false);}catch(e3){}}
    release();
  }
  function attemptEmbedded(){
