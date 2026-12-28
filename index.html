@@ -505,7 +505,28 @@
   @keyframes echoPop{from{width:14px;height:14px;opacity:1}to{width:92px;height:92px;opacity:0}}
   .trail{position:absolute;z-index:11;height:5px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffd23e);pointer-events:none;transform-origin:0 50%;animation:trailFade .4s ease-out forwards}
   @keyframes trailFade{from{opacity:.95}to{opacity:0}}
-  #weighOverlay,#cornerOverlay,#tut20Overlay{background:rgba(4,4,16,.66);backdrop-filter:blur(4px);z-index:16}
+  #cornerOverlay,#tut20Overlay{background:rgba(4,4,16,.66);backdrop-filter:blur(4px);z-index:16}
+  /* entrevista da encarada: CENA 3D livre (entrevistador + tu + rival),
+     sem painel e sem botão de escolha — só legenda de transmissão
+     embaixo e UM campo pra digitar a resposta */
+  #weighOverlay{background:linear-gradient(180deg,rgba(4,4,16,.42),transparent 22%,transparent 58%,rgba(4,4,16,.55));z-index:16;pointer-events:none}
+  #weighOverlay .weighStage{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #weighOverlay .weighTop{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;align-items:center;gap:8px}
+  #weighOverlay .weighLive{flex:none;background:#d7263d;color:#fff;font-weight:900;font-size:11px;letter-spacing:.14em;padding:5px 9px;border-radius:6px}
+  #weighWho{flex:1;min-width:0;background:rgba(5,5,18,.78);border:1px solid rgba(255,210,62,.5);border-radius:10px;padding:7px 11px;font-weight:900;font-size:13.5px;color:#f4f2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #weighWho b{color:#ffd23e}
+  #weighKg{flex:none;background:rgba(5,5,18,.78);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:7px 10px;font-weight:900;font-style:italic;font-size:15px;color:#ffd23e}
+  #weighBack{pointer-events:auto;flex:none;min-height:38px;border:1px solid rgba(255,255,255,.35);background:rgba(5,5,18,.7);color:#e8e4ff;font:inherit;font-weight:800;font-size:12.5px;border-radius:999px;padding:6px 12px;cursor:pointer}
+  #weighOverlay .weighBottom{width:min(640px,100%);margin:0 auto;pointer-events:none}
+  #weighOverlay .faceQ,#weighOverlay .faceReply,#weighOverlay .faceFx{pointer-events:none;backdrop-filter:blur(6px)}
+  #weighOverlay .faceQ{margin:0 auto 8px;background:rgba(5,5,18,.82)}
+  #weighOverlay .faceReply{margin:0 auto 8px;background:rgba(40,6,16,.85)}
+  #weighOverlay .faceFx{margin:0 auto 8px;text-align:center;background:rgba(5,5,18,.72);border-radius:10px;padding:6px 10px}
+  #weighOverlay .faceFx:empty{display:none}
+  #weighOverlay .faceRow{pointer-events:auto;max-width:none}
+  #weighOverlay #faceGo{pointer-events:auto;display:none;width:100%;margin:0}
+  #weighRead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body.weighScene .chips,body.weighScene #coachHint,body.weighScene #gymHint,body.weighScene #hud,body.weighScene #controls,body.weighScene #pauseBtn,body.weighScene #replaySkip,body.weighScene #banner,body.weighScene #phoneFab,body.weighScene #interactBtn{display:none!important}
   .scaleNum{font-size:clamp(38px,9vw,58px);font-weight:900;font-style:italic;color:#ffd23e;line-height:1}
   .readBox{text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:11px 13px;margin:12px 0;font-weight:700;line-height:1.55;color:#e8e4ff;font-size:14px}
   .choiceRow{display:flex;gap:9px}.choiceRow .bigBtn{flex:1}
@@ -1165,21 +1186,25 @@
       <button class="actBtn" id="btnKick" type="button">Chute<span class="sub">toque·segure</span><span class="charge"></span></button>
     </div>
   </div>
-  <section class="overlay" id="weighOverlay"><div class="centerPanel">
-    <h2 style="color:#ffd23e">Pesagem</h2>
-    <div class="how" id="weighWho"></div>
-    <div class="scaleNum" id="weighKg">-- kg</div>
-    <div class="readBox" id="weighRead"></div>
-    <div class="faceQ" id="weighQuestion"><small>🎤 Repórter da Quebrada</small><span id="weighQuestionText"></span></div>
-    <div class="how" style="margin:8px 0">Encarada: responde <b>digitando</b>, do teu jeito. <small id="weighFaceHint" style="color:#b9b4d9">(provocação, respeito ou promessa — o efeito depende do temperamento dele; vazio = silêncio)</small></div>
-    <div class="faceRow">
-      <input id="faceInput" type="text" maxlength="140" placeholder="Fala pra ele… (ex.: vou te apagar no 1º round)" autocomplete="off" enterkeyhint="send" />
-      <button id="faceSend" type="button">Responder 🎤</button>
+  <section class="overlay" id="weighOverlay" aria-label="Entrevista da encarada"><div class="weighStage">
+    <div class="weighTop">
+      <span class="weighLive">● AO VIVO</span>
+      <div id="weighWho"></div>
+      <div id="weighKg">-- kg</div>
+      <button id="weighBack" type="button" aria-label="Voltar pra academia">‹ academia</button>
     </div>
-    <div class="faceReply" id="faceReply" style="display:none"><small id="faceReplyWho"></small><span id="faceReplyText"></span></div>
-    <div class="faceFx" id="faceFx"></div>
-    <button class="bigBtn" id="faceGo" type="button" style="display:none">Ir pra luta ▶</button>
-    <button class="ghostBtn" id="weighBack" type="button">Voltar pra academia</button>
+    <div class="readBox" id="weighRead" aria-hidden="true"></div>
+    <div class="weighBottom">
+      <div class="faceQ" id="weighQuestion"><small>🎤 Repórter da Quebrada pergunta</small><span id="weighQuestionText"></span></div>
+      <div class="faceReply" id="faceReply" style="display:none"><small id="faceReplyWho"></small><span id="faceReplyText"></span></div>
+      <div class="faceFx" id="faceFx"></div>
+      <div class="faceRow" id="faceRow">
+        <input id="faceInput" type="text" maxlength="140" placeholder="Responde digitando, do teu jeito…" autocomplete="off" enterkeyhint="send" aria-label="Tua resposta na entrevista" />
+        <button id="faceSend" type="button">Responder 🎤</button>
+      </div>
+      <button class="bigBtn" id="faceGo" type="button">Ir pra luta ▶</button>
+      <small id="weighFaceHint" style="display:none"></small>
+    </div>
   </div></section>
   <section class="overlay" id="cornerOverlay"><div class="centerPanel">
     <h2 style="color:#ffd23e">Corner</h2>
@@ -3826,6 +3851,30 @@ function attachGearQ(bone,mesh,px,py,pz,qx,qy,qz,qw){
    peito/ombro/dorsal/coxa/panturrilha sobem, cintura afina, cabeca
    e maos nao mexem. Roda uma vez no GLB carregado; todos os clones
    compartilham a malha esculpida e as animacoes Mixamo intactas. */
+/* shorts do boxer: perna larga demais engolia a coxa de trás e lia
+   uma perna só. Estreita a boca/perna do shorts rumo ao eixo de cada
+   perna (cós e quadril intactos) — as duas pernas se separam. */
+function narrowShortsMesh(scene){
+ scene.traverse(function(o){
+  if(!o.isSkinnedMesh||o.geometry.userData.shortsNarrow)return;
+  var g=o.geometry,pos=g.attributes.position;
+  function fade(v,a,b){var t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}
+  for(var i=0;i<pos.count;i++){
+   var x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),ax=Math.abs(x);
+   if(y>.5&&y<1.0&&ax>.02&&ax<.32){
+    var band=fade(y,.6,.7)*(1-fade(y,.9,1.0));
+    var lx=(x<0?-1:1)*.082;
+    x=lx+(x-lx)*(1-.17*band);
+    z*=1-.1*band;
+    pos.setXYZ(i,x,y,z);
+   }
+  }
+  pos.needsUpdate=true;
+  g.setAttribute("normal",new THREE.Float32BufferAttribute(new Float32Array(pos.count*3),3));
+  g.computeVertexNormals();g.computeBoundingSphere();
+  g.userData.shortsNarrow=true;
+ });
+}
 function sculptFighterMesh(scene){
  scene.traverse(function(o){
   if(!o.isSkinnedMesh||o.geometry.userData.sculpted)return;
@@ -4258,6 +4307,36 @@ function buildMocapFighter(cfg){
    Um material so; a identidade de cada lutador entra por shader
    sobre a posicao da malha: pele, shorts, bandagem/bota, cabelo,
    top de luta e tatuagem mudam sem trocar a textura. */
+/* luva de boxe de verdade: corpo redondo de couro com brilho,
+   polegar moldado do lado de dentro e faixa de punho em contraste —
+   sem isso lia bandagem preta enrolada na mão. */
+function dressGlove(bone,sd,cx,cy,cz,dir,scale,gloveM,GG){
+ var gq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),dir);
+ attachGearQ(bone,gearMesh(GG.glove,gloveM,.092*scale,.086*scale,.122*scale),
+  cx,cy,cz,gq.x,gq.y,gq.z,gq.w);
+ var tq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),
+  dir.clone().add(new THREE.Vector3(-sd*.35,.1,.55)).normalize());
+ attachGearQ(bone,gearMesh(GG.glove,gloveM,.034*scale,.032*scale,.064*scale),
+  cx-sd*.058*scale+dir.x*.02,cy-.012+dir.y*.02,cz+.052*scale,tq.x,tq.y,tq.z,tq.w);
+ var cq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+ var cuffPos=new THREE.Vector3(cx,cy,cz).addScaledVector(dir,-.105*scale);
+ attachGearQ(bone,gearMesh(GG.cuff,gloveM,1.3*scale,1.05,1.14*scale),
+  cuffPos.x,cuffPos.y,cuffPos.z,cq.x,cq.y,cq.z,cq.w);
+ var strapPos=new THREE.Vector3(cx,cy,cz).addScaledVector(dir,-.082*scale);
+ var sq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),dir);
+ attachGearQ(bone,gearMesh(GG.strap,gloveM.userData.strapM,1.32*scale,1.32*scale,1.6),
+  strapPos.x,strapPos.y,strapPos.z,sq.x,sq.y,sq.z,sq.w);
+}
+function gloveMaterial(cfg){
+ var m=leatherMat(cfg.gloves);
+ m.map=_leatherTex;m.bumpMap=_leatherTex;m.bumpScale=.14;
+ m.roughness=.36;m.clearcoat=.6;m.clearcoatRoughness=.38;m.envMapIntensity=.8;
+ m.emissive=new THREE.Color(cfg.gloves);m.emissiveIntensity=.16;
+ var c=new THREE.Color(cfg.gloves);
+ var lum=.2126*c.r+.7152*c.g+.0722*c.b;
+ m.userData.strapM=clothMat(lum>.34?0x1c1c22:0xf5f2ea,.55);
+ return m;
+}
 function buildBoxerFighter(cfg){
  var B=cfg.build||1;
  var W=B*(genderOf(cfg)==="f"?.95:1.0);
@@ -4289,13 +4368,19 @@ function buildBoxerFighter(cfg){
  var shirtLum=.2126*shirtC.r+.7152*shirtC.g+.0722*shirtC.b;
  var trimC=cfg.belt?new THREE.Color(0xd4a017):
   new THREE.Color(shirtLum>.22?0x1c1c22:0xf2ead8);
+ /* cós de tecido: MESMA cor do shorts, um tom abaixo (campeão: ouro
+    do cinturão). Nada de friso branco/corda desenhada no cós. */
+ var waistC=cfg.belt?new THREE.Color(0xd4a017):
+  new THREE.Color(cfg.shorts).multiplyScalar(.72);
  var uniforms={
   uSkin:{value:ratio},
   uShorts:{value:new THREE.Color(cfg.shorts)},
-  uGloves:{value:new THREE.Color(cfg.noGloves?cfg.skin:cfg.gloves)},
+  uGloves:{value:new THREE.Color(cfg.suit?cfg.gloves:(cfg.noGloves?cfg.skin:cfg.gloves))},
   uHair:{value:new THREE.Color(cfg.hairStyle==="bald"?cfg.skin:cfg.hair)},
   uShirtCol:{value:shirtC},
   uTrim:{value:trimC},
+  uWaist:{value:waistC},
+  uSuit:{value:cfg.suit?1:0},
   uShirt:{value:cfg.shirt?1:0},
   uBeard:{value:(cfg.beard&&cfg.beard!=="none")?1:0}
  };
@@ -4307,7 +4392,12 @@ function buildBoxerFighter(cfg){
   sh.fragmentShader=sh.fragmentShader
    .replace("#include <common>","#include <common>\nvarying vec3 vBind;\n"+
     "uniform vec3 uSkin;uniform vec3 uShorts;uniform vec3 uGloves;\n"+
-    "uniform vec3 uHair;uniform vec3 uShirtCol;uniform vec3 uTrim;uniform float uShirt;uniform float uBeard;")
+    "uniform vec3 uHair;uniform vec3 uShirtCol;uniform vec3 uTrim;uniform vec3 uWaist;uniform float uSuit;uniform float uShirt;uniform float uBeard;")
+   .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+    /* tecido do shorts liso: o relevo de corda/friso do normal map
+       some na zona do shorts — cós e perna leem tecido limpo */
+    float flatZone=smoothstep(.60,.66,vBind.y)*(1.-smoothstep(1.08,1.14,vBind.y))*step(abs(vBind.x),.31);
+    normal=normalize(mix(normal,nonPerturbedNormal,flatZone*.94));`)
    .replace("#include <map_fragment>",`#include <map_fragment>
     /* recoloracao pela CLASSE da cor da textura, nunca por caixa de
        posicao: a caixa antiga pintava a coxa de cor do shorts (perna
@@ -4319,24 +4409,31 @@ function buildBoxerFighter(cfg){
     float shade=clamp(.38+sqrt(max(lum,0.))*1.45,.42,1.12);
     vec3 col=tex*uSkin;
     float redM=smoothstep(2.0,3.4,tex.r/(tex.g+tex.b+.012));
-    float shortsZone=smoothstep(.52,.58,vBind.y)*(1.-smoothstep(.99,1.04,vBind.y))*step(abs(vBind.x),.30);
+    float shortsZone=smoothstep(.60,.66,vBind.y)*(1.-smoothstep(1.08,1.13,vBind.y))*step(abs(vBind.x),.30);
     float wrapZone=step(.40,abs(vBind.x))*smoothstep(.72,.80,vBind.y)*(1.-smoothstep(1.08,1.16,vBind.y));
     float bootZone=1.-smoothstep(.26,.33,vBind.y);
-    col=mix(col,uShorts*shade,redM*shortsZone);
+    /* SHORTS DE UMA COR SÓ: o modelo original é bicolor (vermelho +
+       painel branco/cinza + friso dourado) — pintar só o vermelho
+       deixava metade branca/cinza. Tecido se reconhece pela classe:
+       vermelho, OU cor dessaturada (branco/cinza do painel), OU
+       dourado do friso. Pele é saturada (r/g~1.8) e nunca entra. */
+    float mxc=max(tex.r,max(tex.g,tex.b)),mnc=min(tex.r,min(tex.g,tex.b));
+    float sat=(mxc-mnc)/max(mxc,.001);
+    float goldM=smoothstep(3.6,6.5,tex.r/max(tex.b,.001))*
+      smoothstep(.05,.13,lum)*(1.-smoothstep(2.6,3.6,tex.r/(tex.g+tex.b+.012)));
+    float tanM=smoothstep(.55,.68,tex.g/max(tex.r,.001))*smoothstep(.15,.3,lum);
+    float clothM=max(redM,max(goldM,max(tanM,
+      (1.-smoothstep(.50,.68,sat))*smoothstep(.025,.07,lum))));
+    /* cor chapada: quem sombreia é a luz, não o desenho da textura
+       (era o desenho que fazia a corda no cós) */
+    col=mix(col,uShorts,clothM*shortsZone);
     col=mix(col,uGloves*shade,redM*max(wrapZone,bootZone));
-    /* friso dourado do modelo (cos/bainha/faixa) vira friso limpo */
-    float trimZone=max(smoothstep(.915,.945,vBind.y)*(1.-smoothstep(1.015,1.04,vBind.y)),
-      max((1.-smoothstep(.60,.66,vBind.y))*smoothstep(.545,.575,vBind.y),
-          step(.165,abs(vBind.x))*smoothstep(.58,.64,vBind.y)*(1.-smoothstep(.97,1.02,vBind.y))))*step(abs(vBind.x),.30);
-    /* na zona do friso a superficie E o friso (cos/bainha/faixa):
-       forca cor limpa com sombreamento achatado, sem desenho de corda */
-    float trimShade=.90+.14*lum;
-    col=mix(col,uTrim*trimShade,trimZone*.96);
-    /* dourado que escapa da zona (topo do cos): razao r/g do ouro
-       (~1.35) separa da pele (~1.8) */
-    float goldM=(1.-smoothstep(1.45,1.62,tex.r/max(tex.g,.001)))*
-      smoothstep(.10,.18,lum)*smoothstep(.88,.94,vBind.y)*(1.-smoothstep(1.06,1.12,vBind.y))*step(abs(vBind.x),.26);
-    col=mix(col,uTrim*trimShade,goldM*.96);
+    /* cós de tecido limpo: faixa fina na mesma cor, um tom abaixo;
+       bainha idem. Sem friso branco, sem faixa lateral, sem corda. */
+    float waistBand=smoothstep(1.012,1.034,vBind.y)*(1.-smoothstep(1.084,1.108,vBind.y))*step(abs(vBind.x),.30);
+    col=mix(col,uWaist,waistBand*clothM);
+    float hemBand=smoothstep(.642,.660,vBind.y)*(1.-smoothstep(.682,.702,vBind.y))*step(abs(vBind.x),.30);
+    col=mix(col,uShorts*.82,hemBand*clothM);
     /* cabelo do modelo (buzz de verdade, sem calota) e barba */
     float darkM=1.-smoothstep(.012,.045,lum);
     float hairZone=smoothstep(1.60,1.66,vBind.y);
@@ -4349,6 +4446,27 @@ function buildBoxerFighter(cfg){
     col=mix(col,uShirtCol*shade,shirtM);
     float bandM=uShirt*smoothstep(1.055,1.085,vBind.y)*(1.-smoothstep(1.125,1.155,vBind.y))*step(abs(vBind.x),.26);
     col=mix(col,uTrim*shade,bandM);
+    /* terno do entrevistador pintado no corpo: manga do blazer no
+       braço, calça na perna, camisa e gravata no peito — segue a
+       pose sem peça solta virando rolo */
+    if(uSuit>.5){
+     float sleeveM=step(.155,abs(vBind.x))*smoothstep(.92,1.0,vBind.y)*
+       (1.-smoothstep(1.46,1.54,vBind.y))*
+       (1.-step(.465,abs(vBind.x))*(1.-smoothstep(1.0,1.08,vBind.y)));
+     col=mix(col,uShirtCol,sleeveM);
+     float blazerM=step(abs(vBind.x),.27)*smoothstep(.96,1.02,vBind.y)*
+       (1.-smoothstep(1.44,1.5,vBind.y));
+     col=mix(col,uShirtCol,blazerM);
+     float shirtFront=step(abs(vBind.x),.05)*step(.1,vBind.z)*
+       smoothstep(1.08,1.14,vBind.y)*(1.-smoothstep(1.4,1.46,vBind.y));
+     col=mix(col,vec3(.92,.9,.85),shirtFront);
+     float tieM=step(abs(vBind.x),.021)*step(.1,vBind.z)*
+       smoothstep(1.1,1.16,vBind.y)*(1.-smoothstep(1.38,1.44,vBind.y));
+     col=mix(col,vec3(.55,.05,.1),tieM);
+     float pantsM=step(abs(vBind.x),.25)*(1.-smoothstep(.98,1.04,vBind.y))*
+       smoothstep(.1,.16,vBind.y);
+     col=mix(col,uShorts,pantsM);
+    }
     diffuseColor.rgb=col;`);
  };
  mat.customProgramCacheKey=function(){return "boxerTint";};
@@ -4370,19 +4488,13 @@ function buildBoxerFighter(cfg){
     e o buzz do modelo sao de verdade; so a luva e vestida. */
  var gloveM=null;
  if(!cfg.noGloves){
-  gloveM=leatherMat(cfg.gloves);
-  gloveM.map=_leatherTex;gloveM.bumpMap=_leatherTex;gloveM.bumpScale=.18;
+  gloveM=gloveMaterial(cfg);
   [-1,1].forEach(function(sd){
    var bone=sd<0?bones.RightHand:bones.LeftHand;
    /* luva grande o bastante pra engolir mao+dedos abertos do clip:
       centro adiante do osso da mao, na direcao dos dedos da pose base */
    var dir=new THREE.Vector3(sd*.40,-.89,.16).normalize();
-   var gq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),dir);
-   attachGearQ(bone,gearMesh(GG.glove,gloveM,.084,.078,.132),
-    sd*.512*W,.962*sy,.012*W,gq.x,gq.y,gq.z,gq.w);
-   var cq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
-   attachGearQ(bone,gearMesh(GG.cuff,gloveM,1.28,1.05,1.12),
-    sd*.472*W,1.048*sy,-.002*W,cq.x,cq.y,cq.z,cq.w);
+   dressGlove(bone,sd,sd*.512*W,.962*sy,.012*W,dir,1,gloveM,GG);
   });
  }
  /* estilo de cabelo so onde o buzz do modelo nao conta a historia:
@@ -4449,12 +4561,12 @@ function buildFemaleFighter(cfg){
  var glovesC=new THREE.Color(cfg.noGloves?cfg.skin:cfg.gloves);
  var hairC=new THREE.Color(cfg.hairStyle==="bald"?cfg.skin:cfg.hair);
  var trimC=new THREE.Color(0xf2ead8);
- function tint(mat,mode,colA,colB){
+ function tint(mat,mode,colA,colB,trimOverride){
   if(!mat)return;
   mat.metalness=0;mat.roughness=mode===0?.88:.62;
   mat.roughnessMap=null;mat.envMapIntensity=.25;
   var uniforms={uMode:{value:mode},uSkin:{value:ratio},
-   uA:{value:colA},uB:{value:colB},uTrim:{value:trimC},uHair:{value:hairC}};
+   uA:{value:colA},uB:{value:colB},uTrim:{value:trimOverride||trimC},uHair:{value:hairC}};
   mat.onBeforeCompile=function(sh){
    Object.assign(sh.uniforms,uniforms);
    sh.fragmentShader=sh.fragmentShader
@@ -4484,7 +4596,7 @@ function buildFemaleFighter(cfg){
  }
  tint(mats.skin,0,skinC,skinC);
  tint(mats.top,1,topC,trimC);
- tint(mats.bottoms,1,topC,shortsC);
+ tint(mats.bottoms,1,shortsC,shortsC,shortsC.clone().multiplyScalar(.72)); /* shorts uma cor só, cós um tom abaixo */
  tint(mats.shoes,1,glovesC,trimC);
  tint(mats.wraps,1,glovesC,glovesC);
  tint(mats.hair,2,hairC,hairC);
@@ -4494,17 +4606,11 @@ function buildFemaleFighter(cfg){
  var sy=inner.scale.y;
  var gloveM=null;
  if(!cfg.noGloves){
-  gloveM=leatherMat(cfg.gloves);
-  gloveM.map=_leatherTex;gloveM.bumpMap=_leatherTex;gloveM.bumpScale=.18;
+  gloveM=gloveMaterial(cfg);
   [-1,1].forEach(function(sd){
    var bone=sd<0?bones.RightHand:bones.LeftHand;
    var dir=new THREE.Vector3(sd*.96,-.12,.10).normalize();
-   var gq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),dir);
-   attachGearQ(bone,gearMesh(GG.glove,gloveM,.080,.074,.126),
-    sd*.762*W,1.332*sy,.004*W,gq.x,gq.y,gq.z,gq.w);
-   var cq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
-   attachGearQ(bone,gearMesh(GG.cuff,gloveM,1.22,1.0,1.08),
-    sd*.688*W,1.340*sy,.002*W,cq.x,cq.y,cq.z,cq.w);
+   dressGlove(bone,sd,sd*.762*W,1.332*sy,.004*W,dir,.95,gloveM,GG);
   });
  }
  return {root:root,body:body,inner:inner,bones:bones,eyes:[],brows:[],cfg:cfg,
@@ -5023,6 +5129,108 @@ function resetRefereeFight(){
  REF.foulHit=null;REF.signalT=0;REF.sportsman=false;
 }
 var REF_F=makeFighterState(false,REFEREES[0].cfg);
+/* ===== entrevistador da encarada: pessoa 3D de verdade =====
+   Mesmo corpo real dos lutadores, vestido de repórter: blazer,
+   camisa, gravata, calça, sapato, crachá e microfone com cubo da
+   emissora na mão estendida pro jogador. Só aparece na entrevista. */
+var REP_CFG={gender:"m",skin:0x9c6642,hair:0x14100c,hairStyle:"fade",beard:"trimmed",
+ tattoo:"none",build:.94,shorts:0x1a1d2b,gloves:0x14100c,word:"IMPRENSA",
+ shirt:0x22345e,noGloves:true,suit:true};
+var REP_F=makeFighterState(false,REP_CFG);
+REP_F._reporter=true;REP_F.pos.set(0,0,-.2);
+REP_F.model.root.visible=false;
+function dressReporter(){
+ if(!REP_F.model||REP_F._dressedModel===REP_F.model)return;
+ var bones=REP_F.model.bones||{},GG=gearGeometries();
+ if(!bones.RightHand||!bones.Spine2)return; /* corpo provisório: espera o real */
+ REP_F._dressedModel=REP_F.model;
+ /* microfone na mão direita (lado do jogador): cabo, cubo da
+    emissora e espuma — apontando pra boca de quem responde */
+ var mic=new THREE.Group();
+ var handle=new THREE.Mesh(new THREE.CylinderGeometry(.016,.019,.24,12),
+  clothMat(0x14141c,.4));handle.position.y=.1;handle.castShadow=true;mic.add(handle);
+ var cube=new THREE.Mesh(new THREE.BoxGeometry(.085,.085,.085),
+  clothMat(0xc21835,.5));cube.position.y=.245;cube.castShadow=true;mic.add(cube);
+ var cubeFace=new THREE.Mesh(new THREE.PlaneGeometry(.07,.07),
+  new THREE.MeshBasicMaterial({color:0xffd23e}));
+ cubeFace.position.set(0,.245,.044);mic.add(cubeFace);
+ var foam=new THREE.Mesh(new THREE.SphereGeometry(.042,16,12),
+  clothMat(0x23232e,.95));foam.position.y=.325;foam.castShadow=true;mic.add(foam);
+ mic.userData.gearScale=new THREE.Vector3(1,1,1);
+ var mq=new THREE.Quaternion().setFromEuler(new THREE.Euler(.5,0,.85));
+ attachGearQ(bones.RightHand,mic,-.53,.99,.05,mq.x,mq.y,mq.z,mq.w);
+ REP_F._mic=mic;
+}
+/* cena da entrevista: tu à esquerda, rival à direita, entrevistador
+   no meio com o microfone — câmera de transmissão de frente */
+var WEIGH={on:false,react:null,reactT:0,micBlend:-1,micTarget:-1};
+function enterWeighScene(){
+ WEIGH.on=true;WEIGH.react=null;WEIGH.reactT=0;
+ document.body.classList.add("weighScene");
+ WEIGH.micBlend=-1;WEIGH.micTarget=-1;
+ if(typeof gym!=="undefined")gym.visible=false;
+ if(typeof setArenaVisible==="function")setArenaVisible(true);
+ if(typeof setStationLabelsVisible==="function")setStationLabelsVisible(false);
+ COACH.model.root.visible=false;
+ REF_F.model.root.visible=false;if(REF_F._label)REF_F._label.visible=false;
+ if(MOCAP.ready&&!(REP_F.model&&REP_F.model.mocap))
+  rebuildFighter(REP_F,REP_CFG);
+ dressReporter();
+ REP_F.model.root.visible=true;
+ [P,E,REP_F].forEach(function(f){
+  f.attack=null;f.guard=false;f.down=false;f.speedNow=0;f.vel.set(0,0,0);});
+ P.model.root.visible=true;E.model.root.visible=true;
+ P.pos.set(-1.08,0,.18);P.yaw=.62;P.faceYaw=.62;
+ E.pos.set(1.08,0,.18);E.yaw=-.62;E.faceYaw=-.62;
+ REP_F.pos.set(0,0,-.3);REP_F.yaw=-.16;REP_F.faceYaw=-.16;
+ if(typeof camPos!=="undefined"){
+  var asp=window.innerWidth/Math.max(1,window.innerHeight);
+  camPos.set(0,1.74,asp<.8?6.1:5.0);camTarget.set(0,1.16,0);}
+}
+function exitWeighScene(){
+ WEIGH.on=false;WEIGH.react=null;
+ document.body.classList.remove("weighScene");
+ if(REP_F.model)REP_F.model.root.visible=false;
+}
+function poseWeighScene(t,dt){
+ if(!WEIGH.on)return;
+ WEIGH.reactT+=dt;
+ WEIGH.micBlend+=(WEIGH.micTarget-WEIGH.micBlend)*(dt>0?1-Math.exp(-dt*3.2):1);
+ var mb=WEIGH.micBlend; /* -1 microfone pra ti, +1 pro rival */
+ var B=REP_F.model.bones||{};
+ /* pernas de gente em pé, sem base de luta */
+ _aimC.set(-.1,-1,0);aimBone(B.RightUpLeg,B.RightLeg,_aimC,.85);
+ _aimC.set(.1,-1,0);aimBone(B.LeftUpLeg,B.LeftLeg,_aimC,.85);
+ _aimC.set(-.06,-1,.02);aimBone(B.RightLeg,B.RightFoot,_aimC,.8);
+ _aimC.set(.06,-1,.02);aimBone(B.LeftLeg,B.LeftFoot,_aimC,.8);
+ /* braço do microfone (direito) estendido pra quem fala: pra ti na
+    pergunta, atravessa o peito pro rival na resposta dele */
+ _aimC.set(mb*.58,-.5,.44);aimBone(B.RightArm,B.RightForeArm,_aimC,.92);
+ _aimC.set(mb*.62,.36,.5);aimBone(B.RightForeArm,B.RightHand,_aimC,.92);
+ _aimC.set(.34,-.92,.14);aimBone(B.LeftArm,B.LeftForeArm,_aimC,.9);
+ _aimC.set(.08,-.5,.78);aimBone(B.LeftForeArm,B.LeftHand,_aimC,.9);
+ REP_F.yaw=mb*.24;REP_F.model.root.rotation.y=REP_F.yaw;
+ /* reação do rival à tua resposta, no corpo */
+ if(WEIGH.react){
+  var env=Math.sin(clamp(WEIGH.reactT/1.7,0,1)*Math.PI);
+  var EB=E.model.bones||{};
+  if(WEIGH.react==="provocar"||WEIGH.react==="promessa"){
+   E.pos.x=1.08-.24*env;E.yaw=-.62-.3*env;E.model.root.rotation.y=E.yaw;
+   boneRot(EB.Head,_hz,Math.sin(t*11)*.09*env);
+   boneRot(EB.Head,_hx,-.14*env);
+   E.model.body.position.y+=Math.abs(Math.sin(t*7))*.03*env;
+  }else if(WEIGH.react==="respeitar"){
+   E.pos.x=1.08+.07*env;
+   boneRot(EB.Head,_hx,.22*Math.sin(clamp(WEIGH.reactT/.9,0,1)*Math.PI*2)*env);
+  }else{ /* silêncio: encara, inclina e não pisca */
+   E.pos.x=1.08-.1*env;E.yaw=-.62-.16*env;E.model.root.rotation.y=E.yaw;
+   boneRot(EB.Head,_hz,.12*env);boneRot(EB.Spine2,_hx,.1*env);
+  }
+  /* tu sustenta a fala: peito aberto */
+  var PB=P.model.bones||{};
+  boneRot(PB.Spine2,_hx,-.07*env);boneRot(PB.Head,_hx,-.08*env);
+ }
+}
 /* juizes de verdade na mesa: tres pessoas diferentes (pele, cabelo,
    camisa, porte), cada um com seu cartao — nao tres clones */
 var JUDGE_FIGS=[];
@@ -5747,6 +5955,27 @@ function reactEnv(f){
 function boneRot(bone,ax,ang){
  if(bone&&ang){_hq.setFromAxisAngle(ax,ang);bone.quaternion.multiply(_hq);}
 }
+/* mira um osso numa direção de MUNDO (sem depender do eixo local do
+   esqueleto): gira o osso o mínimo pra o filho cair na direção pedida.
+   amt<1 mistura com a pose do clip. Usado na base larga do lutador
+   (duas pernas legíveis) e nos braços do entrevistador. */
+var _aimA=new THREE.Vector3(),_aimB=new THREE.Vector3(),_aimC=new THREE.Vector3(),
+ _aimQ=new THREE.Quaternion(),_aimQ2=new THREE.Quaternion(),_aimQ3=new THREE.Quaternion();
+function aimBone(bone,child,dirWorld,amt){
+ if(!bone||!child||!(amt>0))return;
+ bone.updateWorldMatrix(true,false);child.updateWorldMatrix(true,false);
+ bone.getWorldPosition(_aimA);child.getWorldPosition(_aimB);
+ _aimB.sub(_aimA);if(_aimB.lengthSq()<1e-8)return;_aimB.normalize();
+ _aimC.copy(dirWorld).normalize();
+ _aimQ.setFromUnitVectors(_aimB,_aimC);
+ if(amt<1)_aimQ.slerp(_aimQ2.identity(),1-amt);
+ bone.getWorldQuaternion(_aimQ2);
+ _aimQ3.copy(_aimQ).multiply(_aimQ2); /* nova orientação de mundo */
+ if(bone.parent){bone.parent.getWorldQuaternion(_aimQ2);
+  bone.quaternion.copy(_aimQ2.invert().multiply(_aimQ3));}
+ else bone.quaternion.copy(_aimQ3);
+ bone.updateWorldMatrix(false,true);
+}
 function applyReactionMocap(f,t){
  var m=f.model,B=m.bones||{},env=reactEnv(f);
  var limp=f.limpT>0?clamp(f.limpT/.95,0,1):0;
@@ -5877,7 +6106,13 @@ function poseMocap(f,t,dt){
    moveAmt=clamp((f.speedNow-.28)/1.7,0,1);
    var jogAmt=clamp(Math.abs(sideC)*1.15,0,1);
    if(fwdC<-.35)jogAmt=Math.max(jogAmt,.35);
-   target.idle=1-moveAmt;
+   /* parado é GUARDA, não idle: o idle do retarget cruza o
+      antebraço na barriga (braço torto do print); o clip guard
+      tem cotovelo fechado e luva na bochecha. Equipe/repórter
+      (camisa) continua no idle de gente em pé. */
+   var guardStand=!f.cfg.shirt&&!f._reporter&&f.speedNow<.65;
+   target.idle=guardStand?.12*(1-moveAmt):1-moveAmt;
+   target.guard=guardStand?.88*(1-moveAmt):0;
    target.walk=moveAmt*(1-jogAmt);
    target.jog=moveAmt*jogAmt;
    (an.actions.walk||{setEffectiveTimeScale:function(){}}).setEffectiveTimeScale((fwdC<-.35?-1:1)*clamp(f.speedNow/1.75,.55,1.9));
@@ -6054,13 +6289,41 @@ function poseMocap(f,t,dt){
    boneRot(cB.Head,_hx,-.34*gAmt);
    boneRot(cB.Neck,_hx,-.16*gAmt);
    boneRot(cB.Spine2,_hx,-.10*gAmt);
-   boneRot(cB.LeftForeArm,_hx,.55*gAmt);
-   boneRot(cB.RightForeArm,_hx,.55*gAmt);
-   boneRot(cB.LeftArm,_hz,.22*gAmt);
-   boneRot(cB.RightArm,_hz,-.22*gAmt);
-   boneRot(cB.LeftShoulder,_hz,.15*gAmt);
-   boneRot(cB.RightShoulder,_hz,-.15*gAmt);
+   boneRot(cB.LeftForeArm,_hx,.16*gAmt);
+   boneRot(cB.RightForeArm,_hx,.16*gAmt);
+   boneRot(cB.LeftArm,_hz,.07*gAmt);
+   boneRot(cB.RightArm,_hz,-.07*gAmt);
+   boneRot(cB.LeftShoulder,_hz,.05*gAmt);
+   boneRot(cB.RightShoulder,_hz,-.05*gAmt);
+   /* cotovelo fechado junto à costela e luva na frente da
+      bochecha: mira os dois segmentos, sem torção de antebraço */
+   var aYaw=f.yaw,aCos=Math.cos(aYaw),aSin=Math.sin(aYaw);
+   function armDir(lx,ly,lz){
+    _aimC.set(lx*aCos+lz*aSin,ly,-lx*aSin+lz*aCos);return _aimC;}
+   aimBone(cB.LeftArm,cB.LeftForeArm,armDir(.12,-1,.16),.55*gAmt);
+   aimBone(cB.RightArm,cB.RightForeArm,armDir(-.12,-1,.16),.55*gAmt);
+   aimBone(cB.LeftForeArm,cB.LeftHand,armDir(-.3,1,.38),.55*gAmt);
+   aimBone(cB.RightForeArm,cB.RightHand,armDir(.3,1,.38),.55*gAmt);
   }
+ }
+ /* BASE LARGA LEGÍVEL: a guarda do clip é de lado e a perna de trás
+    sumia atrás da da frente (print: uma perna só). Coxa abre pra fora
+    e canela volta quase vertical — duas pernas separadas na guarda e
+    andando, sem virar espacate. Golpe/queda/clinch não mexem. */
+ if(!f.down&&!f.attack&&f.duckT<=0&&!f.grapKind&&!f._reporter){
+  var sAmt=(G.phase==="fighting"?.62:1)*(f.speedNow>.6?.45:1);
+  var sB=m.bones||{},sYaw=f.yaw;
+  var sOutX=Math.cos(sYaw),sOutZ=-Math.sin(sYaw); /* esquerda dele */
+  var sFwdX=Math.sin(sYaw),sFwdZ=Math.cos(sYaw);
+  var sSpread=.34*sAmt;
+  _aimC.set(sOutX*sSpread+sFwdX*.16,-1,sOutZ*sSpread+sFwdZ*.16);
+  aimBone(sB.LeftUpLeg,sB.LeftLeg,_aimC,.6*sAmt);
+  _aimC.set(-sOutX*sSpread-sFwdX*.16,-1,-sOutZ*sSpread-sFwdZ*.16);
+  aimBone(sB.RightUpLeg,sB.RightLeg,_aimC,.6*sAmt);
+  _aimC.set(sOutX*.1*sAmt+sFwdX*.04,-1,sOutZ*.1*sAmt+sFwdZ*.04);
+  aimBone(sB.LeftLeg,sB.LeftFoot,_aimC,.42*sAmt);
+  _aimC.set(-sOutX*.1*sAmt-sFwdX*.04,-1,-sOutZ*.1*sAmt-sFwdZ*.04);
+  aimBone(sB.RightLeg,sB.RightFoot,_aimC,.42*sAmt);
  }
  /* PE PLANTADO NOS DOIS SENTIDOS: mede a sola real (osso do pe/dedo
     menos a altura da sola) com clip+overlays aplicados e encosta o
@@ -13180,6 +13443,14 @@ function updateCamera(dt){
  }else if(G.phase==="car"){
   desired.set(gymCar.position.x-5.4,2.5,gymCar.position.z+3.2);
   look.set(gymCar.position.x,.85,gymCar.position.z+.8);
+ }else if(G.phase==="menu"&&G._closeCam){
+  desired.set(G._closeCam[0],G._closeCam[1],G._closeCam[2]);
+  look.set(G._closeCam[3],G._closeCam[4],G._closeCam[5]);
+ }else if(G.phase==="menu"&&typeof WEIGH!=="undefined"&&WEIGH.on){
+  /* transmissão da entrevista: de frente, os três no quadro,
+     deriva lenta de câmera de TV — nunca gira pra trás */
+  desired.set(Math.sin(G.time*.22)*.22,1.74,aspect<.8?6.1:5.0);
+  look.set(0,1.16,0);
  }else if(G.phase==="menu"){
   var a=G.time*.14;
   desired.set(Math.sin(a)*8.1,2.3+Math.sin(G.time*.3)*.22,Math.cos(a)*8.1);
@@ -14298,6 +14569,20 @@ function rivalForm(o){ /* determinístico por rival/edição: mesma leitura na r
  return{id:"corte",label:"cortou peso mal",kg:70+(currentOppId()%4),eSpeed:1.02,eDmg:1,eAggro:1,badCut:true,
   read:"Mestre: “Olha a cara "+poss(o)+": <b>cortou peso mal</b>. Segura os dois primeiros rounds que no <b>3º o fôlego "+poss(o)+" acaba</b>.”"};
 }
+/* voz da entrevista: repórter pergunta, rival responde — legenda
+   já tá na faixa de transmissão, aqui é só a voz do aparelho */
+function weighSay(text,pitch,rate){
+ try{
+  if(!G.sound||!G.comfort||G.comfort.volVoice<=0||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text.replace(/[“”]/g,""));
+  u.lang="pt-BR";u.volume=G.comfort.volVoice/100;
+  u.pitch=pitch||1;u.rate=rate||.98;
+  var v=(typeof tvVoice==="function")?tvVoice("comentarista"):null;
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
 function openWeigh(){
  audio();var o=opp(),f=rivalForm(o),temper=temperOf(o);G.pendingForm=f;
  var _fh=$("weighFaceHint");if(_fh)_fh.textContent="(provocação, respeito ou promessa — o efeito depende do temperamento "+poss(o)+"; vazio = silêncio)";
@@ -14307,7 +14592,10 @@ function openWeigh(){
  var _fr=$("faceReply");if(_fr)_fr.style.display="none";
  var _ff=$("faceFx");if(_ff)_ff.textContent="";
  var _fg=$("faceGo");if(_fg)_fg.style.display="none";
- var _fq=$("weighQuestionText");if(_fq)_fq.textContent=faceQuestion(o,temper);
+ var _frow=$("faceRow");if(_frow)_frow.style.display="flex";
+ var _wq=$("weighQuestion");if(_wq)_wq.style.display="block";
+ var _question=faceQuestion(o,temper);
+ var _fq=$("weighQuestionText");if(_fq)_fq.textContent=_question;
  $("weighWho").innerHTML="Você × <b>"+o.name+(o.nick?" “"+o.nick+"”":"")+"</b> · "+phaseLabel();
  $("weighKg").textContent=f.kg+" kg";
  $("weighRead").innerHTML=pronCap(o)+" "+f.label+".<br>"+f.read+
@@ -14331,7 +14619,12 @@ function openWeigh(){
     "<br>📣 <b>Tua promessa já tá no cartaz:</b> "+PROMISES[G.promise.kind].label+" — depois da luta a quebrada cobra no teu celular.":"")+
    "<br>O repórter vai te perguntar e tu responde <b>digitando</b>: <b>provocação</b> enche especial e fama, <b>respeito</b> foca teu dano, <b>promessa</b> vai pro cartaz e a quebrada cobra depois, <b>silêncio</b> (responder vazio) também fala. O efeito de verdade depende do temperamento "+poss(o)+", aqui em cima. Na luta, lê o degrau no corpo "+poss(o)+" (Firme → Abalado → Quebrado) e provoca de perto com o botão roxo, de guarda aberta.";
  syncPromiseUi();
+ /* cena 3D da entrevista entra: entrevistador, tu e o rival */
+ G.phase="menu";
+ if(typeof setEnemyModel==="function"&&E.cfg&&E.cfg.name!==o.name)setEnemyModel(o);
+ G._closeCam=null;G._bonecoFreeze=false;enterWeighScene();
  $("weighOverlay").classList.add("open");sfx("bell");
+ weighSay(_question,1.02,.98);
 }
 
 /* ===== entrevista da encarada: resposta DIGITADA =====
@@ -14441,7 +14734,12 @@ function answerFaceoff(){
   $("faceReplyWho").textContent=o.name+(o.nick?" “"+o.nick+"”":"")+" responde";
   $("faceReplyText").textContent="“"+reply+"”";}
  var ff=$("faceFx");if(ff)ff.textContent=faceFxSummary(o,temper,ans);
- var fg=$("faceGo");if(fg){fg.style.display="inline-block";fg.focus();}
+ var frow=$("faceRow");if(frow)frow.style.display="none";
+ var wq=$("weighQuestion");if(wq)wq.style.display="none";
+ var fg=$("faceGo");if(fg){fg.style.display="block";fg.focus();}
+ /* microfone vira pro rival e ele reage no corpo à tua fala */
+ WEIGH.react=ans.mode;WEIGH.reactT=0;WEIGH.micTarget=1;
+ weighSay(reply,o.gender==="f"?1.18:.86,1.0);
  sfx(ans.mode==="provocar"||ans.mode==="promessa"?"bell":"good");buzz(24);
 }
 function chooseFaceoff(mode){
@@ -14499,12 +14797,49 @@ function chooseFaceoff(mode){
   phoneSyncMirror();
  }
  G._faceAnswer=null;
+ exitWeighScene();
  saveGame();$("weighOverlay").classList.remove("open");buzz(30);startFight();
 }
 $("faceSend").addEventListener("click",answerFaceoff);
 $("faceInput").addEventListener("keydown",function(e){
  if(e.key==="Enter"){e.preventDefault();answerFaceoff();}});
 $("faceGo").addEventListener("click",function(){chooseFaceoff();});
+/* prova da entrevista 3D + boneco (playtest fotografa a cena) */
+window.__rdqInterviewTest=function(answer){
+ ["menuOverlay","phoneOverlay","bracketOverlay"].forEach(function(id){
+  $(id).classList.remove("open");});
+ gym.visible=false;setArenaVisible(true);
+ setEnemyModel(opp());
+ resetFighter(P,-1.08,.18,.62);resetFighter(E,1.08,.18,-.62);
+ G.phase="menu";openWeigh();
+ if(typeof answer==="string"&&answer){
+  $("faceInput").value=answer;answerFaceoff();
+  WEIGH.reactT=.55;WEIGH.micBlend=1;
+ }
+ return {on:WEIGH.on,phase:G.phase,
+  rep:REP_F.model.root.visible,
+  p:[+P.pos.x.toFixed(2),+P.pos.z.toFixed(2)],
+  e:[+E.pos.x.toFixed(2),+E.pos.z.toFixed(2)],
+  buttons:[].slice.call(document.querySelectorAll("#weighOverlay button"))
+   .filter(function(b){return b.offsetParent!==null;})
+   .map(function(b){return b.textContent.trim();})};
+};
+window.__rdqBonecoTest=function(view){
+ ["menuOverlay","phoneOverlay","bracketOverlay","weighOverlay"].forEach(function(id){
+  $(id).classList.remove("open");});
+ exitWeighScene();
+ gym.visible=false;setArenaVisible(true);setStationLabelsVisible(false);
+ COACH.model.root.visible=false;REF_F.model.root.visible=false;
+ E.model.root.visible=false;
+ P.model.root.visible=true;P.attack=null;P.guard=true;P.down=false;
+ P.speedNow=0;P.vel.set(0,0,0);P.pos.set(0,0,0);
+ P.yaw=view==="lado"?Math.PI/2:0;P.faceYaw=P.yaw;
+ G.phase="menu";G._bonecoFreeze=true;
+ G._closeCam=[view==="lado"?.4:.55,1.35,3.1,0,.92,0];
+ camPos.set(G._closeCam[0],G._closeCam[1],G._closeCam[2]);
+ camTarget.set(0,.92,0);
+ return {view:view||"frente",phase:G.phase};
+};
 /* ===== vida fora da grade =====
    O lutador não mora no octógono: entre uma luta e outra tem uma
    SEMANA com 3 escolhas (Seg/Qua/Sex), cada dia é TREINAR, BICO
@@ -16404,7 +16739,7 @@ $("replaySkip").addEventListener("click",function(){
 $("interactBtn").addEventListener("pointerdown",function(e){
  e.preventDefault();doInteract(true);});
 $("vestClose").addEventListener("click",function(){$("menuOverlay").classList.remove("open");refreshGymControls();});
-$("weighBack").addEventListener("click",function(){$("weighOverlay").classList.remove("open");enterGym(true);renderMenu();});
+$("weighBack").addEventListener("click",function(){exitWeighScene();$("weighOverlay").classList.remove("open");enterGym(true);renderMenu();});
 $("watchBtn").addEventListener("click",function(){watchFight(false);});
 $("bracketBtn").addEventListener("click",function(){audio();openBracket();});
 $("bracketClose").addEventListener("click",function(){$("bracketOverlay").classList.remove("open");refreshGymControls();});
@@ -16547,6 +16882,19 @@ function loop(ts){
    updateGym(dt);
   }else if(G.phase==="car"){
    updateCar(realDt);
+  }else if(G.phase==="menu"&&typeof WEIGH!=="undefined"&&WEIGH.on){
+   /* entrevista: ninguém troca golpe — os três parados na cena,
+      rival reage no corpo depois da tua resposta */
+   P.speedNow=0;E.speedNow=0;REP_F.speedNow=0;
+   P.pos.set(-1.08,0,.18);P.yaw=.62;
+   if(!WEIGH.react){E.pos.set(1.08,0,.18);E.yaw=-.62;}
+   REP_F.pos.set(0,0,-.3);
+  }else if(G.phase==="menu"&&G._bonecoFreeze){
+   P.speedNow=0;P.pos.set(0,0,0);
+   E.pos.set(0,0,-9);E.model.root.visible=false;
+   COACH.model.root.visible=false;REF_F.model.root.visible=false;
+   if(REP_F.model)REP_F.model.root.visible=false;
+   updateFighter(P,E,dt);
   }else if(G.phase==="menu"){
    P.speedNow=0;E.speedNow=0;
    if(Math.random()<dt*.25&&!P.attack)startAttack(P,Math.random()<.5?"jab":"cruzado");
@@ -16911,6 +17259,10 @@ function loop(ts){
    E.model.root.visible=false;
   }else if(G.phase!=="training"){
    poseFighter(P,t,poseDt);poseFighter(E,t,poseDt);
+   if(typeof WEIGH!=="undefined"&&WEIGH.on){
+    REP_F.model.root.visible=true;poseFighter(REP_F,t,poseDt);
+    poseWeighScene(t,poseDt);
+   }else if(REP_F.model.root.visible)REP_F.model.root.visible=false;
    updateRefereeVisual(poseDt);
    if(REF_F.model.root.visible)poseFighter(REF_F,t,poseDt);
   }else{
@@ -20068,6 +20420,7 @@ window.__FIGHTER_GLB_B64=["Z2xURgIAAABEog0AeMsBAEpTT057ImFzc2V0Ijp7InZlcnNpb24iO
    gltf.scene.traverse(function(o){
     if(o.isSkinnedMesh&&o.material&&o.material.name==="mat_boxer")MOCAP.boxer=true;});
    if(!MOCAP.boxer)sculptFighterMesh(gltf.scene); /* corpo de lutador na malha real */
+   else narrowShortsMesh(gltf.scene); /* boca do shorts estreita: duas pernas */
    MOCAP.scene=gltf.scene;MOCAP.source=source;
    gltf.animations.forEach(function(c){MOCAP.clips[c.name]=c;});
    MOCAP.ready=true;
