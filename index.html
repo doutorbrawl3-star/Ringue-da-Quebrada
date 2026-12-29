@@ -6104,7 +6104,7 @@ var REDUCED=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduc
 
 /* ================= dados ================= */
 var OPPONENTS=[
- {name:"Diego",gender:"m",nick:"",rank:"Amador · estreia",style:"Boxe de rua, coração grande",stars:1,hp:285,dmg:.7,speed:.88,aggro:.4,block:.1,prize:300,skin:0xc68642,hair:0x1a120b,hairStyle:"fade",beard:"none",tattoo:"arm",build:.96,shorts:0x16265c,gloves:0xff4757,quote:"“Primeira luta, né? Vou te mostrar como é o octógono.”",tip:"Mestre: “Diego vem pra cima sem pensar. Circula, deixa ele cansar e contra-ataca.”"},
+ {name:"Diego",gender:"m",nick:"",rank:"Amador · estreia",style:"Boxe de rua, coração grande",stars:1,hp:285,dmg:.7,speed:.88,aggro:.4,block:.1,prize:300,skin:0xc68642,hair:0x1a120b,hairStyle:"fade",beard:"none",tattoo:"arm",build:.96,shorts:0x16265c,gloves:0xd61f2c,quote:"“Primeira luta, né? Vou te mostrar como é o octógono.”",tip:"Mestre: “Diego vem pra cima sem pensar. Circula, deixa ele cansar e contra-ataca.”"},
  {name:"Rafael",gender:"m",nick:"Cobra",rank:"Amador · 4 vitórias",style:"Rápido, morde e sai",stars:2,hp:320,dmg:.87,speed:1.1,aggro:.56,block:.18,prize:450,skin:0x8d5524,hair:0x0d0d0d,hairStyle:"mohawk",beard:"goatee",tattoo:"chest",build:.9,shorts:0x0c3d24,gloves:0xffd23e,quote:"“A Cobra não avisa. Quando tu ver, já foi.”",tip:"Mestre: “Rafael entra e sai rápido. Corta o ângulo, não corre atrás em linha reta.”"},
  {name:"Rui",gender:"m",nick:"Trovão",rank:"Semiprofissional",style:"Chute pesado de longe",stars:2,hp:355,dmg:1.02,speed:.95,aggro:.58,block:.24,prize:650,skin:0xe8b08a,hair:0x3a2410,hairStyle:"curly",beard:"full",tattoo:"none",build:1.07,shorts:0x2c1454,gloves:0x38c8ff,quote:"“Tu vai ouvir o trovão antes de sentir.”",tip:"Mestre: “O chute do Rui machuca. Bloqueia, aproxima e trabalha no soco curto.”"},
  {name:"Dandara",gender:"f",nick:"Fênix",rank:"Semiprofissional · invicta",style:"Defesa perfeita, contra-ataque mortal",stars:3,hp:375,dmg:1.1,speed:1.12,aggro:.62,block:.42,prize:900,skin:0x6b3f22,hair:0x12060a,hairStyle:"bun",beard:"none",tattoo:"arm",build:.92,shorts:0x57132e,gloves:0xf2f2f2,quote:"“Todo mundo cai. Eu sempre levanto. Tu não.”",tip:"Mestre: “Dandara bloqueia o previsível. Mistura gesto, abaixa e pune no contra-ataque.”"},
@@ -9156,7 +9156,7 @@ function gearGeometries(){
  return _gearGeo;
 }
 function gearMesh(geo,mat,sx,sy,sz){
- var m=new THREE.Mesh(geo,mat);m.castShadow=true;
+ var m=new THREE.Mesh(geo,mat);m.castShadow=true;m.frustumCulled=false; /* peca vestida nunca some no soco */
  m.userData.gearScale=new THREE.Vector3(sx,sy,sz);return m;
 }
 var _skinTex=null,_fabricTex=null,_leatherTex=null,_hairTex=null;
@@ -9474,21 +9474,32 @@ function buildMocapFighter(cfg){
    polegar moldado do lado de dentro e faixa de punho em contraste —
    sem isso lia bandagem preta enrolada na mão. */
 function dressGlove(bone,sd,cx,cy,cz,dir,scale,gloveM,GG){
- var gq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),dir);
- attachGearQ(bone,gearMesh(GG.glove,gloveM,.094*scale,.088*scale,.142*scale), /* comprida o bastante pra engolir os dedos, sem virar balão */
-  cx,cy,cz,gq.x,gq.y,gq.z,gq.w);
- var tq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),
-  dir.clone().add(new THREE.Vector3(-sd*.35,.1,.55)).normalize());
- attachGearQ(bone,gearMesh(GG.glove,gloveM,.030*scale,.028*scale,.058*scale),
-  cx-sd*.058*scale+dir.x*.02,cy-.012+dir.y*.02,cz+.052*scale,tq.x,tq.y,tq.z,tq.w);
- var cq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
- var cuffPos=new THREE.Vector3(cx,cy,cz).addScaledVector(dir,-.105*scale);
- attachGearQ(bone,gearMesh(GG.cuff,gloveM,1.02*scale,.92,.92*scale),
-  cuffPos.x,cuffPos.y,cuffPos.z,cq.x,cq.y,cq.z,cq.w);
- var strapPos=new THREE.Vector3(cx,cy,cz).addScaledVector(dir,-.082*scale);
- var sq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),dir);
- attachGearQ(bone,gearMesh(GG.strap,gloveM.userData.strapM,1.04*scale,1.04*scale,1.6),
-  strapPos.x,strapPos.y,strapPos.z,sq.x,sq.y,sq.z,sq.w);
+ /* luva de verdade nas duas maos, grupo unico no eixo da mao:
+    z = dedos, x = pra fora do corpo, y = dorso. Corpo comprido e
+    estreito que engole a mao sem virar balao, polegar moldado do
+    lado de dentro, punho com faixa abracando o cuff — sem argola
+    flutuando, sem dedo escapando por baixo, sem girar de lado. */
+ var z=dir.clone().normalize();
+ var x=new THREE.Vector3(sd,0,0).addScaledVector(z,-sd*z.x);
+ if(x.lengthSq()<.01)x.set(0,1,0).addScaledVector(z,-z.y);
+ x.normalize();
+ var y=new THREE.Vector3().crossVectors(z,x);
+ var g=new THREE.Group();
+ function part(geo,mat,sx,sy,sz,px,py,pz,rx,ry){
+  var m=gearMesh(geo,mat,sx,sy,sz);
+  m.scale.set(sx,sy,sz);m.position.set(px,py,pz);
+  if(rx||ry)m.rotation.set(rx||0,ry||0,0);
+  g.add(m);return m;
+ }
+ part(GG.glove,gloveM,.080,.076,.130,0,0,.012); /* corpo: ponta no mesmo lugar, largura de luva */
+ part(GG.glove,gloveM,.030,.028,.060,-.058,-.014,.038,-.30,-.35); /* polegar colado, por dentro */
+ part(GG.cuff,gloveM,.84,1,.80,0,0,-.112,Math.PI/2,0); /* punho afunilado cobrindo o pulso */
+ part(GG.cuff,gloveM.userData.strapM,.89,.58,.85,0,0,-.126,Math.PI/2,0); /* faixa de velcro abracando */
+ part(GG.patch,gloveM.userData.strapM,.040,.010,.056,0,.068,.016,.18,0); /* remendo costurado no dorso */
+ var q=new THREE.Quaternion().setFromRotationMatrix(
+  new THREE.Matrix4().makeBasis(x,y,z));
+ attachWorld(bone,g,cx,cy,cz,q.x,q.y,q.z,q.w);
+ g.scale.multiplyScalar(scale||1);
 }
 function gloveColorOf(cfg){ /* vermelho vivo do nº8; o vermelho apagado
    do save antigo do jogador vira esse, sem mexer na cor dos rivais */
@@ -9498,8 +9509,8 @@ function gloveMaterial(cfg){
  var gc=gloveColorOf(cfg);
  var m=leatherMat(gc);
  m.map=_leatherTex;m.bumpMap=_leatherTex;m.bumpScale=.14;
- m.roughness=.33;m.clearcoat=.7;m.clearcoatRoughness=.32;m.envMapIntensity=.9;
- m.emissive=new THREE.Color(gc);m.emissiveIntensity=.22;
+ m.roughness=.42;m.clearcoat=.45;m.clearcoatRoughness=.38;m.envMapIntensity=.75;
+ m.emissive=new THREE.Color(gc);m.emissiveIntensity=.07; /* couro, nao neon: sem brilho de balao rosa */
  var c=new THREE.Color(gc);
  var lum=.2126*c.r+.7152*c.g+.0722*c.b;
  m.userData.strapM=clothMat(lum>.34?0x1c1c22:0xf5f2ea,.55);
@@ -9727,7 +9738,7 @@ function dressGloveReal(forearm,sd,gloveM,GG,reach,gscale){
  cuff.scale.set(1,1,1);cuff.rotation.x=Math.PI/2;cuff.position.z=-.096;g.add(cuff);
  var strap=new THREE.Mesh(new THREE.TorusGeometry(.055,.007,8,28),
   gloveM.userData.strapM);
- strap.position.z=-.074;strap.castShadow=true;g.add(strap);
+ strap.position.z=-.074;strap.castShadow=true;strap.frustumCulled=false;g.add(strap);
  /* eixo da luva = eixo do antebraco (bind: dedos em +-x).
     Centro alem do punho, punho da luva no punho de verdade:
     nada de canhao com aro branco apontando pra camera. */
