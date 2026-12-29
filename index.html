@@ -673,7 +673,7 @@
   /* RingueTok: o TikTok da luta no celular */
   .tokHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
   .tokBrand{display:flex;align-items:center;gap:10px;min-width:0}
-  .tokLogo{flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:25px;background:linear-gradient(150deg,#ff4757,#8f1226);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+  .tokLogo{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
   .tokBrand b{font-size:20px;white-space:nowrap;font-style:italic;letter-spacing:.01em;background:linear-gradient(90deg,#fff,#ffd23e 55%,#ff7b8a);-webkit-background-clip:text;background-clip:text;color:transparent}
   .tokBrand small{display:block;color:#b9b4d9;font-weight:700;font-size:10.5px;line-height:1.3;max-width:128px}
   .tokMeBtn{flex:none;display:flex;align-items:center;gap:8px;background:rgba(255,210,62,.1);border:1px solid rgba(255,210,62,.55);border-radius:16px;color:#f4f2ff;font:inherit;padding:7px 10px;cursor:pointer;text-align:left}
@@ -734,6 +734,22 @@
   .tokGhostBtn{flex:1;min-height:50px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#f4f2ff;font:inherit;font-weight:900;font-size:14px;cursor:pointer}
   .tokPostMenu{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
   .tokPostMenu button{min-height:48px;border-radius:13px;border:1px solid rgba(255,210,62,.5);background:rgba(255,210,62,.1);color:#ffe9a8;font:inherit;font-weight:900;font-size:13px;cursor:pointer;padding:8px}
+  .tokStudio{margin-top:10px;border:1px solid rgba(255,210,62,.45);border-radius:18px;padding:13px;background:linear-gradient(160deg,rgba(255,45,85,.14),rgba(8,8,24,.72) 55%,rgba(56,200,255,.12));box-shadow:0 14px 34px rgba(0,0,0,.4)}
+  .tokStudioTop{font-size:17px;font-weight:1000;color:#fff}
+  .tokStudioTop small{display:block;font-size:11.5px;font-weight:700;color:#cfc9ee;margin-top:2px}
+  .tokStudioKinds{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+  .tokStudioKinds button{min-height:46px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(8,8,24,.55);color:#f2ead8;font:inherit;font-weight:900;font-size:12.5px;cursor:pointer;padding:7px}
+  .tokStudioKinds button.on{border-color:#ffd23e;background:linear-gradient(180deg,rgba(255,210,62,.32),rgba(255,122,26,.22));color:#fff}
+  .tokStudioKinds button:disabled{opacity:.38}
+  .tokStudioHint{font-size:12.5px;color:#cfc9ee;margin:10px 0 0;line-height:1.45}
+  .tokStudioTargets{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;max-height:104px;overflow-y:auto;padding-right:2px}
+  .tokStudioTargets button{border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(8,8,24,.55);color:#f2ead8;font:inherit;font-weight:800;font-size:12px;padding:7px 11px;cursor:pointer}
+  .tokStudioTargets button.on{border-color:#ff5d8f;background:rgba(255,45,85,.3);color:#fff}
+  .tokStudioText{width:100%;box-sizing:border-box;margin-top:11px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font:inherit;font-size:15px;line-height:1.45;padding:11px;resize:vertical}
+  .tokStudioIdeas{display:grid;gap:6px;margin-top:9px}
+  .tokStudioIdeas small{color:#9d97c4;font-weight:800}
+  .tokStudioIdeas button{text-align:left;border-radius:11px;border:1px dashed rgba(255,210,62,.45);background:rgba(255,210,62,.07);color:#ffe9a8;font:inherit;font-size:12.5px;padding:8px 10px;cursor:pointer}
+  .tokStudioPost{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:15px;background:linear-gradient(180deg,#ff5d6e,#c21835);color:#fff;font:inherit;font-weight:1000;font-size:16px;cursor:pointer;box-shadow:0 10px 24px rgba(194,24,53,.45)}
   .tokGridTitle{font-weight:900;font-size:16px;margin:16px 2px 8px}
   .tokGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .tokThumb{position:relative;border:1px solid rgba(255,255,255,.2);border-radius:13px;overflow:hidden;background:#0b0b1e;color:#fff;font:inherit;cursor:pointer;padding:0;text-align:left}
@@ -743,6 +759,96 @@
   .tokSearch{width:100%;box-sizing:border-box;margin-top:10px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.25);border-radius:999px;color:#fff;font:inherit;font-size:15px;padding:12px 16px;outline:none}
   .tokAccounts{margin-top:8px}
   .tokAccount{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:9px 11px;margin-top:7px}
+  /* povo do RingueTok: fã, hater, seguidor, quem viu e quem perdeu */
+  .tokRole{display:inline-block;border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:900;letter-spacing:.06em;vertical-align:2px;margin-left:5px;white-space:nowrap}
+  .tokRole.fa{background:rgba(55,224,139,.2);color:#7df0b2;border:1px solid rgba(55,224,139,.55)}
+  .tokRole.hater{background:rgba(255,71,87,.2);color:#ff9aa8;border:1px solid rgba(255,71,87,.6)}
+  .tokRole.viu{background:rgba(56,200,255,.18);color:#9be4ff;border:1px solid rgba(56,200,255,.55)}
+  .tokRole.perdeu{background:rgba(255,210,62,.16);color:#ffe9a8;border:1px solid rgba(255,210,62,.55)}
+  .tokRole.seguidor{background:rgba(183,140,255,.18);color:#d3baff;border:1px solid rgba(183,140,255,.55)}
+  .tokRole.lutador{background:rgba(255,255,255,.12);color:#e8e4ff;border:1px solid rgba(255,255,255,.35)}
+  .tokTopCm{display:block;width:100%;text-align:left;margin-top:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#cfc9f2;font:inherit;font-size:12.5px;font-weight:700;line-height:1.4;padding:8px 11px;cursor:pointer}
+  .tokTopCm b{color:#ffd23e}
+  .tokComments .tokCm{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.04);border-radius:12px;padding:7px 9px}
+  .tokCmAv{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;border:1px solid rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .tokCmBody{flex:1;min-width:0}
+  .tokCmMeta{color:#8f89b8;font-size:11px;font-weight:800;margin-top:2px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .tokCmMeta button{background:none;border:0;color:#9be4ff;font:inherit;font-size:11px;font-weight:900;cursor:pointer;padding:2px 0}
+  /* parceria e patrocínio */
+  .tokDeal{margin-top:12px;background:linear-gradient(160deg,rgba(255,210,62,.16),rgba(255,255,255,.04));border:1px solid rgba(255,210,62,.55);border-radius:16px;padding:12px}
+  .tokDeal b{font-size:15px}
+  .tokDeal p{margin:5px 0 0;color:#e8e4ff;font-weight:650;font-size:13px;line-height:1.5}
+  .tokDeal .tokDealWhy{color:#b9b4d9;font-size:12px}
+  .tokDealBtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .tokDealBtn{flex:1;min-width:140px;min-height:50px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffd23e,#f5a623);color:#241a00;font:inherit;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 0 #9a6200;padding:8px 12px}
+  .tokDealBtn.alt{background:rgba(255,255,255,.1);color:#f4f2ff;box-shadow:none;border:1px solid rgba(255,255,255,.35)}
+  .tokDealBtn:disabled{opacity:.5;cursor:default;box-shadow:none}
+  .tokChance{height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:9px}
+  .tokChance i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff4757,#ffd23e 55%,#37e08b)}
+  .tokPartnerChip{display:inline-block;background:rgba(255,210,62,.18);border:1px solid rgba(255,210,62,.6);color:#ffe9a8;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:900;margin-top:5px}
+  /* RingueTok bonito: cara de rede social grande dentro do celular,
+     com as cores da luta — vermelho, dourado e azul da transmissão */
+  #phoneTok{position:relative;border-radius:24px;padding:14px 12px 16px;
+   background:
+    radial-gradient(320px 220px at 88% -40px,rgba(56,200,255,.28),transparent 65%),
+    radial-gradient(340px 260px at -60px 120px,rgba(255,71,87,.30),transparent 65%),
+    radial-gradient(300px 240px at 110% 620px,rgba(255,210,62,.16),transparent 65%),
+    linear-gradient(180deg,#141232,#0b0b1e 340px);
+   border:1px solid rgba(255,255,255,.16);
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 44px rgba(0,0,0,.5)}
+  .tokHead{background:linear-gradient(150deg,rgba(255,71,87,.24),rgba(56,200,255,.12) 60%,rgba(255,255,255,.05));
+   border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:11px 12px;
+   box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .tokLogo{filter:drop-shadow(0 6px 14px rgba(255,71,87,.55))}
+  .tokBrand b{font-size:21px}
+  .tokBrand{flex:1 1 auto;overflow:hidden}
+  .tokBrand small{max-width:118px}
+  .tokBrand small{color:#d8d2ff;font-size:11px}
+  .tokMeBtn{background:rgba(8,8,24,.55);backdrop-filter:blur(4px)}
+  .tokTabs{background:rgba(8,8,24,.6);border:1px solid rgba(255,255,255,.14);
+   border-radius:16px;padding:5px;gap:5px}
+  .tokTabs button{border:0;background:transparent;border-radius:12px;min-height:42px}
+  .tokTabs button.on{background:linear-gradient(180deg,#ff5d6e,#c21835);
+   box-shadow:0 5px 16px rgba(255,71,87,.45);color:#fff}
+  .tokCard{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+   border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:14px;
+   box-shadow:0 16px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+  .tokAv{box-shadow:0 5px 14px rgba(0,0,0,.45)}
+  .tokStage{border-radius:20px;border:1px solid rgba(255,255,255,.3);
+   box-shadow:0 14px 34px rgba(0,0,0,.55)}
+  .tokPlayBtn{background:radial-gradient(circle at 38% 32%,rgba(255,93,110,.92),rgba(143,18,38,.88));
+   border:2px solid rgba(255,255,255,.9);
+   box-shadow:0 12px 30px rgba(255,71,87,.55),0 0 0 8px rgba(255,71,87,.18)}
+  .tokTitle{font-size:17.5px;letter-spacing:.01em}
+  .tokCap{color:#ddd8ff}
+  .tokNar{background:linear-gradient(150deg,rgba(56,200,255,.16),rgba(56,200,255,.05));
+   border-radius:14px}
+  .tokActions button{border-radius:999px;background:rgba(8,8,24,.55);
+   border:1px solid rgba(255,255,255,.22);min-height:46px}
+  .tokActions button.on{background:linear-gradient(180deg,rgba(255,93,110,.4),rgba(194,24,53,.35));
+   border-color:#ff7b8a;color:#ffd7dc}
+  .tokTopCm{background:rgba(8,8,24,.5);border-radius:14px;padding:10px 12px}
+  .tokComments .tokCm{background:rgba(8,8,24,.45);
+   border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:9px 10px}
+  .tokCommentRow input{background:rgba(8,8,24,.65)}
+  .tokProfile{background:
+    radial-gradient(280px 170px at 90% -30px,rgba(255,210,62,.3),transparent 65%),
+    linear-gradient(165deg,rgba(255,71,87,.22),rgba(56,200,255,.08) 58%,rgba(255,255,255,.04));
+   border-radius:24px;padding:16px;box-shadow:0 16px 38px rgba(0,0,0,.45)}
+  .tokStats div{background:rgba(8,8,24,.6);border-radius:15px}
+  .tokGrowth{background:linear-gradient(150deg,rgba(55,224,139,.16),rgba(55,224,139,.05))}
+  .tokDeal{background:linear-gradient(160deg,rgba(255,210,62,.22),rgba(255,140,31,.08) 55%,rgba(255,255,255,.04));
+   box-shadow:0 12px 30px rgba(245,166,35,.18)}
+  .tokAccount{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+   border-radius:18px;padding:11px 12px}
+  .tokThumb{border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+  .tokPostMenu button{border-radius:15px;background:rgba(8,8,24,.5)}
+  .tokNewBtn{border-radius:16px}
+  @media (prefers-reduced-motion:no-preference){
+   .tokPlayBtn{animation:tokPulse 2.2s ease-in-out infinite}
+   @keyframes tokPulse{0%,100%{box-shadow:0 12px 30px rgba(255,71,87,.55),0 0 0 6px rgba(255,71,87,.16)}
+    50%{box-shadow:0 12px 34px rgba(255,71,87,.7),0 0 0 13px rgba(255,71,87,.05)}}
+  }
   /* academia andável: mundo antes de menu */
   #gymHint{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:8;display:none;max-width:calc(100% - 20px);text-align:center;pointer-events:none;background:rgba(8,8,24,.78);border:1px solid rgba(255,210,62,.45);border-radius:999px;padding:7px 16px;font-weight:800;font-size:13px;color:#ffe9a8;backdrop-filter:blur(6px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #gymHint b{color:#ffd23e}
@@ -1143,7 +1249,7 @@
       <div class="lookBox" id="lookBox"></div>
       <div class="controlsHint">
         <span class="kb">No teclado: <b>W A S D</b> andar pelo octógono · <b>J</b> soco · <b>K</b> chute · <b>L</b> defesa (toque abaixa) · <b>Shift</b> guarda alta · <b>Shift+S</b> guarda baixa · <b>Q/E</b> pivô · <b>B</b> trocar a base (guarda aberta na troca) · <b>G</b> agarrar/derrubar/finalizar · <b>V</b> provocar · <b>Espaço</b> especial · <b>P</b> ou <b>Esc</b> pausar/continuar<br></span>
-        <b>3 rounds de 40s:</b> a entrada e a encarada são só apresentação — relógio parado, ninguém pontua nem perde vida antes do teu toque no <b>VALE!</b> (vale em todo round; pular a entrada não dá vantagem a ninguém). Golpe limpo pontua no máximo 2 (jab/chute na perna 1 · golpe pesado, contra ou fechar o round 2), bloqueio não pontua. Sem nocaute, <b>3 cartões</b> decidem round a round pelo placar de cada round (pontos e dano registrados; quem fez mais pontos no round leva 10×9 e round empatado em pontos é 10×10 (dano e golpes limpos aparecem no resumo, sem virar o cartão); cartões empatados desempatam na <b>% de vida restante</b>, depois no dano causado, depois nos golpes limpos — empatou tudo, é <b>empate de verdade</b>, sem vencedor inventado; controle do centro não pontua — ponto só nasce de contato que machuca: centro, clinch e controle sem golpe não pontuam) — fechar o round nos últimos 10s pesa, e quem tá atrás entra desesperado no 3º. <b>Dano por região:</b> perna machucada manca, corpo mole tira o fôlego, cabeça tonta afrouxa a guarda — olha as barrinhas CABEÇA/CORPO/PERNA no HUD. <b>Dano legível:</b> o pedaço <b>branco</b> na barra de vida é o golpe que acabou de entrar — ele escorre devagar pra tu ver quanto tirou, dos dois lados, e o número na barra é a vida exata. <b>Fôlego em duas camadas:</b> a barrinha colorida é o gás de agora e o <b>cinza listrado</b> é o teto dela. Golpe que acerta devolve parte do custo; <b>golpe no ar queima o teto</b> e <b>golpe no corpo derruba o teto do rival</b> — no 3º round ele não enche mais. Sem gás o golpe sai fraco e a perna pesa, mas o comando nunca trava: guarda alta e respira que o gás volta até o teto. <b>Distância no olho:</b> o anel dourado sob teus pés acende quando o rival entra no alcance do golpe. <b>Luta agarrada:</b> DEFESA deslize ↑ (ou G) agarra — clinch na grade com joelhada/cotovelada, derrubada só no timing e chão de 10s pra bater, finalizar ou levantar; juiz separa quem só segura. <b>Agarrão repetido ele lê</b> e espalha cada vez melhor no round — mistura trocação; prensado na grade curta, empurrar gira nela e sai mais fácil. <b>Árbitro vivo:</b> cada luta tem árbitro com nome e estilo no vestiário — protetor para cedo, quem deixa lutar dá chance de virar, rigoroso cobra falta na hora. <b>Knockdown não tem contagem:</b> caiu, abre o <b>sufoco</b> — <b>SOCO</b> mergulha por cima pra bater/finalizar, <b>CHUTE toque</b> é na perna do caído (legal) e <b>CHUTE segure</b> na cabeça dele é <b>falta</b>: aviso, depois <b>−1 no cartão</b> (repetir desclassifica). Quem caiu se defende de verdade: <b>DEFESA</b> fecha a guarda, <b>★/CHUTE</b> tenta levantar, <b>SOCO</b> cotovelada de baixo afasta. Golpe limpo sem resposta no chão enche o perigo e o árbitro para por <b>TKO</b> — defender, levantar ou bater de volta esfria ele. Fugir girando também vira falta. <b>Leitura da intenção:</b> o rival arma o golpe no corpo antes de soltar e o anel nos pés dele fecha na cor da zona (vermelho cabeça · laranja corpo · dourado perna) — defende no tempo ou acerta ele armando pra contra-atacar. Rival bom <b>finta</b>: arma sem arrastar o pé e solta o de verdade logo depois. <b>Tu também finta:</b> <b>DEFESA no meio do teu golpe</b> cancela ele virando finta (golpe lento finta fácil, jab é no reflexo) — o rival reage ao nada do jeito do estilo dele (guarda sobe, abaixa, vem no nada, sai pelo ângulo) e abre teu <b>contra</b>; defensivo morde mais, elite lê, não morde e <b>finta de volta</b>, e repetir finta ensina ele — e fingir o mesmo golpe não fabrica leitura: ele aprende a finta, não o golpe. Fintar o golpe que ele já leu de verdade pune garantido na primeira; depois ele segura. No treino de guarda a vara também finta: curta e sem vento, não morde. <b>Corner dele se adapta:</b> entre rounds ele muda o plano contra teu golpe mais usado — o Mestre avisa, o HUD mostra o plano e tu mistura ou finta no teu corner. <b>Leitura não é imunidade:</b> ele defender o golpe lido é chance, nunca certeza — golpe lido ainda entra, e variar distância, ritmo ou fintar antes fura a defesa treinada; a leitura também esfria se tu variar. <b>Dano justo:</b> o mesmo golpe tem o mesmo dano-base e os mesmos pontos dos dois lados — diferença só de atributo declarado (força, treino, equipamento), com teto de 15% pra qualquer lado, e ponto só quando encosta. Entre rounds, os dois recuperam 35% da vida que falta: mesma regra, ninguém volta cheio de graça. <b>Corner falando:</b> entre rounds o <b>Mestre entra no teu corner, joga água e fala a dica</b> lendo a luta de verdade (placar, golpe que entrou, o que o rival leu) — <b>sem botão amarelo pausando e sem o jogo escolher plano por ti</b>: tu escuta se quiser e o próximo round começa no tempo do intervalo. Golpe na cabeça incha o olho (barrinha CABEÇA) e o <b>gelo do cutman</b> trabalha no intervalo — <b>recuperação igual nos dois corners</b>, mesma regra pra ti e pro rival. <b>Equipe do corner:</b> no vestiário tu monta quem tá contigo — <b>Seu Jorge</b> (instrução), um <b>cutman</b> (gelo: cada um tem um jeito), um <b>preparador</b> (treino e recuperação) e, se quiser, um <b>empresário</b> que adianta grana e fica com uma porcentagem da bolsa. <b>Afinidade</b> sobe vencendo junto e fortalece o trabalho de cada um: Parceiro, Família, Lenda do corner. <b>Jogo de pés — grade cobra, centro paga:</b> a faixa vermelha junto à grade é a <b>zona de perigo</b>: de costas pra grade a esquiva pra trás não sai, o golpe que encosta machuca mais e o impacto te joga na grade. Segurar o <b>centro dourado</b> registra <b>controle</b> (até 2 por round, pressão registrada — sem virar ponto nem desempatar cartão: cartão é pontos e dano do round) e te dá leitura: a intenção dele arma mais devagar. Mas <b>plantado cobra</b>: segurar o miolo sem sair cansa o fôlego, gira pesado e o segundo controle demora — o rival <b>corta teu ângulo</b> pelo lado pra quebrar o controle. Centro é pra mandar, não pra morar: bate, gira e sai respirando. Pra sair do ângulo, <b>DEFESA deslize ←/→</b> (ou <b>Q/E</b>) é o <b>pivô</b>: gira ao longo da grade pro centro — pivotando na leitura do golpe dele, abre contra-ataque. Cada rival tem um <b>estilo de pés</b> (pressionador, cortador, circulador, dono do centro): olha no vestiário. <b>Corpo mostra o golpe:</b> cruzado gira cabeça e ombro dele, chute na perna faz mancar um passo, joelhada dobra o corpo e a queda vai na direção do golpe final — lê o corpo pra saber onde tu já machucou. <b>O som conta a zona:</b> cabeça estala seco, corpo é baque fundo com o ar saindo, perna é tapa carnudo de canela; guarda soa couro abafado e zona que quebrou avisa no ouvido (zumbido na cabeça, tosse no corpo, estalo na perna). <b>Defesa ativa:</b> um botão, duas alturas — <b>segurar DEFESA</b> é guarda <b>alta</b> (cabeça), <b>deslizar pra baixo segurando</b> (nos botões separados, deslizar pra baixo segurando <b>GUARDA</b>; no teclado, <b>Shift+S</b>) é guarda <b>baixa</b> (corpo e perna, checa o chute baixo). O anel dele conta a altura: vermelho cabeça, laranja corpo, dourado perna. Altura errada vaza quase limpo e pontua; altura certa bloqueia sem ponto. <b>Aparada:</b> levantar a guarda ou trocar de altura no último instante, na altura certa, apara o golpe — ele desequilibra, tua guarda se refaz e o contra entra pesado; fingir a intenção faz tu aparar o ar. A <b>barrinha azul</b> é a integridade da guarda: golpe bloqueado racha ela, segurar apanhando quebra — guarda quebrada cai por um instante e o golpe seguinte entra. Quebra a dele batendo na guarda; refaz a tua saindo da guarda e respirando. Ele faz o mesmo contigo: guarda alta tua chama joelhada e chute na perna, guarda baixa chama mão na cabeça. <b>Combinações assinatura:</b> <b>Um-dois da quebrada</b> (jab, jab, direto), <b>Mão pesada</b> (cruzado, direto, cruzado) e <b>Fecha a porta</b> (chute na perna, cruzado, chute na perna) — só golpe limpo emendado conta, o dano cai na sequência e o final abre ele e enche o especial (ponto é só o do golpe que encostou). Golpe limpo emendado deixa ele sentindo — a guarda não fecha a tempo pro passo seguinte — e passo emendado não ensina a leitura dele: quem ensina é repetir a abertura. Repetir o mesmo combo <b>em sequência</b> faz ele ler o golpe final — <b>misturar os três esfria a leitura</b> e mantém ele adivinhando. Alternar golpes não é spam: a leitura dele só aperta quando um golpe só domina teu round. E <b>segurar a guarda custa fôlego</b> até ela cair: mistura e defende no tempo. <b>O lugar muda a luta:</b> oitavas/quartas na <b>quadra do bairro</b> (grade curta, sem pra onde correr), semifinal no <b>ginásio</b> (média) e final/defesa na <b>arena de TV</b> (grande, espaço pra circular — fugir girando vira falta). Liga Nacional não luta em quadra e Liga Mundial é só arena. Na <b>luta grande</b> tu negocia a grade no vestiário: curta, média ou grande — <b>do jeito que o rival quer</b> (pressionador quer curta, circulador quer grande) o organizador paga <b>mais bolsa e fama</b>, mas a luta fica no jogo dele. <b>Segundo cinturão:</b> defendeu o cinturão duas vezes, o Mestre te convida pros <b>grandões</b> — rivais de 1,93m+, envergadura maior: teu jab/direto fica curto e o golpe dele alcança de longe, então troca de arma (chute na perna, finta, mão curta e clinch) até tomar o cinturão da categoria de cima e defender os dois. <b>Postar o nocaute:</b> venceu, toca em <b>Postar no celular</b> na tela de vitória — o cartaz vai pro <b>feed dentro do jogo</b>, a quebrada comenta, tu ganha fama e ainda pode <b>provocar o derrotado</b> na legenda. No celular tem <b>Câmera, Feed, Mensagens e Contratos</b> — e cada lutador <b>lembra do histórico entre vocês</b>: quem perdeu pra ti pede revanche, quem te venceu provoca de cima, e ninguém fala como se a luta ainda fosse acontecer depois que ela já aconteceu. <b>Temperamento do rival:</b> cada um é <b>esquentado, frio, orgulhoso ou respeitador</b> (lê no vestiário, no celular e na pesagem) — na <b>encarada</b> o repórter pergunta e tu responde <b>digitando o que quiser</b> — o jogo lê o tom (<b>provocação, respeito, promessa ou silêncio</b> se responder vazio) e o efeito muda pelo temperamento: provocar esquentado/orgulhoso expõe ele, provocar frio <b>foca</b> ele, respeito rende contra respeitador e silêncio irrita quem quer atenção. Se na resposta tu <b>prometer</b> algo cobrável (acabar no 1º round, vencer sem cair, vencer nos pontos), vira <b>promessa pública no cartaz</b>: fama na hora, mas depois da luta a quebrada cobra no <b>celular pós-luta</b> — cumpriu, fama e respeito sobem; quebrou, caem e o rival zoa no feed. Tua frase exata vai pro feed e ele responde na hora. <b>Cabeça do lutador:</b> sem barra nova — lê no corpo dele. Golpe limpo, contra, finta que morde, guarda quebrada e knockdown abalam a cabeça dele: <b>Firme → Abalado → Quebrado</b>. Abalado ele vem pra cima e defende pior; quebrado ele perde o plano, repete a assinatura, telegrafa o golpe e bate mais forte de raiva. O Mestre avisa cada degrau, o corner dele acalma um pedaço e golpe limpo dele esfria a cabeça. <b>Vida fora da grade:</b> entre uma luta e outra, a <b>semana tem 3 escolhas</b> (Seg/Qua/Sex): <b>treinar</b> (+dano e especial), <b>bico</b> (grana) ou <b>descansar</b> (corpo e vida). O medidor <b>Corpo</b> cobra tudo — treino, bico e a própria luta gastam; descanso devolve. Corpo no auge entra com mais vida e mão pesada; corpo moído entra pagando. O bico é <b>identidade</b>: entregador, ajudante de obra ou segurança de festa, cada um com paga e desgaste próprios, e aparece no teu nome na entrada. Quando a bolsa sustentar, <b>larga o bico</b> no vestiário. <b>Revanche só por contrato:</b> perdeu no torneio, tá <b>eliminado da edição</b> — sem repescagem, a chave segue justa e coroa o campeão dela, e tu volta na edição seguinte. A revanche é <b>luta de contrato fora da chave</b>, aceita no celular em <b>Contratos</b>: o rival volta <b>ajustado</b> ao golpe que derrubou ele (defesa treinada, não imunidade — varia e finta) ou confiante repetindo a assinatura se ganhou a última. Empatou a série 1×1, fecha em <b>trilogia com bolsa dobrada</b>. <b>Capoeira:</b> o Davi “Sombra” ginga o tempo todo e a <b>meia-lua de compasso</b> sai do balanço — não corre atrás em linha: corta o ângulo, cola e <b>agarra</b>, porque no clinch a ginga morre. <b>Base trocada:</b> tem rival <b>canhoto</b> (base invertida, mão de trás é a pesada) e elite que <b>troca de base no meio da luta</b>. Tu também troca no botão <b>🔀 Base</b> (ou <b>B</b>): durante a troca a <b>guarda fica aberta</b> — sem bater nem defender, e golpe limpo ali machuca mais, dos dois lados. Base <b>aberta</b> (um canhoto, outro ortodoxo): o <b>direto reto fura</b> entre as guardas e a perna da frente fica exposta, mas o jab vira disputa de mão. Trocar pra base <b>igual</b> à dele fecha o ângulo. No camp, <b>sparring canhoto</b> ensina a ler a mão de trás dele e deixa tua troca rápida. <b>Provocar</b> (botão roxo ou V) no meio da luta empurra o degrau — mas tu fica de guarda aberta falando: se ele encostar, entra pesado e ele se recupera. Provocar cabeça fria de longe pode focar ele ainda mais; provoca de perto, quando ele já tá abalado.
+        <b>3 rounds de 40s:</b> a entrada e a encarada são só apresentação — relógio parado, ninguém pontua nem perde vida antes do teu toque no <b>VALE!</b> (vale em todo round; pular a entrada não dá vantagem a ninguém). Golpe limpo pontua no máximo 2 (jab/chute na perna 1 · golpe pesado, contra ou fechar o round 2), bloqueio não pontua. Sem nocaute, <b>3 cartões</b> decidem round a round pelo placar de cada round (pontos e dano registrados; quem fez mais pontos no round leva 10×9 e round empatado em pontos é 10×10 (dano e golpes limpos aparecem no resumo, sem virar o cartão); cartões empatados desempatam na <b>% de vida restante</b>, depois no dano causado, depois nos golpes limpos — empatou tudo, é <b>empate de verdade</b>, sem vencedor inventado; controle do centro não pontua — ponto só nasce de contato que machuca: centro, clinch e controle sem golpe não pontuam) — fechar o round nos últimos 10s pesa, e quem tá atrás entra desesperado no 3º. <b>Dano por região:</b> perna machucada manca, corpo mole tira o fôlego, cabeça tonta afrouxa a guarda — olha as barrinhas CABEÇA/CORPO/PERNA no HUD. <b>Dano legível:</b> o pedaço <b>branco</b> na barra de vida é o golpe que acabou de entrar — ele escorre devagar pra tu ver quanto tirou, dos dois lados, e o número na barra é a vida exata. <b>Fôlego em duas camadas:</b> a barrinha colorida é o gás de agora e o <b>cinza listrado</b> é o teto dela. Golpe que acerta devolve parte do custo; <b>golpe no ar queima o teto</b> e <b>golpe no corpo derruba o teto do rival</b> — no 3º round ele não enche mais. Sem gás o golpe sai fraco e a perna pesa, mas o comando nunca trava: guarda alta e respira que o gás volta até o teto. <b>Distância no olho:</b> o anel dourado sob teus pés acende quando o rival entra no alcance do golpe. <b>Luta agarrada:</b> DEFESA deslize ↑ (ou G) agarra — clinch na grade com joelhada/cotovelada, derrubada só no timing e chão de 10s pra bater, finalizar ou levantar; juiz separa quem só segura. <b>Agarrão repetido ele lê</b> e espalha cada vez melhor no round — mistura trocação; prensado na grade curta, empurrar gira nela e sai mais fácil. <b>Árbitro vivo:</b> cada luta tem árbitro com nome e estilo no vestiário — protetor para cedo, quem deixa lutar dá chance de virar, rigoroso cobra falta na hora. <b>Knockdown não tem contagem:</b> caiu, abre o <b>sufoco</b> — <b>SOCO</b> mergulha por cima pra bater/finalizar, <b>CHUTE toque</b> é na perna do caído (legal) e <b>CHUTE segure</b> na cabeça dele é <b>falta</b>: aviso, depois <b>−1 no cartão</b> (repetir desclassifica). Quem caiu se defende de verdade: <b>DEFESA</b> fecha a guarda, <b>★/CHUTE</b> tenta levantar, <b>SOCO</b> cotovelada de baixo afasta. Golpe limpo sem resposta no chão enche o perigo e o árbitro para por <b>TKO</b> — defender, levantar ou bater de volta esfria ele. Fugir girando também vira falta. <b>Leitura da intenção:</b> o rival arma o golpe no corpo antes de soltar e o anel nos pés dele fecha na cor da zona (vermelho cabeça · laranja corpo · dourado perna) — defende no tempo ou acerta ele armando pra contra-atacar. Rival bom <b>finta</b>: arma sem arrastar o pé e solta o de verdade logo depois. <b>Tu também finta:</b> <b>DEFESA no meio do teu golpe</b> cancela ele virando finta (golpe lento finta fácil, jab é no reflexo) — o rival reage ao nada do jeito do estilo dele (guarda sobe, abaixa, vem no nada, sai pelo ângulo) e abre teu <b>contra</b>; defensivo morde mais, elite lê, não morde e <b>finta de volta</b>, e repetir finta ensina ele — e fingir o mesmo golpe não fabrica leitura: ele aprende a finta, não o golpe. Fintar o golpe que ele já leu de verdade pune garantido na primeira; depois ele segura. No treino de guarda a vara também finta: curta e sem vento, não morde. <b>Corner dele se adapta:</b> entre rounds ele muda o plano contra teu golpe mais usado — o Mestre avisa, o HUD mostra o plano e tu mistura ou finta no teu corner. <b>Leitura não é imunidade:</b> ele defender o golpe lido é chance, nunca certeza — golpe lido ainda entra, e variar distância, ritmo ou fintar antes fura a defesa treinada; a leitura também esfria se tu variar. <b>Dano justo:</b> o mesmo golpe tem o mesmo dano-base e os mesmos pontos dos dois lados — diferença só de atributo declarado (força, treino, equipamento), com teto de 15% pra qualquer lado, e ponto só quando encosta. Entre rounds, os dois recuperam 35% da vida que falta: mesma regra, ninguém volta cheio de graça. <b>Corner falando:</b> entre rounds o <b>Mestre entra no teu corner, joga água e fala a dica</b> lendo a luta de verdade (placar, golpe que entrou, o que o rival leu) — <b>sem botão amarelo pausando e sem o jogo escolher plano por ti</b>: tu escuta se quiser e o próximo round começa no tempo do intervalo. Golpe na cabeça incha o olho (barrinha CABEÇA) e o <b>gelo do cutman</b> trabalha no intervalo — <b>recuperação igual nos dois corners</b>, mesma regra pra ti e pro rival. <b>Equipe do corner:</b> no vestiário tu monta quem tá contigo — <b>Seu Jorge</b> (instrução), um <b>cutman</b> (gelo: cada um tem um jeito), um <b>preparador</b> (treino e recuperação) e, se quiser, um <b>empresário</b> que adianta grana e fica com uma porcentagem da bolsa. <b>Afinidade</b> sobe vencendo junto e fortalece o trabalho de cada um: Parceiro, Família, Lenda do corner. <b>Jogo de pés — grade cobra, centro paga:</b> a faixa vermelha junto à grade é a <b>zona de perigo</b>: de costas pra grade a esquiva pra trás não sai, o golpe que encosta machuca mais e o impacto te joga na grade. Segurar o <b>centro dourado</b> registra <b>controle</b> (até 2 por round, pressão registrada — sem virar ponto nem desempatar cartão: cartão é pontos e dano do round) e te dá leitura: a intenção dele arma mais devagar. Mas <b>plantado cobra</b>: segurar o miolo sem sair cansa o fôlego, gira pesado e o segundo controle demora — o rival <b>corta teu ângulo</b> pelo lado pra quebrar o controle. Centro é pra mandar, não pra morar: bate, gira e sai respirando. Pra sair do ângulo, <b>DEFESA deslize ←/→</b> (ou <b>Q/E</b>) é o <b>pivô</b>: gira ao longo da grade pro centro — pivotando na leitura do golpe dele, abre contra-ataque. Cada rival tem um <b>estilo de pés</b> (pressionador, cortador, circulador, dono do centro): olha no vestiário. <b>Corpo mostra o golpe:</b> cruzado gira cabeça e ombro dele, chute na perna faz mancar um passo, joelhada dobra o corpo e a queda vai na direção do golpe final — lê o corpo pra saber onde tu já machucou. <b>O som conta a zona:</b> cabeça estala seco, corpo é baque fundo com o ar saindo, perna é tapa carnudo de canela; guarda soa couro abafado e zona que quebrou avisa no ouvido (zumbido na cabeça, tosse no corpo, estalo na perna). <b>Defesa ativa:</b> um botão, duas alturas — <b>segurar DEFESA</b> é guarda <b>alta</b> (cabeça), <b>deslizar pra baixo segurando</b> (nos botões separados, deslizar pra baixo segurando <b>GUARDA</b>; no teclado, <b>Shift+S</b>) é guarda <b>baixa</b> (corpo e perna, checa o chute baixo). O anel dele conta a altura: vermelho cabeça, laranja corpo, dourado perna. Altura errada vaza quase limpo e pontua; altura certa bloqueia sem ponto. <b>Aparada:</b> levantar a guarda ou trocar de altura no último instante, na altura certa, apara o golpe — ele desequilibra, tua guarda se refaz e o contra entra pesado; fingir a intenção faz tu aparar o ar. A <b>barrinha azul</b> é a integridade da guarda: golpe bloqueado racha ela, segurar apanhando quebra — guarda quebrada cai por um instante e o golpe seguinte entra. Quebra a dele batendo na guarda; refaz a tua saindo da guarda e respirando. Ele faz o mesmo contigo: guarda alta tua chama joelhada e chute na perna, guarda baixa chama mão na cabeça. <b>Combinações assinatura:</b> <b>Um-dois da quebrada</b> (jab, jab, direto), <b>Mão pesada</b> (cruzado, direto, cruzado) e <b>Fecha a porta</b> (chute na perna, cruzado, chute na perna) — só golpe limpo emendado conta, o dano cai na sequência e o final abre ele e enche o especial (ponto é só o do golpe que encostou). Golpe limpo emendado deixa ele sentindo — a guarda não fecha a tempo pro passo seguinte — e passo emendado não ensina a leitura dele: quem ensina é repetir a abertura. Repetir o mesmo combo <b>em sequência</b> faz ele ler o golpe final — <b>misturar os três esfria a leitura</b> e mantém ele adivinhando. Alternar golpes não é spam: a leitura dele só aperta quando um golpe só domina teu round. E <b>segurar a guarda custa fôlego</b> até ela cair: mistura e defende no tempo. <b>O lugar muda a luta:</b> oitavas/quartas na <b>quadra do bairro</b> (grade curta, sem pra onde correr), semifinal no <b>ginásio</b> (média) e final/defesa na <b>arena de TV</b> (grande, espaço pra circular — fugir girando vira falta). Liga Nacional não luta em quadra e Liga Mundial é só arena. Na <b>luta grande</b> tu negocia a grade no vestiário: curta, média ou grande — <b>do jeito que o rival quer</b> (pressionador quer curta, circulador quer grande) o organizador paga <b>mais bolsa e fama</b>, mas a luta fica no jogo dele. <b>Segundo cinturão:</b> defendeu o cinturão duas vezes, o Mestre te convida pros <b>grandões</b> — rivais de 1,93m+, envergadura maior: teu jab/direto fica curto e o golpe dele alcança de longe, então troca de arma (chute na perna, finta, mão curta e clinch) até tomar o cinturão da categoria de cima e defender os dois. <b>Postar o nocaute:</b> venceu, toca em <b>Postar no celular</b> na tela de vitória — o cartaz vai pro <b>feed dentro do jogo</b>, a quebrada comenta, tu ganha fama e ainda pode <b>provocar o derrotado</b> na legenda. No celular tem <b>Câmera, Feed, Mensagens, Contratos e RingueTok</b> — no RingueTok não é só lutador que posta: <b>fã reagindo, hater falando, quem viu da arquibancada, quem perdeu a luta, edit de fã e opinião da rua</b> postam vídeo com o visual da luta, e os <b>seguidores comentam se gostaram ou não</b> (nos posts do Feed também). Lutador bom pode fechar <b>parceria contigo</b>: propõe no perfil dele — ele olha teus seguidores, fama e histórico antes de aceitar; fechando, sai <b>vídeo junto, marca apoiando e grana de patrocínio</b>. Os outros também fecham parceria entre eles e o anúncio aparece no feed e nas <b>Contas</b>; lutador bom e fã grande também <b>te propõem parceria</b> (aceita ou recusa no RingueTok) e o <b>patrocinador posta vídeo marcando tu e os outros lutadores</b>. No <b>Estúdio RingueTok</b> tu cria teu vídeo falando o que quiser: reagir à tua luta, chamar alguém pro <b>X1</b>, falar que alguém é ruim, anunciar parceria — o alvo responde nos comentários de acordo com o que tu falou. <b>Seguidor tem função:</b> quanto mais gente te segue, maior a bolsa, melhor o patrocínio, mais fácil fechar parceria e o fundo do criador paga pelas visualizações (olha teu nível no teu perfil) — e cada lutador <b>lembra do histórico entre vocês</b>: quem perdeu pra ti pede revanche, quem te venceu provoca de cima, e ninguém fala como se a luta ainda fosse acontecer depois que ela já aconteceu. <b>Temperamento do rival:</b> cada um é <b>esquentado, frio, orgulhoso ou respeitador</b> (lê no vestiário, no celular e na pesagem) — na <b>encarada</b> o repórter pergunta e tu responde <b>digitando o que quiser</b> — o jogo lê o tom (<b>provocação, respeito, promessa ou silêncio</b> se responder vazio) e o efeito muda pelo temperamento: provocar esquentado/orgulhoso expõe ele, provocar frio <b>foca</b> ele, respeito rende contra respeitador e silêncio irrita quem quer atenção. Se na resposta tu <b>prometer</b> algo cobrável (acabar no 1º round, vencer sem cair, vencer nos pontos), vira <b>promessa pública no cartaz</b>: fama na hora, mas depois da luta a quebrada cobra no <b>celular pós-luta</b> — cumpriu, fama e respeito sobem; quebrou, caem e o rival zoa no feed. Tua frase exata vai pro feed e ele responde na hora. <b>Cabeça do lutador:</b> sem barra nova — lê no corpo dele. Golpe limpo, contra, finta que morde, guarda quebrada e knockdown abalam a cabeça dele: <b>Firme → Abalado → Quebrado</b>. Abalado ele vem pra cima e defende pior; quebrado ele perde o plano, repete a assinatura, telegrafa o golpe e bate mais forte de raiva. O Mestre avisa cada degrau, o corner dele acalma um pedaço e golpe limpo dele esfria a cabeça. <b>Vida fora da grade:</b> entre uma luta e outra, a <b>semana tem 3 escolhas</b> (Seg/Qua/Sex): <b>treinar</b> (+dano e especial), <b>bico</b> (grana) ou <b>descansar</b> (corpo e vida). O medidor <b>Corpo</b> cobra tudo — treino, bico e a própria luta gastam; descanso devolve. Corpo no auge entra com mais vida e mão pesada; corpo moído entra pagando. O bico é <b>identidade</b>: entregador, ajudante de obra ou segurança de festa, cada um com paga e desgaste próprios, e aparece no teu nome na entrada. Quando a bolsa sustentar, <b>larga o bico</b> no vestiário. <b>Revanche só por contrato:</b> perdeu no torneio, tá <b>eliminado da edição</b> — sem repescagem, a chave segue justa e coroa o campeão dela, e tu volta na edição seguinte. A revanche é <b>luta de contrato fora da chave</b>, aceita no celular em <b>Contratos</b>: o rival volta <b>ajustado</b> ao golpe que derrubou ele (defesa treinada, não imunidade — varia e finta) ou confiante repetindo a assinatura se ganhou a última. Empatou a série 1×1, fecha em <b>trilogia com bolsa dobrada</b>. <b>Capoeira:</b> o Davi “Sombra” ginga o tempo todo e a <b>meia-lua de compasso</b> sai do balanço — não corre atrás em linha: corta o ângulo, cola e <b>agarra</b>, porque no clinch a ginga morre. <b>Base trocada:</b> tem rival <b>canhoto</b> (base invertida, mão de trás é a pesada) e elite que <b>troca de base no meio da luta</b>. Tu também troca no botão <b>🔀 Base</b> (ou <b>B</b>): durante a troca a <b>guarda fica aberta</b> — sem bater nem defender, e golpe limpo ali machuca mais, dos dois lados. Base <b>aberta</b> (um canhoto, outro ortodoxo): o <b>direto reto fura</b> entre as guardas e a perna da frente fica exposta, mas o jab vira disputa de mão. Trocar pra base <b>igual</b> à dele fecha o ângulo. No camp, <b>sparring canhoto</b> ensina a ler a mão de trás dele e deixa tua troca rápida. <b>Provocar</b> (botão roxo ou V) no meio da luta empurra o degrau — mas tu fica de guarda aberta falando: se ele encostar, entra pesado e ele se recupera. Provocar cabeça fria de longe pode focar ele ainda mais; provoca de perto, quando ele já tá abalado.
       </div>
       </div>
      </div>
@@ -1318,7 +1424,7 @@
       <div class="pClock"><span id="pClock">--:--</span><span>📶 🔋</span></div>
       <div class="pHomeStats" id="pHomeStats"></div>
       <div class="appGrid">
-        <button class="appBtn" type="button" data-papp="tok"><span class="ic" style="background:linear-gradient(150deg,#ff4757,#8f1226)">🎬</span><span>RingueTok</span><small id="tokBadge"></small></button>
+        <button class="appBtn" type="button" data-papp="tok"><span class="ic" style="background:radial-gradient(circle at 35% 28%,#2b2f5e,#0b0b1e 78%)"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><defs><linearGradient id="tokIcG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d6e"/><stop offset=".52" stop-color="#c21835"/><stop offset="1" stop-color="#5b2ee5"/></linearGradient><linearGradient id="tokIcL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7b8a"/><stop offset="1" stop-color="#a30f2c"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="#0d0d24"/><polygon points="21,7 43,7 57,21 57,43 43,57 21,57 7,43 7,21" fill="url(#tokIcG)" stroke="#ffd23e" stroke-width="2.6"/><polygon points="24,14 40,14 50,24 50,40 40,50 24,50 14,40 14,24" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.6"/><path d="M32 15c6.6 0 11 4.6 11 11v9.5c0 3-2.2 5-5 5H26c-2.8 0-5-2-5-5V26c0-6.4 4.4-11 11-11z" fill="url(#tokIcL)" stroke="#fff" stroke-width="1.8"/><ellipse cx="43.5" cy="33" rx="4.6" ry="6.4" transform="rotate(-18 43.5 33)" fill="url(#tokIcL)" stroke="#fff" stroke-width="1.8"/><rect x="24.5" y="41.5" width="15" height="6.5" rx="2.4" fill="#ffd23e" stroke="#fff" stroke-width="1.4"/><path d="M29.5 24.5 L39 30.5 L29.5 36.5 Z" fill="#fff"/></svg></span><span>RingueTok</span><small id="tokBadge"></small></button>
         <button class="appBtn" type="button" data-papp="post"><span class="ic" style="background:linear-gradient(150deg,#3a3f4a,#14161f)">📷</span><span>Câmera</span></button>
         <button class="appBtn" type="button" data-papp="feed"><span class="ic" style="background:linear-gradient(150deg,#ff7b8a,#c21835)">🔥</span><span>Feed</span><small id="feedBadge"></small></button>
         <button class="appBtn" type="button" data-papp="chat"><span class="ic" style="background:linear-gradient(150deg,#2ee06f,#128c4b)">💬</span><span>Mensagens</span><small id="chatBadge"></small></button>
@@ -7323,7 +7429,8 @@ function basePrize(){
  return Math.round(opp().prize*mult*LEAGUES[G.league].prize/10)*10;
 }
 function currentPrize(){
- return Math.round(basePrize()*currentCageDeal().mult/10)*10;
+ var aud=typeof tokTier==="function"?1+tokTier().bolsaBonus:1;
+ return Math.round(basePrize()*currentCageDeal().mult*aud/10)*10;
 }
 /* bolsa congelada no inicio da luta: avancar de fase no fim nao
    recalcula contracheque, multa nem performance com a fase nova */
@@ -12760,7 +12867,13 @@ function fairRecover(f){ /* mesma fórmula, os dois lutadores */
  var amt=Math.max(0,(cap-f.hp))*JUSTICA_DA_LUTA.recoverFrac;
  f.hp=clamp(f.hp+amt,0,cap);return amt;}
 function rivalDmgMult(o){return 1+(((o||opp()).dmg||1)-1)*.45;}
-function rivalMaxHp(o){return Math.round(300+(((o||opp()).hp||300)-300)*.62);}
+function rivalMaxHp(o){
+ /* vida-base IGUAL dos dois lados (playtest 212x359): quem
+    aguenta mais e quem defende melhor, nao quem nasce com
+    mais vida escondida */
+ if(!G.watching&&typeof playerMaxHp==="function")
+  return playerMaxHp(); /* mesma vida-base: muralha se defende no bloqueio, nao em vida extra */
+ return Math.round(300+(((o||opp()).hp||300)-300)*.45);}
 function atkDamage(f,kind){
  var d=ATTACKS[kind].dmg,attr=1;
  if(G.watching){attr=rivalDmgMult(f.isPlayer?G.watchA:G.watchB);}
@@ -12785,7 +12898,7 @@ function atkDamage(f,kind){
  d*=fairAttrMult(attr); /* teto ±15%, igual pros dois lados */
  if(!G.watching&&f.isPlayer){
   if(G.adapt&&G.adapt.kind===kind)d*=G.adapt.dmgMult; /* plano do corner: ele treinou esse golpe no intervalo */
-  else if(G.readKind===kind)d*=1-.18*clamp(((G.readShare||0)-.35)/.35,0,1); /* leitura proporcional: dominância total perde 18%, mistura perde pouco */
+  else if(G.readKind===kind)d*=1-.12*clamp(((G.readShare||0)-.35)/.35,0,1); /* leitura proporcional: dominancia total perde 12%, mistura perde pouco */
  }
  if(G.phase==="fighting"&&f.stance){
   var _foe=f===P?E:P;
@@ -12881,8 +12994,8 @@ function computeAdaptation(){
   G.adapt={kind:top,count:topN,total:total,share:share,strength:strength,
    name:plan.name,plan:plan.plan,counter:plan.counter,defense:plan.defense,
    rival:plan.rival,advice:plan.advice,finted:false,
-   defChance:.24+.26*strength,planBias:.42+.34*strength,
-   counterBias:.34+.3*strength,dmgMult:1-(.06+.09*strength)};
+   defChance:.2+.22*strength,planBias:.42+.34*strength,
+   counterBias:.34+.3*strength,dmgMult:1-(.04+.06*strength)};
   G.adaptHistory=G.adaptHistory||[];
   G.adaptHistory.push({round:G.round+1,kind:top,share:share,name:plan.name});
  }
@@ -12934,7 +13047,7 @@ function startAttack(f,kind){
      maior chance, sem somar). O plano defende do jeito treinado:
      abaixa, fecha a guarda, checa o chute ou sai do bolso. */
   var adaptHit=!!(G.adapt&&G.adapt.kind===kind);
-  var defChance=Math.min(.6,Math.max(G.readKind===kind?.22+.38*readStrength()+leagueDiff().readBonus:0,adaptHit?G.adapt.defChance:0));
+  var defChance=Math.min(.5,Math.max(G.readKind===kind?.18+.3*readStrength()+leagueDiff().readBonus:0,adaptHit?G.adapt.defChance:0)); /* teto .5: leitura nunca vira imunidade */
   if(typeof headMods==="function")defChance*=headMods().block; /* abalado não executa o plano */
   /* variar fura a leitura: golpe da borda do alcance ou colado
      demais sai do tempo treinado; fintar logo antes também */
@@ -13220,8 +13333,9 @@ function applyHit(att,def,kind,mult,noRepeat){
   if(att.isPlayer&&contact.d>contact.maxD+.3&&G.phase==="fighting")teachOnWhiffFar();
   /* texto diz a causa: longe, fora do arco ou só errou */
   if(att.isPlayer)addFloater(headPos(def),
+   att._strikeRead?pronCap(opp())+" leu e saiu — errou":
    contact.d>contact.maxD+.3?"longe demais — errou":
-   (contact.ang>contact.arcEff?"fora do arco — errou":"errou"),"#b9b4d9",17);
+   (contact.ang>contact.arcEff?"fora do arco — errou":"curto demais — não encostou"),"#b9b4d9",17);
   else if(contact.d<=contact.maxD+.45)addFloater(headPos(def),"errou","#b9b4d9",15);
   if(att.isPlayer&&!noRepeat)sigBreak(); /* errou no ar: assinatura quebrou */
   return false;
@@ -13252,7 +13366,7 @@ function applyHit(att,def,kind,mult,noRepeat){
    var _lagTol=clamp(((G._frameDt||1/60)-1/60)*5,0,.1);
    if(_ld>_limbMax+_lagTol){
     att.stam=Math.max(0,att.stam-5);burnCap(att,(1.1+A.stam*.04)*(G.watching?.5:1));
-    addFloater(headPos(def),att.isPlayer?"não encostou — errou":"não encostou",
+    addFloater(headPos(def),att.isPlayer?(att._strikeRead?pronCap(opp())+" leu — não encostou":"não encostou — curto demais"):"não encostou",
      "#b9b4d9",att.isPlayer?17:15);
     if(att.isPlayer&&!noRepeat)sigBreak();
     return false;
@@ -13276,7 +13390,7 @@ function applyHit(att,def,kind,mult,noRepeat){
   att.stam=Math.max(0,att.stam-3);burnCap(att,.9*(G.watching?.5:1)); /* bateu no vazio da esquiva */
   var readDuck=def.isPlayer&&att.tellMax>0&&def.duckAt>=att.tellStart-.05;
   def.counterWindow=readDuck?1.3:1.1; /* abaixou lendo a intenção: contra maior */
-  addFloater(headPos(def),def.isPlayer?(readDuck?"LEU E DESVIOU! contra!":"DESVIOU! contra-ataca!"):"desviou","#7dd8ff",def.isPlayer?24:18);
+  addFloater(headPos(def),def.isPlayer?(readDuck?"LEU E DESVIOU! contra!":"DESVIOU! contra-ataca!"):(att._strikeRead?pronCap(opp())+" leu e desviou!":"desviou"),"#7dd8ff",def.isPlayer?24:18);
   duckAudio(.2); /* o silencio antes do contra-ataque */
   sfx("whoosh");
   if(def.isPlayer){showCoachHint("Agora! <b>Soco</b> no contra-ataque!",1.4);tone(980,1470,.1,"triangle",.14);buzz([20,35,20]);}
@@ -13308,7 +13422,7 @@ function applyHit(att,def,kind,mult,noRepeat){
   if(att.lastKind===kind&&G.time-att.lastHitT<2.4)att.repeatN++;
   else att.repeatN=0;
   att.lastKind=kind;att.lastHitT=G.time;
-  dmg*=[1,.85,.72,.62][Math.min(att.repeatN,3)];
+  dmg*=[1,.88,.78,.7][Math.min(att.repeatN,3)]; /* repetido enfraquece, nao some */
   if(att.isPlayer&&att.repeatN>=2&&G.time>G.repeatHintT){
    G.repeatHintT=G.time+9;
    showCoachHint(pronCap(opp())+" já leu esse golpe! <b>Mistura</b>: jab, chute na perna, cruzado.",2.2);
@@ -13338,9 +13452,9 @@ function applyHit(att,def,kind,mult,noRepeat){
      Agarrado, guarda fechada é uma só (sem altura). */
   var gh=def.guardH||"alta";
   var rightH=!!inGrap||gh===guardHeightForZone(A.zone);
-  var baseCut=G.watching?.74:
+  var baseCut=G.watching?.7:
    def.isPlayer?.72+G.levels.guarda*.025+(G.camp==="esquiva"?.06:0):
-   .74*(G.fightMods&&G.fightMods.eBlock?G.fightMods.eBlock:1);
+   .7*(G.fightMods&&G.fightMods.eBlock?G.fightMods.eBlock:1);
   if(inGrap)guardCut=baseCut;
   else if(rightH)guardCut=A.zone==="leg"?.58:baseCut; /* baixa checa o chute na perna */
   else guardCut=A.zone==="leg"?0:(gh==="alta"?.24:.18); /* alta vaza no corpo, baixa vaza na cabeça */
@@ -13348,7 +13462,8 @@ function applyHit(att,def,kind,mult,noRepeat){
   if(flankHit)guardCut*=.55; /* guarda é pra frente: de lado ela vaza */
   wrongHeight=!rightH&&!inGrap;
   blocked=guardCut>=.38;
-  if(guardCut>0)dmg*=Math.max(.1,1-guardCut);
+  if(guardCut>0)dmg*=Math.max(.16,1-guardCut);
+  if(blocked)dmg=Math.max(dmg,1.2); /* encostou na guarda: sempre entra um pouco, nunca zero */
   /* aparada: levantou/trocou de altura no último instante, na
      altura certa. Jogador apara na mão; rival só quando leu de
      verdade (_parryArmed das defesas treinadas) — sem roubar jab. */
@@ -13460,8 +13575,15 @@ function applyHit(att,def,kind,mult,noRepeat){
   if(!blocked&&dmg>0){ /* ponto so com contato que machucou */
    ptsWon=Math.min(2,(att.atkPts!=null?att.atkPts:A.pts)+((counter||intention)?1:0)); /* teto 2: chute nao vale 3/4 contra jab 1 */
    /* spam do mesmo golpe para de pontuar (juiz e rival leem a repetição) */
-   if(att.repeatN>0&&!noRepeat)
-    ptsWon=Math.max(0,Math.floor(ptsWon*[1,.6,.3,0][Math.min(att.repeatN,3)]));
+   if(att.repeatN>0&&!noRepeat){
+    /* repetir reduz o ponto, NUNCA zera pra sempre: jab limpo
+       repetido vale fracao que acumula (playtest: so-SOCO deu
+       0 pontos em 3 rounds porque floor(1*.6)=0 pra sempre) */
+    var _frac=ptsWon*[1,.7,.45,.3][Math.min(att.repeatN,3)];
+    var _ck=att.isPlayer?"carryP":"carryE";
+    G.score[_ck]=(G.score[_ck]||0)+_frac;
+    ptsWon=Math.floor(G.score[_ck]);G.score[_ck]-=ptsWon;
+   }
    /* fechar o round: golpe limpo nos últimos 10s pesa +1 (teto 3),
       sem empilhar com contra/intenção: jab nunca vira +3 */
    if(G.roundTime<=10&&ptsWon===1&&!(counter||intention)){
@@ -16733,9 +16855,15 @@ function aiControl(dt){
    if(tryGrab(E)){E.ai.atkCd=rand(1.1,1.7);E.speedNow*=.8;return;}
   }
   /* reação defensiva: lê a zona e guarda na altura (às vezes erra) */
-  if(P.attack&&Math.random()<(o.block+.18)*(G.fightMods&&G.fightMods.eBlock?G.fightMods.eBlock:1)*(G.watching?1:headMods().block)){
+  var _react=(o.block+.18)*(G.fightMods&&G.fightMods.eBlock?G.fightMods.eBlock:1)*(G.watching?1:headMods().block);
+  /* jab sai rapido: reagir a ele e mais dificil; e leitura nao
+     soma com reacao (defesa em dobro virava imunidade ao soco) */
+  if(P.attack==="jab")_react*=.5;else if(P.attack==="direto")_react*=.78;
+  if(P._strikeRead)_react=0;
+  else if(G.readKind&&G.readKind===P.attack)_react*=.55;
+  if(P.attack&&Math.random()<_react){
    var defZone=ATTACKS[P.attack].zone;
-   if(defZone==="head"&&Math.random()<.42)startDuck(E);
+   if(defZone==="head"&&Math.random()<(P.attack==="jab"?.22:.42))startDuck(E);
    else aiGuardFor(E,aiGuardHeight(defZone,
      clamp(.34+o.block*.78+((o.power||62)-60)*.004+(G.watching?0:headMods().guardSkill),.12,.92)),
      rand(300,540),clamp(((o.power||62)-58)*.006,0,.24));
@@ -22069,8 +22197,8 @@ var _speakResume=null;
    Sem internet ou se o serviço falhar, cai pra melhor voz do
    aparelho (speakDevice) e a legenda continua na tela. */
 var NEURAL_VOICES={narrador:"pt-BR-AntonioNeural",
- comentarista:"pt-BR-ThalitaNeural",criador:"pt-BR-AntonioNeural",
- criadora:"pt-BR-FranciscaNeural"};
+ comentarista:"pt-BR-ThalitaNeural",criador:"pt-BR-DonatoNeural",
+ criadora:"pt-BR-FranciscaNeural",hater:"pt-BR-FabioNeural"};
 var _neuralCache={},_neuralKeys=[],_neuralAudio=null,_neuralSeq=0,_voiceNetDown=0;
 var _voiceUnlocked=false;
 try{
@@ -22148,8 +22276,8 @@ function neuralFetch(text,who,exc){
        outputFormat:"audio-24khz-48kbitrate-mono-mp3"}}}}));
      var esc=text.replace(/&/g,"&amp;").replace(/</g,"&lt;")
       .replace(/>/g,"&gt;");
-     var rate=Math.round((exc||0)*14-2);
-     var pitch=Math.round((exc||0)*8);
+     var rate=Math.round((exc||0)*10-2);
+     var pitch=Math.round((exc||0)*5);
      var ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' "+
       "xml:lang='pt-BR'><voice name='"+voice+"'>"+
       "<prosody rate='"+(rate>=0?"+":"")+rate+"%' pitch='"+
@@ -25668,6 +25796,7 @@ function finishFight(){
   rows+="<div class='earnRow'><span>Mídia da semana</span><span class='amt'>+"+fmt(midia)+"</span></div>";}
  if(G.sponsor){
    var spPay=G.sponsor==="tonho"?60:G.sponsor==="bairro"?90:Math.round(fightPrize()*.1);
+   spPay=Math.round(spPay*(1+(typeof tokTier==="function"?tokTier().patroBonus:0)));
   G.money+=spPay;if(G.sponsor==="bairro")G.respect=clamp(G.respect+1,0,100);
   rows+="<div class='earnRow'><span>Patrocínio · "+SPONSORS.filter(function(x){return x.id===G.sponsor;})[0].label+"</span><span class='amt'>+"+fmt(spPay)+"</span></div>";
  }
@@ -26744,13 +26873,33 @@ function feedComments(kind,oppName,oppId){
   else if(st==="nunca")pool.provocar.push(
    {who:"Dupla da Quebrada 🎙",text:"Provocação antes mesmo de lutarem! A chave que se cuide."});
  }
+ /* post também é comentado pelo povo: seguidor que gostou,
+    hater que não gostou e quem chegou agora — conhecido é só
+    um dos três, não todos */
+ var povo=[
+  {who:"@gabi.fa.da.quebrada",text:"Gostei demais desse post, compartilhei pra rua toda 🔥"},
+  {who:"@bia.reage",text:"Curti! Posta mais assim que eu reajo no RingueTok"},
+  {who:"@teco.semfiltro",text:"Não gostei não. Quero ver sustentar isso na grade 😤"},
+  {who:"@pablo.contra",text:"Todo mundo elogiando… eu vim lembrar que ainda falta muito"},
+  {who:"@enzo.novo.aqui",text:"Cheguei agora aqui, quem é esse lutador? Já segui"},
+  {who:"@caio.perdeu.a.luta",text:"Perdi a luta de novo 😭 esse post me atualizou, valeu!"},
+  {who:"@rafa.da.grade",text:"Vi ao vivo e confirmo tudo que tá nesse post 👀"},
+  {who:"@vo.lurdes.torce",text:"Torço e rezo por ti todo dia, meu filho. Gostei do post 🙏"},
+  {who:"@igor.opina",text:"Opinião sincera: post bom, mas a próxima luta decide tudo"},
+  {who:"@luan.edits.luta",text:"Posso fazer um edit disso? Ficou bonito demais 🎞️"}];
  var arr=(pool[kind]||pool.foto).slice();
  if(!Array.isArray(G._cmtSeen))G._cmtSeen=[];
- var fresh=arr.filter(function(c){return G._cmtSeen.indexOf(c.text)<0;});
- var src=fresh.length>=3?fresh:arr,out=[];
- while(out.length<3&&src.length){
-  var i=(Math.random()*src.length)|0;
-  out.push(src.splice(i,1)[0]);}
+ function pega(lista){
+  var fresh=lista.filter(function(c){
+   return G._cmtSeen.indexOf(c.text)<0;});
+  var src=fresh.length?fresh:lista;
+  return src[(Math.random()*src.length)|0];
+ }
+ var out=[pega(arr)];
+ while(out.length<3){
+  var c=pega(povo);
+  if(out.indexOf(c)<0)out.push(c);
+ }
  out.forEach(function(c){G._cmtSeen.push(c.text);});
  while(G._cmtSeen.length>24)G._cmtSeen.shift();
  return out;
@@ -26821,13 +26970,10 @@ function renderFeed(){
    th.log=th.log.slice(-30);phoneSyncMirror();
    who=rival.name+(rival.nick?" “"+rival.nick+"”":"");
   }else{
-   var hot=/cadê|cade|cabeça|cabeca|medo|fugiu|apanhou|fraco/i.test(text);
-   var pool=hot?["EITA. Ele respondeu mesmo! 🔥","A quebrada viu isso aí, hein…",
-     "Fala mais, campeão! A gente tá do teu lado."]:
-    ["Isso aí, campeão! 💪","A quebrada tá contigo sempre.",
-     "Posta mais que a gente curte tudo!","É nós! Próxima luta a gente tá lá."];
-   reply=pool[(Math.random()*pool.length)|0];
-   who=["Molecada da academia","Dona Cida","Seu Tonho"][(Math.random()*3)|0];
+   /* seguidor responde o que tu falou, do jeito dele */
+   var per=TOK_PEOPLE[(Math.random()*TOK_PEOPLE.length)|0];
+   reply=tokSmartReply(text,null,per);
+   who=per.handle;
   }
   f.comments.push({who:who,text:reply});
   f.likes+=2+((Math.random()*8)|0);
@@ -27032,14 +27178,89 @@ var TOK_TYPES={
  desafio:{label:"Desafio aberto",icon:"🔥"},
  humor:{label:"Momento engraçado",icon:"😂"},
  rotina:{label:"Dia de lutador",icon:"🌅"},
- ranking:{label:"Ranking da quebrada",icon:"🏆"}};
+ ranking:{label:"Ranking da quebrada",icon:"🏆"},
+ fanreacao:{label:"Fã reagindo",icon:"📱"},
+ arquibancada:{label:"Da arquibancada",icon:"👀"},
+ perdeu:{label:"Perdeu a luta",icon:"😴"},
+ hater:{label:"Hater falando",icon:"😤"},
+ edit:{label:"Edit de fã",icon:"🎞️"},
+ opiniao:{label:"Opinião da rua",icon:"🗣️"},
+ parceria:{label:"Parceria fechada",icon:"🤝"},
+ patrocinio:{label:"Patrocínio",icon:"💰"},
+ pesagem:{label:"Pesagem oficial",icon:"⚖️"},
+ entrada:{label:"Entrada na arena",icon:"🔥"},
+ cinturao:{label:"Levantando o cinturão",icon:"🏆"},
+ sparring:{label:"Sparring na academia",icon:"🥊"},
+ entrevista:{label:"Entrevista pós-luta",icon:"🎤"},
+ fala:{label:"Falando pra câmera",icon:"🎙️"},
+ corrida:{label:"Corrida das 5h",icon:"🌅"}};
 var TOK_AMBIENT=["treino","ensinando","bastidores","encarada","torcida",
- "desafio","humor","rotina","analise","reagindo","ranking"];
+ "desafio","humor","rotina","analise","reagindo","ranking",
+ "pesagem","entrada","cinturao","sparring","entrevista","corrida"];
+var TOK_POVO_TYPES=["fanreacao","arquibancada","perdeu","hater","edit","opiniao"];
+/* o povo do RingueTok: não é só lutador que posta e comenta.
+   Tem fã, hater, seguidor novo, quem viu ao vivo, quem perdeu
+   a luta e quem só chegou agora — cada um com conta, seguidores
+   próprios, opinião própria e vídeo com o visual do jogo. */
+var TOK_PEOPLE=[
+ {name:"Rafa da Grade",handle:"@rafa.da.grade",role:"viu",roleTxt:"👀 VIU AO VIVO",
+  bio:"Tava na grade em toda luta grande. Gravo da arquibancada e posto o que a TV não mostra.",
+  fol:18400,skin:0xa0662c,shorts:0xc21835,gloves:0xffd23e,hair:0x120b06,female:false},
+ {name:"Bia Reage",handle:"@bia.reage",role:"fa",roleTxt:"🔥 FÃ",
+  bio:"Reajo a cada luta da quebrada gritando igual torcida. Se eu não gritei, a luta foi fraca.",
+  fol:32700,skin:0xd99a63,shorts:0xff5d8f,gloves:0xb78cff,hair:0x3a1408,female:true},
+ {name:"Teco Sem Filtro",handle:"@teco.semfiltro",role:"hater",roleTxt:"😤 HATER",
+  bio:"Falo o que ninguém tem coragem. Lutador bom de verdade não precisa de fã passando pano.",
+  fol:21900,skin:0xe8b08a,shorts:0x232946,gloves:0x141414,hair:0x241206,female:false},
+ {name:"Luan Edits",handle:"@luan.edits.luta",role:"fa",roleTxt:"🎞️ EDIT DE FÃ",
+  bio:"Faço edit em câmera lenta dos golpes mais bonitos da quebrada. Aceito pedido nos comentários.",
+  fol:45600,skin:0x7a4a21,shorts:0x14335c,gloves:0x38c8ff,hair:0x0a0a0a,female:false},
+ {name:"Vó Lurdes",handle:"@vo.lurdes.torce",role:"seguidor",roleTxt:"🙏 SEGUIDORA",
+  bio:"Comecei a assistir por causa do neto e agora não perco uma. Torço, rezo e comento tudo.",
+  fol:6800,skin:0xc68642,shorts:0x8a6d00,gloves:0xff8a1f,hair:0xd8d8d8,female:true},
+ {name:"Caio Perdeu",handle:"@caio.perdeu.a.luta",role:"perdeu",roleTxt:"😴 PERDEU A LUTA",
+  bio:"Sempre trabalhando na hora da luta. Chego aqui pedindo replay e resumo pra quebrada.",
+  fol:9200,skin:0xe8b08a,shorts:0x0c4a3a,gloves:0x37e08b,hair:0x8a6d2f,female:false},
+ {name:"Nati da Arquibancada",handle:"@nati.arquibancada",role:"viu",roleTxt:"👀 VIU AO VIVO",
+  bio:"Arquibancada é meu lugar. Filmo a entrada, a torcida e a cara de quem perdeu.",
+  fol:15300,skin:0x54331d,shorts:0xffd23e,gloves:0xff4757,hair:0x12060a,female:true},
+ {name:"Igor Opina",handle:"@igor.opina",role:"seguidor",roleTxt:"🗣️ OPINIÃO",
+  bio:"Debate de luta sem torcida cega: analiso, aposto e admito quando erro. Quase sempre.",
+  fol:26100,skin:0xd99a63,shorts:0x1c2c4c,gloves:0xf2f2f2,hair:0x101418,female:false},
+ {name:"Pablo Contra",handle:"@pablo.contra",role:"hater",roleTxt:"😤 HATER",
+  bio:"Torço contra o favorito sempre. Se todo mundo tá elogiando, eu venho lembrar o defeito.",
+  fol:12800,skin:0xa0662c,shorts:0x57132e,gloves:0xe01b24,hair:0x180c04,female:false},
+ {name:"Gabi da Quebrada",handle:"@gabi.fa.da.quebrada",role:"fa",roleTxt:"🔥 FÃ",
+  bio:"Fã desde a primeira luta na quadra. Posto cartaz, torcida e defesa do nosso lutador.",
+  fol:19800,skin:0x9c6642,shorts:0xc21835,gloves:0xffd23e,hair:0x1a0a12,female:true},
+ {name:"Seu Almeida do Bar",handle:"@bar.do.almeida",role:"viu",roleTxt:"📺 VIU NO BAR",
+  bio:"No meu bar a luta passa na TV grande e a rua inteira assiste. Posto a reação da clientela.",
+  fol:7400,skin:0xc68642,shorts:0x3a2410,gloves:0xd4a017,hair:0x3a3a3a,female:false},
+ {name:"Mel do Meme",handle:"@mel.do.meme",role:"seguidor",roleTxt:"😂 MEME",
+  bio:"Transformo cada esquiva e cada cara de susto em meme. A luta acaba, o meme fica.",
+  fol:38900,skin:0xe8b08a,shorts:0xb78cff,gloves:0xff5d8f,hair:0x5c0e0e,female:true},
+ {name:"Enzo Novo Aqui",handle:"@enzo.novo.aqui",role:"seguidor",roleTxt:"🆕 CHEGOU AGORA",
+  bio:"Caí num vídeo da quebrada sem conhecer ninguém e fiquei. Tô aprendendo quem é quem.",
+  fol:3100,skin:0xd99a63,shorts:0x232946,gloves:0x2e6ff2,hair:0x241206,female:false},
+ {name:"Júlia Analisa",handle:"@julia.analisa.luta",role:"seguidor",roleTxt:"📊 ANÁLISE",
+  bio:"Número, round a round e leitura de golpe. Torço com a cabeça, comemoro com o coração.",
+  fol:29400,skin:0xa0662c,shorts:0x0c4a3a,gloves:0x37e08b,hair:0x0d0505,female:true}];
+function tokPerson(id){
+ var m=/^p(\d+)$/.exec(String(id));
+ return m?TOK_PEOPLE[+m[1]]||null:null;
+}
+function tokPersonId(i){return "p"+i;}
+/* marcas da quebrada que fecham parceria e patrocínio */
+var TOK_BRANDS=["Mercadinho do Seu Tonho","Barbearia Navalha",
+ "Energético Raiz","Luvas Topo da Quebrada","Suco da Esquina",
+ "Academia Central","Roupa de Treino Beco 7","Pizzaria da Praça"];
 var TOK_KINDS=["jab","direto","cruzado","gancho","cotovelada",
  "chutePerna","chuteCabeca","joelhada"];
 var tokView={mode:"feed",tab:"foryou",profile:"me",focus:null,
- limit:12,search:"",commentOpen:{},postOpen:false};
+ limit:8,search:"",commentOpen:{},postOpen:false};
 var tokPlay={id:null,raf:0,start:0,canvas:null,vid:null,exporting:false};
+var tokCoverCache={};
+var TOK_ICON_SVG="<svg viewBox=\"0 0 64 64\" width=\"46\" height=\"46\" aria-hidden=\"true\"><defs><linearGradient id=\"tokIcG\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff5d6e\"/><stop offset=\".52\" stop-color=\"#c21835\"/><stop offset=\"1\" stop-color=\"#5b2ee5\"/></linearGradient><linearGradient id=\"tokIcL\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff7b8a\"/><stop offset=\"1\" stop-color=\"#a30f2c\"/></linearGradient></defs><rect x=\"2\" y=\"2\" width=\"60\" height=\"60\" rx=\"16\" fill=\"#0d0d24\"/><polygon points=\"21,7 43,7 57,21 57,43 43,57 21,57 7,43 7,21\" fill=\"url(#tokIcG)\" stroke=\"#ffd23e\" stroke-width=\"2.6\"/><polygon points=\"24,14 40,14 50,24 50,40 40,50 24,50 14,40 14,24\" fill=\"none\" stroke=\"rgba(255,255,255,.5)\" stroke-width=\"1.6\"/><path d=\"M32 15c6.6 0 11 4.6 11 11v9.5c0 3-2.2 5-5 5H26c-2.8 0-5-2-5-5V26c0-6.4 4.4-11 11-11z\" fill=\"url(#tokIcL)\" stroke=\"#fff\" stroke-width=\"1.8\"/><ellipse cx=\"43.5\" cy=\"33\" rx=\"4.6\" ry=\"6.4\" transform=\"rotate(-18 43.5 33)\" fill=\"url(#tokIcL)\" stroke=\"#fff\" stroke-width=\"1.8\"/><rect x=\"24.5\" y=\"41.5\" width=\"15\" height=\"6.5\" rx=\"2.4\" fill=\"#ffd23e\" stroke=\"#fff\" stroke-width=\"1.4\"/><path d=\"M29.5 24.5 L39 30.5 L29.5 36.5 Z\" fill=\"#fff\"/></svg>";
 
 function tokSanitize(s){
  if(!s||typeof s!=="object")return null;
@@ -27047,52 +27268,84 @@ function tokSanitize(s){
  function str(v,n){return typeof v==="string"?v.slice(0,n):"";}
  var out={v:1,seq:num(s.seq,999999),last:num(s.last,9999999999999),
   unseen:num(s.unseen,999),fol:{},hist:{},gain:{},following:{},
-  liked:{},saved:{},videos:[],pending:[]};
+  liked:{},saved:{},videos:[],pending:[],povo:!!s.povo,
+  fund:Math.max(0,+s.fund||0),fundTotal:num(s.fundTotal,99999999),
+  cmSeen:Array.isArray(s.cmSeen)?s.cmSeen.slice(-160).filter(function(x){return typeof x==="string";}).map(function(x){return x.slice(0,220);}):[],
+  deals:[],dealCd:{},offer:null,
+  offerCd:num(s.offerCd,9999999999999)};
+ function accOk(k){return k==="me"||/^\d+$/.test(k)||/^p\d+$/.test(k);}
  if(s.fol&&typeof s.fol==="object")
-  Object.keys(s.fol).slice(0,120).forEach(function(k){
-   if(k==="me"||/^\d+$/.test(k))out.fol[k]=num(s.fol[k]);});
+  Object.keys(s.fol).slice(0,160).forEach(function(k){
+   if(accOk(k))out.fol[k]=num(s.fol[k]);});
  if(s.hist&&typeof s.hist==="object")
-  Object.keys(s.hist).slice(0,120).forEach(function(k){
-   if((k==="me"||/^\d+$/.test(k))&&Array.isArray(s.hist[k]))
+  Object.keys(s.hist).slice(0,160).forEach(function(k){
+   if(accOk(k)&&Array.isArray(s.hist[k]))
     out.hist[k]=s.hist[k].slice(-14).map(function(x){return num(x);});});
  if(s.gain&&typeof s.gain==="object")
-  Object.keys(s.gain).slice(0,120).forEach(function(k){
-   if(k==="me"||/^\d+$/.test(k))out.gain[k]=num(s.gain[k]);});
+  Object.keys(s.gain).slice(0,160).forEach(function(k){
+   if(accOk(k))out.gain[k]=num(s.gain[k]);});
+ if(s.dealCd&&typeof s.dealCd==="object")
+  Object.keys(s.dealCd).slice(0,80).forEach(function(k){
+   if(accOk(k))out.dealCd[k]=num(s.dealCd[k],9999999999999);});
+ if(Array.isArray(s.deals))
+  out.deals=s.deals.slice(0,24).filter(function(d){
+   return d&&accOk(String(d.x))&&accOk(String(d.y));}).map(function(d){
+   function acc2(x){return x==="me"||/^p\d+$/.test(String(x))?
+    String(x):+x;}
+   return {x:acc2(d.x),y:acc2(d.y),brand:str(d.brand,60),
+    at:num(d.at,9999999999999),pay:num(d.pay,999999)};});
+ if(s.offer&&accOk(String(s.offer.id)))
+  out.offer={id:s.offer.id==="me"?"me":
+   (/^p\d+$/.test(String(s.offer.id))?String(s.offer.id):+s.offer.id),
+   brand:str(s.offer.brand,60),pay:num(s.offer.pay,999999),
+   at:num(s.offer.at,9999999999999)};
  ["following","liked","saved"].forEach(function(f){
   if(s[f]&&typeof s[f]==="object")
    Object.keys(s[f]).slice(0,200).forEach(function(k){
     if(s[f][k])out[f][k]=true;});});
  function cleanVid(v){
   if(!v||typeof v!=="object"||!TOK_TYPES[v.ty])return null;
-  var au=(v.au==="me")?"me":(/^\d+$/.test(String(v.au))?+v.au:null);
+  function acc(x){return x==="me"?"me":
+   (/^p\d+$/.test(String(x))?String(x):
+   (/^\d+$/.test(String(x))?+x:null));}
+  var au=acc(v.au);
   if(au==null)return null;
-  function acc(x){return x==="me"?"me":(/^\d+$/.test(String(x))?+x:null);}
   return {id:num(v.id,999999),au:au,ty:v.ty,a:acc(v.a),b:acc(v.b),
    kind:TOK_KINDS.indexOf(v.kind)>=0?v.kind:"direto",
    win:v.win==null?null:!!v.win,method:str(v.method,40),
    round:num(v.round,9),ti:str(v.ti,110),cap:str(v.cap,220),
    nar:str(v.nar,520),views:num(v.views),likes:num(v.likes),
    at:num(v.at,9999999999999),seed:num(v.seed,999999),
+   brand:str(v.brand,60),
+   tag:Array.isArray(v.tag)?v.tag.slice(0,4).map(function(x){
+    return x==="me"?"me":(/^p\d+$/.test(String(x))?String(x):
+    (/^\d+$/.test(String(x))?+x:null));}).filter(function(x){
+    return x!=null;}):null,
    cm:Array.isArray(v.cm)?v.cm.slice(0,24).filter(function(c){
     return c&&typeof c.text==="string";}).map(function(c){
-    return {who:str(c.who,44),text:str(c.text,220),me:!!c.me};}):[]};
+    return {who:str(c.who,44),text:str(c.text,220),me:!!c.me,
+     lk:num(c.lk,999999),tag:str(c.tag,24)};}):[]};
  }
  if(Array.isArray(s.videos))
   out.videos=s.videos.slice(0,60).map(cleanVid).filter(Boolean);
  if(Array.isArray(s.pending))
-  out.pending=s.pending.slice(0,12).filter(function(p){
+  out.pending=s.pending.slice(0,16).filter(function(p){
    return p&&TOK_TYPES[p.ty]&&+p.at>0;}).map(function(p){
-   function acc(x){return x==="me"?"me":(/^\d+$/.test(String(x))?+x:null);}
+   function acc(x){return x==="me"?"me":
+    (/^p\d+$/.test(String(x))?String(x):
+    (/^\d+$/.test(String(x))?+x:null));}
    return {at:num(p.at,9999999999999),
-    au:p.au==="me"?"me":+p.au||0,ty:p.ty,a:acc(p.a),b:acc(p.b),
+    au:acc(p.au)==null?0:acc(p.au),ty:p.ty,a:acc(p.a),b:acc(p.b),
     kind:TOK_KINDS.indexOf(p.kind)>=0?p.kind:"direto",
     win:p.win==null?null:!!p.win,method:str(p.method,40),
+    brand:str(p.brand,60),
     round:num(p.round,9)};});
  return out;
 }
 function tokSave(){return G.tok||null;}
 function tokBaseFol(id){
  if(id==="me")return 120+G.fame*37+G.wins*85+G.posts*23;
+ var per=tokPerson(id);if(per)return per.fol;
  var o=OPPONENTS[id];if(!o)return 900;
  var p=o.power||60;
  return Math.round(1400+Math.pow(Math.max(0,p-38),2.15)*38+(o.belt?42000:0));
@@ -27100,12 +27353,19 @@ function tokBaseFol(id){
 function tokEnsure(){
  if(!G.tok||typeof G.tok!=="object")
   G.tok={v:1,seq:0,last:Date.now(),unseen:0,fol:{},hist:{},gain:{},
-   following:{},liked:{},saved:{},videos:[],pending:[]};
+   following:{},liked:{},saved:{},videos:[],pending:[],povo:false,
+   deals:[],dealCd:{}};
  var t=G.tok;
+ if(!Array.isArray(t.deals))t.deals=[];
+ if(!t.dealCd||typeof t.dealCd!=="object")t.dealCd={};
  if(t.fol.me==null)t.fol.me=tokBaseFol("me");
  OPPONENTS.forEach(function(o,i){
   if(t.fol[i]==null)t.fol[i]=tokBaseFol(i);});
+ TOK_PEOPLE.forEach(function(p,i){
+  var id=tokPersonId(i);
+  if(t.fol[id]==null)t.fol[id]=tokBaseFol(id);});
  if(!t.videos.length&&!t.seq){t.seq=1;tokSeed();}
+ else if(!t.povo)tokPovoChega();
  return t;
 }
 function tokFol(id){
@@ -27114,23 +27374,36 @@ function tokFol(id){
 }
 function tokName(id){
  if(id==="me")return G.fighterName||"Cria da Quebrada";
+ var per=tokPerson(id);if(per)return per.name;
  var o=OPPONENTS[id];return o?o.name:"Lutador";
 }
 function tokNick(id){
  if(id==="me")return G.champion?"campeão da quebrada":"cria da quebrada";
+ if(tokPerson(id))return "";
  var o=OPPONENTS[id];return o?(o.nick||""):"";
 }
 function tokFull(id){
  var n=tokNick(id);
  return tokName(id)+(n?" “"+n+"”":"");
 }
+function tokRoleHtml(id){
+ var per=tokPerson(id);
+ if(per)return "<span class='tokRole "+per.role+"'>"+per.roleTxt+"</span>";
+ if(id!=="me"&&OPPONENTS[id])
+  return "<span class='tokRole lutador'>🥊 LUTADOR</span>";
+ return "";
+}
 function tokHandle(id){
+ var per=tokPerson(id);if(per)return per.handle;
  var base=(tokName(id)+" "+(id==="me"?"":tokNick(id)))
   .toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
   .replace(/[^a-z0-9]+/g,".").replace(/^\.+|\.+$/g,"");
  return "@"+(base||"lutador")+".oficial";
 }
 function tokCfg(id){
+ var per=tokPerson(id);
+ if(per)return {skin:per.skin,shorts:per.shorts,gloves:per.gloves,
+  hair:per.hair,female:per.female};
  if(id==="me"){var L=G.look||{};
   return {skin:L.skin||0xa0662c,shorts:L.shorts||0xc21835,
    gloves:L.gloves||0xe01b24,hair:L.hair||0x120b06,
@@ -27144,12 +27417,14 @@ function tokHex(c){return "#"+("000000"+((c||0)>>>0).toString(16)).slice(-6);}
 function tokBio(id){
  if(id==="me")return (G.champion?"🏆 Campeão da quebrada · ":"")+
   "Cartel "+G.wins+"V · "+G.losses+"D · treino, luta e bastidores da academia.";
+ var per=tokPerson(id);if(per)return per.bio;
  var o=OPPONENTS[id];if(!o)return "";
  return (o.belt?"🏆 Dono do cinturão · ":"")+o.style+" · assinatura: "+
   (o.sig||"golpe limpo")+" · treinador: "+(o.coach||"equipe da quebrada");
 }
 function tokVerified(id){
  if(id==="me")return G.champion||G.fame>=80||tokFol(id)>=50000;
+ if(tokPerson(id))return tokFol(id)>=40000;
  var o=OPPONENTS[id];
  return !!(o&&(o.belt||(o.power||0)>=84))||tokFol(id)>=90000;
 }
@@ -27192,34 +27467,173 @@ function tokStreamerId(){
  if(id==null)id=1%OPPONENTS.length;
  return id;
 }
+/* comentários do vídeo: seguidor de verdade, não só conhecido.
+   Mistura fã que gostou, hater que não gostou, quem viu ao vivo,
+   quem perdeu, quem chegou agora e a quebrada conhecida — cada
+   um falando do vídeo, com curtida no comentário. */
+function tokCmOf(per,text,seed){
+ return {who:per.handle,text:text,tag:per.roleTxt,
+  lk:Math.max(1,Math.round(per.fol*(.002+tokRnd(seed)*.02)))};
+}
 function tokCommentsFor(ty,aName,bName,seed){
- var pool=[
-  {who:"Molecada da academia",text:"A QUEBRADA TÁ AQUI! 🔥🔥"},
-  {who:"Dona Cida",text:"Deus proteja esse menino, que ele treina demais. 🙏"},
-  {who:"Seu Tonho · Mercadinho",text:"Depois passa aqui que o suco é por conta da casa! 🍊"},
-  {who:"Dupla da Quebrada 🎙",text:"Isso aqui a gente mostra na transmissão, pode anotar."},
-  {who:"Fã da grade",text:"Assisti umas dez vezes já, não enjoa 😂"},
-  {who:"Aluno do Mestre",text:"Um dia eu chego nesse nível, anota aí."}];
- if(ty==="corte")pool.push(
-  {who:"Fã da grade",text:"O momento que "+bName+" foi amassado, meu Deus 😱"},
-  {who:"Molecada da academia",text:"REPLAY! REPLAY! REPLAY! 🔥"});
- if(ty==="ensinando")pool.push(
-  {who:"Aluno do Mestre",text:"Treinei em casa e já melhorou, valeu demais!"},
-  {who:"Fã da grade",text:"Explicou melhor que muito professor, sério."});
- if(ty==="reagindo")pool.push(
-  {who:"Fã da grade",text:"A reação dele sou eu todinho 😂😂"},
-  {who:"Molecada da academia",text:"Ele levantou da cadeira igual a gente aqui!"});
- if(ty==="encarada"||ty==="desafio")pool.push(
-  {who:"Dupla da Quebrada 🎙",text:"Eita. Isso aí vai render na hora da luta… 👀"},
-  {who:"Fã da grade",text:bName+" vai ter que responder isso aí, hein."});
- if(ty==="humor")pool.push(
-  {who:"Molecada da academia",text:"EU TÔ PASSANDO MAL 😂😂😂"},
-  {who:"Dona Cida",text:"Ai, gente, eu ri alto aqui no ônibus."});
- var out=[],used={};
- for(var i=0;i<3;i++){
-  var c=tokPick(pool,seed+i*17.3);
-  if(used[c.text])c=pool[(pool.indexOf(c)+2)%pool.length];
-  used[c.text]=1;out.push({who:c.who,text:c.text});
+ var P=function(i){return TOK_PEOPLE[i%TOK_PEOPLE.length];};
+ var gostou=[
+  "Gostei demais desse vídeo, assisti três vezes seguidas 🔥",
+  "Esse vídeo ficou bom de verdade, melhor que a transmissão",
+  "Curti! Posta mais assim que eu compartilho pra rua toda",
+  "Nota 10 pra esse vídeo, a quebrada precisava disso",
+  "Eu nem ia assistir e fiquei até o fim. Muito bom!",
+  "Salvei aqui pra mostrar pro meu irmão que não viu"];
+ var naoGostou=[
+  "Não gostei não, achei exagerado. "+aName+" não é tudo isso",
+  "Vídeo fraco, hein. Na luta de verdade a história é outra",
+  "Todo mundo elogiando e eu aqui achando normalzinho 🙄",
+  "Quero ver fazer isso contra alguém do nível de "+bName,
+  "Assistindo de novo pra confirmar: não foi tudo isso não"];
+ var viu=[
+  "Eu tava lá na arquibancada, ao vivo foi ainda mais forte 👀",
+  "Vi da grade! O barulho da torcida nesse momento arrepiou",
+  "Quem viu ao vivo sabe: o vídeo nem mostra tudo",
+  "Tava no bar assistindo, a clientela inteira levantou nessa hora"];
+ var perdeu=[
+  "Perdi a luta trabalhando 😭 esse vídeo me salvou, valeu!",
+  "Não vi ao vivo, cheguei agora. Alguém me resume o resto?",
+  "Dormi na hora da luta, acordei com esse vídeo. Que momento!",
+  "Não vi nada e já tô torcendo. Quando é a próxima?"];
+ var novo=[
+  "Cheguei agora nesse perfil, quem é "+aName+"? Já virei fã",
+  "O algoritmo me jogou aqui e eu fiquei. Que luta é essa?",
+  "Não conhecia ninguém daqui, mas esse vídeo me prendeu",
+  "Primeiro vídeo que vejo da quebrada e já segui a conta"];
+ var debate=[
+  "Vocês acham que "+aName+" ganha de novo numa revanche? Comenta aí",
+  "Eu discordo de metade dos comentários daqui 😂",
+  "@teco.semfiltro vem cá falar mal agora, quero ver",
+  "Marca aquele amigo que falou que "+bName+" ia ganhar fácil",
+  "Se esse vídeo bater mil curtidas tem que ter parte 2, hein",
+  "brabo demais",
+  "kkkkk esse momento",
+  "alguém mais assistiu umas 5 vezes ou só eu",
+  "o "+bName+" sentiu esse aí, dá pra ver na cara dele",
+  "postei no grupo da rua, geral pirando aqui",
+  "isso aí ao vivo deve ter sido loucura",
+  "tô falando faz tempo que "+aName+" é diferente, ninguém acreditava",
+  "minha mãe que nem gosta de luta parou pra assistir esse vídeo kkk",
+  "salvei pra mostrar pro meu primo que duvidava"];
+ var porTipo={
+  corte:["O momento que "+bName+" foi amassado, meu Deus 😱",
+   "REPLAY! REPLAY! REPLAY! 🔥","Esse golpe em câmera lenta é arte"],
+  ensinando:["Treinei em casa e já melhorou, valeu demais!",
+   "Explicou melhor que muito professor, sério.",
+   "Tentei fazer e quase caí 😂 mas vou treinar de novo"],
+  reagindo:["A reação dele sou eu todinho 😂😂",
+   "Ele levantou da cadeira igual a gente aqui!",
+   "Gritei junto vendo a reação, não tem jeito"],
+  fanreacao:["Reagiu igualzinho a mim aqui em casa 😂",
+   "Essa reação é a quebrada inteira representada",
+   "Eu gritei mais alto que ela ainda, juro"],
+  arquibancada:["Esse ângulo da arquibancada é o melhor de todos",
+   "Dá pra ouvir a torcida de verdade nesse vídeo 📣",
+   "Eu tava do lado de quem gravou, foi loucura"],
+  perdeu:["Finalmente alguém postou pra quem perdeu 🙏",
+   "Caio, tu é a voz de quem trabalha na hora da luta 😂",
+   "Resumo perfeito pra quem não viu nada"],
+  hater:["Discordo de tudo, mas confesso que ri 😂",
+   "Hater falando e a torcida defendendo, clássico",
+   "Fala mais, quero ver sustentar isso na próxima luta"],
+  edit:["Esse edit em câmera lenta ficou cinema 🎞️🔥",
+   "O editor merece parceria com o lutador depois dessa",
+   "Assistindo em loop, que montagem bonita"],
+  opiniao:["Concordo com metade e discordo da outra metade",
+   "Opinião boa é assim, com argumento. Gostei",
+   "Isso aí vai render debate a semana inteira"],
+  parceria:["Parceria fechada! Os dois juntos vão longe 🤝🔥",
+   "Queria essa parceria faz tempo, finalmente saiu",
+   "Agora quero vídeo dos dois treinando junto"],
+  patrocinio:["Patrocínio merecido, quem treina merece apoio 💰",
+   "A marca escolheu bem, a quebrada aprova",
+   "Com patrocínio o próximo vídeo tem que ser ainda melhor"],
+  encarada:["Ninguém piscou, que tensão 👀",
+   bName+" vai ter que responder isso aí, hein."],
+  desafio:["Eita. Isso aí vai render na hora da luta… 👀",
+   "Desafio aberto na frente de todo mundo, agora sustenta"],
+  humor:["EU TÔ PASSANDO MAL 😂😂😂",
+   "Ri alto aqui no ônibus, o povo olhou pra mim"],
+  treino:["Esse treino aí não é pra qualquer um, respeito",
+   "O saco de pancada pediu arrego mesmo 😤"],
+  torcida:["Essa torcida arrepia qualquer um ❤️",
+   "Quem tem torcida assim não luta sozinho"],
+  analise:["Análise boa, concordo com quase tudo",
+   "Os números não mentem, gostei da leitura"],
+  bastidores:["Bastidor de verdade, sem filtro. Gostei demais",
+   "Isso aqui ninguém mostra, valeu por postar"],
+  rotina:["Rotina de lutador não é brincadeira, respeito",
+   "Acordar cedo assim eu não consigo nem pra trabalhar 😂"],
+  pesagem:["A encarada na pesagem já valeu o ingresso 👀",
+   "Bateu o peso e ainda intimidou, respeito"],
+  entrada:["Essa entrada arrepia até quem torce contra 🔥",
+   "A torcida gritando junto é outro nível"],
+  cinturao:["Cinturão no alto, quebrada no topo 🏆",
+   "Foto pra parede da academia, certeza"],
+  sparring:["Sparring assim explica o nível dele 🥊",
+   "Treino pesado de verdade, gostei de ver"],
+  entrevista:["Respondeu tudo sem fugir, gostei 🎤",
+   "Essa resposta vai render a semana inteira"],
+  corrida:["5h da manhã correndo, eu nem acordo 😂",
+   "Disciplina que decide o terceiro round"],
+  ranking:["Meu favorito tá subindo, anota aí 🏆",
+   "Ranking polêmico, já tô discordando nos comentários"]};
+ var conhecida=[
+  {who:"Molecada da academia",text:"A QUEBRADA TÁ AQUI! 🔥🔥",tag:"🏠 DA QUEBRADA"},
+  {who:"Dona Cida",text:"Deus proteja esse menino, que ele treina demais. 🙏",tag:"🏠 DA QUEBRADA"},
+  {who:"Seu Tonho · Mercadinho",text:"Depois passa aqui que o suco é por conta da casa! 🍊",tag:"🏠 DA QUEBRADA"},
+  {who:"Dupla da Quebrada 🎙",text:"Isso aqui a gente mostra na transmissão, pode anotar.",tag:"🎙 TRANSMISSÃO"}];
+ /* quem comenta o quê: cada papel fala do seu jeito */
+ var roteiro=[
+  {pool:gostou,quem:[1,9,3,7]},
+  {pool:porTipo[ty]||gostou,quem:[0,6,11,13]},
+  {pool:naoGostou,quem:[2,8]},
+  {pool:viu,quem:[0,6,10]},
+  {pool:perdeu,quem:[5,12]},
+  {pool:novo,quem:[12,4]},
+  {pool:debate,quem:[7,13,1]},
+  {pool:gostou,quem:[4,9,11]}];
+ var out=[],usedWho={},usedTxt={};
+ var t0=G.tok;
+ if(t0&&!Array.isArray(t0.cmSeen))t0.cmSeen=[];
+ roteiro.forEach(function(r,i){
+  var text=tokPick(r.pool,seed+i*31.7);
+  var tentativas=0;
+  while((usedTxt[text]||(t0&&t0.cmSeen.indexOf(text)>=0))&&
+        tentativas<r.pool.length){
+   text=r.pool[(r.pool.indexOf(text)+1)%r.pool.length];
+   tentativas++;
+  }
+  var per=null;
+  for(var k=0;k<r.quem.length;k++){
+   var cand=P(r.quem[(Math.floor(tokRnd(seed+i*7.1+k)*r.quem.length))%r.quem.length]);
+   if(!usedWho[cand.handle]){per=cand;break;}
+  }
+  if(!per)per=P(Math.floor(tokRnd(seed+i*3.3)*TOK_PEOPLE.length));
+  usedWho[per.handle]=1;usedTxt[text]=1;
+  out.push(tokCmOf(per,text,seed+i*13.9));
+ });
+ /* um comentário responde outro: conversa, não robô em fila */
+ if(out.length>3){
+  var alvo=out[0],quem2=TOK_PEOPLE[Math.floor(tokRnd(seed+41)*TOK_PEOPLE.length)];
+  if(quem2.handle!==alvo.who)
+   out.push(tokCmOf(quem2,alvo.who+" falou tudo, assino embaixo",seed+43));
+ }
+ /* um conhecido no meio do povo, não só conhecido */
+ var c=tokPick(conhecida,seed+99.1);
+ out.splice(2+Math.floor(tokRnd(seed+5)*4),0,
+  {who:c.who,text:c.text,tag:c.tag,
+   lk:20+Math.floor(tokRnd(seed+6)*180)});
+ /* comentário mais curtido primeiro, igual rede social de verdade */
+ out.sort(function(x,y){return (y.lk||0)-(x.lk||0);});
+ if(t0){
+  out.forEach(function(c){t0.cmSeen.push(c.text);});
+  while(t0.cmSeen.length>160)t0.cmSeen.shift();
  }
  return out;
 }
@@ -27227,13 +27641,20 @@ function tokGen(au,ty,ctx,at){
  var t=tokEnsure();ctx=ctx||{};
  var a=ctx.a!=null?ctx.a:au;
  var b=ctx.b!=null?ctx.b:null;
+ /* vídeo do povo é SOBRE os lutadores: o assunto é a luta,
+    quem posta é o fã, o hater, quem viu ou quem perdeu */
+ if(tokPerson(a)){
+  var assuntos=["me"].concat(OPPONENTS.map(function(o,i){return i;}));
+  a=assuntos[Math.floor(Math.random()*assuntos.length)];
+ }
  if(b==null&&ty!=="treino"&&ty!=="rotina"&&ty!=="ranking"){
   var pool=OPPONENTS.map(function(o,i){return i;})
    .filter(function(i){return i!==au&&i!==a;});
   b=pool[Math.floor(Math.random()*pool.length)];
  }
  var kind=TOK_KINDS.indexOf(ctx.kind)>=0?ctx.kind:
-  ((OPPONENTS[au]&&OPPONENTS[au].fav)||"direto");
+  ((OPPONENTS[au]&&OPPONENTS[au].fav)||
+   TOK_KINDS[Math.floor(Math.random()*TOK_KINDS.length)]);
  var A=tokName(a),B=b!=null?tokName(b):"o rival",AU=tokName(au);
  var KL=tokKindLabel(kind),kl=KL.toLowerCase();
  var oA=a!=="me"?OPPONENTS[a]:null,oAu=au!=="me"?OPPONENTS[au]:null;
@@ -27287,6 +27708,13 @@ function tokGen(au,ty,ctx,at){
    "Na hora da luta a gente resolve. 🔥";
   nar="Olha essa encarada, gente. "+A+" de um lado, "+B+
    " do outro, e ninguém piscou. Dá pra sentir a tensão daqui. Quando a grade fechar, um dos dois vai ter que sustentar tudo que falou.";
+ }else if(ty==="fala"){
+  ti=tokPick(["Recado direto pra quebrada 🎙️",
+   A+" falou o que pensa, sem rodeio",
+   "Pra câmera, olho no olho"],seed);
+  cap="Falando direto com vocês, sem texto pronto. 🗣️";
+  nar="Gente, presta atenção nesse recado. "+A+
+   " olhou pra câmera e falou o que pensa, sem rodeio e sem medo de resposta. Na quebrada é assim: falou, sustenta.";
  }else if(ty==="bastidores"){
   ti=tokPick([
    "Bastidores: o que ninguém vê antes da luta 🎒",
@@ -27332,26 +27760,220 @@ function tokGen(au,ty,ctx,at){
    "A rotina que ninguém posta"],seed);
   cap="Corrida cedo, academia, comida de verdade e descanso. A vida de lutador sem romantizar.";
   nar="Um dia inteiro na vida de lutador, gente. Acorda cedo, corre na rua ainda vazia, treina pesado na academia e come direito pra recuperar. Não tem glamour todo dia, não. Tem disciplina, e é ela que aparece na hora da luta.";
+ }else if(ty==="pesagem"){
+  ti=tokPick([
+   "PESAGEM: "+A+" bateu o peso e encarou "+B+" ⚖️",
+   A+" × "+B+" na balança: ninguém piscou",
+   "Um dia antes da luta: pesagem pegando fogo"],seed);
+  cap="Pesagem oficial e encarada final. Amanhã a grade fecha e a conversa muda. ⚖️";
+  nar="Pesagem oficial, quebrada. "+A+" subiu na balança, bateu o peso e já foi pra encarada com o "+B+
+   ". Olha a tensão, ninguém piscou, ninguém recuou. Amanhã, quando a grade fechar, um dos dois vai ter que sustentar esse olhar.";
+ }else if(ty==="entrada"){
+  ti=tokPick([
+   "A ENTRADA de "+A+" com a rua inteira gritando 🔥",
+   A+" entrando no octógono: arrepia qualquer um",
+   "Música alta, torcida de pé: chegou "+A],seed);
+  cap="A entrada que virou marca registrada. Quem tava lá sentiu o chão tremer. 🔥";
+  nar="Olha essa entrada, gente. A música sobe, a torcida levanta e o "+A+
+   " vem pelo corredor com a quebrada inteira gritando o nome dele. Antes do primeiro golpe, ele já ganhou a arquibancada. Isso aqui é espetáculo.";
+ }else if(ty==="cinturao"){
+  ti=tokPick([
+   A+" levantando o CINTURÃO pra quebrada 🏆",
+   "O cinturão fica em casa: "+A+" campeão",
+   "Foto que vale uma carreira: "+A+" com o cinturão"],seed);
+  cap="Cinturão no alto e a quebrada inteira no coração. Quem desafia agora? 🏆";
+  nar="Olha essa imagem, quebrada. "+A+" levantando o cinturão bem alto, com a torcida gritando sem parar. É o momento que todo lutador sonha desde o primeiro treino na academia. E agora fica a pergunta: quem tem coragem de desafiar?";
+ }else if(ty==="sparring"){
+  ti=tokPick([
+   "SPARRING pesado: "+A+" × "+B+" na academia 🥊",
+   "Treino de verdade: "+A+" testando o "+kl,
+   "Bastidor do camp: sparring sem aliviar"],seed);
+  cap="Sparring de camp, sem aliviar. É aqui que a luta de verdade é construída. 🥊";
+  nar="Isso aqui é sparring de verdade, gente. "+A+" e "+B+
+   " trocando golpe na academia, testando o "+kl+" em ritmo de luta. Quem só vê o dia da luta não imagina o quanto se apanha no treino pra chegar lá.";
+ }else if(ty==="entrevista"){
+  ti=tokPick([
+   "ENTREVISTA: "+A+" falou tudo depois da luta 🎤",
+   A+" respondeu sem fugir de nenhuma pergunta",
+   "O que "+A+" disse sobre "+B+" vai render"],seed);
+  cap="Entrevista completa, sem corte e sem fugir de pergunta. Comenta o que tu achou! 🎤";
+  nar="Entrevista direto da arena, quebrada. Perguntaram pro "+A+
+   " sobre o "+B+", sobre a próxima luta e sobre o cinturão, e ele respondeu tudo, sem fugir de nada. Presta atenção nessa resposta, porque ela vai render a semana inteira.";
+ }else if(ty==="corrida"){
+  ti=tokPick([
+   "Corrida das 5h: "+A+" antes do sol nascer 🌅",
+   "Enquanto a quebrada dorme, "+A+" corre",
+   "O fôlego de "+A+" nasce aqui: rua vazia, 5 da manhã"],seed);
+  cap="Corrida cedo, rua vazia e cabeça no lugar. O fôlego da luta nasce aqui. 🌅";
+  nar="Cinco da manhã, rua vazia, e o "+A+
+   " já tá correndo. É esse fôlego, construído todo dia antes do sol nascer, que aparece no terceiro round quando o outro cansou. Disciplina não aparece no cartaz, mas decide a luta.";
+ }else if(ty==="fanreacao"){
+  ti=tokPick([
+   "MINHA REAÇÃO ao "+kl+" do "+A+" 😱🔥",
+   "Eu gritando vendo "+A+" × "+B+" (não me julguem)",
+   "Fã reagindo: esse momento me tirou do sofá"],seed);
+  cap="Gravei minha reação vendo "+A+" × "+B+". Eu avisei que ia gritar. Comenta se tu reagiu igual! 📱";
+  nar="Gente, olha a minha reação vendo o "+A+" contra o "+B+
+   ". Eu tava quietinha no sofá, aí vem esse "+kl+
+   " e eu levantei gritando igual torcida na grade. Não tem como assistir luta da quebrada calmo, não tem.";
+ }else if(ty==="arquibancada"){
+  ti=tokPick([
+   "EU TAVA LÁ! "+A+" × "+B+" da arquibancada 👀",
+   "Gravado da grade: o momento que a torcida explodiu",
+   "Da arquibancada é outro jogo: "+A+" de pertinho"],seed);
+  cap="Filmei da arquibancada, no meio da torcida. O barulho que tu ouve é a quebrada inteira de pé. 📣";
+  nar="Isso aqui eu gravei da arquibancada, gente, no meio da torcida. Olha o "+A+
+   " entrando, olha a rua inteira gritando. Na televisão é bonito, mas ao vivo, com a grade tremendo, é outra coisa. Quem tava lá sabe.";
+ }else if(ty==="perdeu"){
+  ti=tokPick([
+   "PERDI A LUTA 😭 me conta como foi "+A+" × "+B+"?",
+   "Trabalhando na hora da luta de novo… cadê o replay?",
+   "Não vi nada! A quebrada me atualiza nos comentários?"],seed);
+  cap="Não consegui assistir ao vivo, então juntei os melhores momentos que o povo postou. Me conta nos comentários o que eu perdi! 😴";
+  nar="Gente, eu perdi a luta de novo, tava trabalhando. Acordei com todo mundo falando do "+A+
+   " contra o "+B+", então juntei aqui os momentos que o povo postou. Olha esse "+kl+
+   ". Agora me conta nos comentários: foi tudo isso mesmo ou o povo tá exagerando?";
+ }else if(ty==="hater"){
+  ti=tokPick([
+   "Vou falar a verdade: "+A+" não é tudo isso 😤",
+   "Todo mundo elogiando "+A+"… eu vim discordar",
+   B+" merecia mais respeito nessa história"],seed);
+  cap="Opinião sem filtro, doa a quem doer. Discorda? Comenta aí com argumento, não com xingamento. 😤";
+  nar="Vou falar sem filtro, gente. Todo mundo elogiando o "+A+
+   ", mas eu assisti a luta inteira e não foi esse amasso todo, não. O "+B+
+   " teve os momentos dele, e contra um lutador de verdade a conversa muda. Discorda de mim? Comenta aí, quero ver argumento.";
+ }else if(ty==="edit"){
+  ti=tokPick([
+   "EDIT: "+KL+" do "+A+" em câmera lenta 🎞️🔥",
+   A+" × "+B+" — o edit que a quebrada pediu",
+   "Montei os melhores momentos de "+A+" (assistam até o fim)"],seed);
+  cap="Edit feito por fã, com replay em câmera lenta do golpe mais bonito. Salva e compartilha! 🎞️";
+  nar="Montei esse edit com os melhores momentos do "+A+", gente. Olha esse "+kl+
+   " em câmera lenta, quadro a quadro, do jeito que ele merece ser visto. Isso aqui é arte da quebrada. Se bater muita curtida, eu faço a parte dois.";
+ }else if(ty==="opiniao"){
+  ti=tokPick([
+   "Minha opinião sincera sobre "+A+" × "+B+" 🗣️",
+   "Quem leva a revanche: "+A+" ou "+B+"? Eu opinei",
+   "Debate aberto: "+A+" tá no topo ou é empolgação?"],seed);
+  cap="Opinião com argumento, sem torcida cega. Concorda ou discorda? O debate é nos comentários. 👇";
+  nar="Vamos debater com calma, gente. O "+A+" tem o "+kl+
+   " como arma, isso ninguém nega. Mas o "+B+
+   " mostrou coração e quase virou o jogo. Na minha opinião, numa revanche o detalhe decide. E na tua? Comenta aí que eu respondo todo mundo.";
+ }else if(ty==="parceria"){
+  var marca=ctx.brand||tokPick(TOK_BRANDS,seed+3);
+  ti=tokPick([
+   "PARCERIA FECHADA: "+A+" × "+B+" 🤝🔥",
+   A+" e "+B+" juntos! A quebrada venceu",
+   "Anúncio oficial: "+A+" fechou parceria com "+B],seed);
+  cap="Parceria fechada com apoio de "+marca+
+   ". Vídeo junto, treino junto e a torcida dos dois lados unida. Comenta o que tu achou! 🤝";
+  nar="Anúncio oficial, quebrada. "+A+" e "+B+
+   " fecharam parceria, com apoio de "+marca+
+   ". Dois nomes fortes andando juntos, treinando juntos e postando juntos. Quem ganha com isso é a torcida, que vai ver conteúdo dos dois lados. Comenta aí o que tu achou dessa dupla.";
+ }else if(ty==="patrocinio"){
+  var marca2=ctx.brand||tokPick(TOK_BRANDS,seed+4);
+  ti=tokPick([
+   "PATROCÍNIO NOVO: "+marca2+" acredita em "+A+" 💰",
+   A+" agora tem patrocínio de "+marca2+"!",
+   "Quem treina merece apoio: "+marca2+" × "+A],seed);
+  cap="Patrocínio fechado com "+marca2+
+   ". Logo no shorts, apoio no treino e compromisso com a quebrada. Obrigado a quem torce! 💰";
+  nar="Notícia boa, gente. "+marca2+" fechou patrocínio com "+A+
+   ". É apoio de verdade pra quem treina todo dia: logo no shorts, ajuda no camp e respeito pela quebrada. Quem acompanha desde o começo sabe o quanto isso significa. Comenta aí se a marca escolheu bem.";
  }else{ /* ranking */
   ti="Ranking da quebrada atualizado 🏆 Quem tá no topo?";
   cap="Os mais seguidos e mais temidos da quebrada, na ordem. Teu favorito tá onde? 👇";
   nar="Ranking atualizado da quebrada, gente. Olha quem tá no topo, olha quem tá subindo rápido. E presta atenção, porque depois da próxima luta esse ranking pode virar de cabeça pra baixo.";
  }
  var fol=tokFol(au);
- var viral=.35+Math.random()*1.5+(ty==="corte"?.9:0)+(ty==="humor"?.5:0);
+ var viral=.35+Math.random()*1.5+(ty==="corte"?.9:0)+(ty==="humor"?.5:0)+
+  (TOK_POVO_TYPES.indexOf(ty)>=0?.55:0)+((ty==="parceria"||ty==="patrocinio")?.8:0);
  var views=Math.round(fol*viral*(.25+Math.random()*.9))+120;
+ if(ctx.custom){ti=ctx.custom.ti||ti;cap=ctx.custom.cap||cap;
+  nar=ctx.custom.nar||nar;}
  var v={id:t.seq,au:au,ty:ty,a:a,b:b,kind:kind,
   win:ctx.win==null?null:!!ctx.win,method:method,round:round,
   ti:ti,cap:cap,nar:nar,views:views,
   likes:Math.round(views*(.05+Math.random()*.07)),
-  at:at||Date.now(),seed:Math.round(seed*10),
+  at:at||Date.now(),seed:Math.round(seed*10),brand:ctx.brand||"",tag:ctx.tag||null,
   cm:tokCommentsFor(ty,A,B,seed)};
  t.videos.unshift(v);
  t.videos=t.videos.slice(0,60);
  return v;
 }
+/* parcerias dos outros: lutador com lutador, lutador com criador,
+   sempre com marca da quebrada apoiando — dá pra ver quem fechou
+   com quem no perfil de cada um e no vídeo do anúncio. */
+function tokDealOf(id){
+ var t=G.tok;if(!t||!Array.isArray(t.deals))return null;
+ for(var i=0;i<t.deals.length;i++)
+  if(String(t.deals[i].x)===String(id)||
+     String(t.deals[i].y)===String(id))return t.deals[i];
+ return null;
+}
+function tokPartnerOf(id){
+ var d=tokDealOf(id);if(!d)return null;
+ return String(d.x)===String(id)?d.y:d.x;
+}
+function tokSeedDeals(now){
+ var t=G.tok;
+ if(t.deals&&t.deals.length)return;
+ var belt=tokFindByName("Kauã"),dan=tokFindByName("Dandara"),
+  bru=tokFindByName("Bruno"),rui=tokFindByName("Rui");
+ t.deals=[
+  {x:belt!=null?belt:6,y:"p3",brand:"Energético Raiz",
+   at:now-3*86400000,pay:4200},
+  {x:dan!=null?dan:3,y:"p1",brand:"Roupa de Treino Beco 7",
+   at:now-2*86400000,pay:2600},
+  {x:bru!=null?bru:5,y:rui!=null?rui:2,brand:"Luvas Topo da Quebrada",
+   at:now-5*86400000,pay:3100}];
+}
+/* save antigo: o povo chega no RingueTok de uma vez — vídeos de
+   fã, hater, quem viu e quem perdeu, comentários de seguidor nos
+   vídeos que já existiam e as parcerias dos outros no feed. */
+function tokPovoChega(){
+ var t=G.tok,now=Date.now();
+ t.povo=true;
+ tokSeedDeals(now);
+ var next=0;try{next=currentOppId();}catch(e){}
+ var belt=tokFindByName("Kauã");
+ /* comentários de seguidor nos vídeos antigos: não é mais só
+    gente conhecida respondendo */
+ t.videos.forEach(function(v,i){
+  var novos=tokCommentsFor(v.ty,tokName(v.a!=null?v.a:v.au),
+   tokName(v.b),v.seed+777+i);
+  var tem={};
+  v.cm.forEach(function(c){tem[c.text]=1;});
+  novos.forEach(function(c){
+   if(!tem[c.text]&&v.cm.length<16)v.cm.push(c);});
+  v.cm.sort(function(x,y){return (y.lk||0)-(x.lk||0);});
+ });
+ var plan=[
+  ["p0","arquibancada","me",next,3],
+  ["p1","fanreacao","me",next,5],
+  ["p2","hater","me",next,7],
+  ["p5","perdeu","me",next,9],
+  ["p3","edit",belt!=null?belt:6,next,12],
+  ["p7","opiniao",next,"me",16],
+  ["p11","humor",next,"me",20],
+  ["p12","fanreacao",next,"me",26],
+  [next,"pesagem","me",next,2],
+  [belt!=null?belt:6,"entrada",belt!=null?belt:6,next,14],
+  [next,"sparring",next,"me",22]];
+ plan.forEach(function(p,i){
+  tokGen(p[0],p[1],{a:p[2],b:p[3]},now-p[4]*3600000-i*420000);
+ });
+ /* anúncio das parcerias dos outros, pra ficar sabendo */
+ t.deals.slice(0,3).forEach(function(d,i){
+  tokGen(d.x,"parceria",{a:d.x,b:d.y,brand:d.brand},
+   now-(30+i*9)*3600000);
+ });
+ t.unseen=Math.min(99,(t.unseen||0)+6);
+ if(typeof saveGame==="function")saveGame();
+}
 function tokSeed(){
  var t=G.tok,now=Date.now();
+ t.povo=true;tokSeedDeals(now);
  var belt=tokFindByName("Kauã"),next=0;
  try{next=currentOppId();}catch(e){}
  var plan=[
@@ -27366,17 +27988,94 @@ function tokSeed(){
   [next,"treino",2],
   [belt!=null?belt:6,"ranking",50],
   [tokFindByName("Dandara")||3,"torcida",8],
-  [tokFindByName("Rui")||2,"analise",12]];
+  [tokFindByName("Rui")||2,"analise",12],
+  ["p0","arquibancada",3],["p1","fanreacao",5],
+  ["p2","hater",7],["p5","perdeu",9],
+  ["p3","edit",12],["p7","opiniao",16],
+  [next,"pesagem",1],[belt!=null?belt:6,"entrada",15],
+  [belt!=null?belt:6,"cinturao",33],[next,"sparring",21],
+  ["me","corrida",28]];
  plan.forEach(function(p,i){
   if(p[0]==null)return;
-  tokGen(p[0],p[1],{a:p[0],
-   b:p[0]==="me"?next:(p[1]==="encarada"||p[1]==="desafio"?"me":null)},
+  tokGen(p[0],p[1],{a:tokPerson(p[0])?"me":p[0],
+   b:p[0]==="me"||tokPerson(p[0])?next:
+    (p[1]==="encarada"||p[1]==="desafio"?"me":null)},
    now-p[2]*3600000-i*600000);
  });
+ t.deals.slice(0,3).forEach(function(d,i){
+  tokGen(d.x,"parceria",{a:d.x,b:d.y,brand:d.brand},
+   now-(30+i*9)*3600000);});
  t.pending=[
   {at:now+4*60000,au:tokStreamerId(),ty:"reagindo",a:next,b:"me",kind:"cruzado"},
+  {at:now+11*60000,au:"p0",ty:"arquibancada",a:"me",b:next,kind:"direto"},
   {at:now+11*60000,au:next,ty:"treino",a:next,b:null,kind:"direto"}];
  t.unseen=3;t.last=now;
+}
+/* ===== proposta de parceria CHEGANDO pra ti + patrocinador marcando =====
+   Não é só tu que propõe: lutador bom e fã grande também te chamam.
+   E patrocinador posta vídeo marcando tu e os outros lutadores. */
+function tokMaybeOffer(){
+ var t=tokEnsure();
+ if(t.offer||tokPartnerOf("me"))return null;
+ if(tokFol("me")<600)return null;
+ if(t.offerCd&&Date.now()<t.offerCd)return null;
+ /* quem chama: lutador forte ou fã/editor grande, sem parceria */
+ var cands=[];
+ OPPONENTS.forEach(function(o,i){
+  if(!tokPartnerOf(i)&&o.power>=58)cands.push(i);});
+ TOK_PEOPLE.forEach(function(p,i){
+  if(!tokPartnerOf(tokPersonId(i))&&(p.role==="fa"||p.role==="editor")&&
+   p.fol>=3000)cands.push(tokPersonId(i));});
+ if(!cands.length)return null;
+ var id=cands[Math.floor(Math.random()*cands.length)];
+ var brand=TOK_BRANDS[Math.floor(Math.random()*TOK_BRANDS.length)];
+ var pay=Math.round((900+tokFol(id)*.02+tokFol("me")*.015)/50)*50;
+ t.offer={id:id,brand:brand,pay:pay,at:Date.now()};
+ if(typeof toast==="function")
+  toast("🤝 <b>"+tokName(id)+"</b> quer fechar parceria contigo no RingueTok! Abre o app pra aceitar ou recusar.",4);
+ if(typeof sfx==="function")sfx("good");
+ return t.offer;
+}
+function tokOfferHtml(){
+ var t=tokEnsure();if(!t.offer)return "";
+ var o=t.offer;
+ return "<div class='tokDealBox'><div class='tokDealTop'>🤝 Proposta de parceria pra ti</div>"+
+  "<p><b>"+tokName(o.id)+"</b> ("+tokFmt(tokFol(o.id))+" seguidores) quer fechar contigo. "+
+  "Marca: <b>"+o.brand+"</b> · paga <b>R$ "+o.pay.toLocaleString("pt-BR")+
+  "</b> na hora, vídeo junto e os seguidores dos dois sobem.</p>"+
+  "<button class='tokDealBtn' type='button' data-tokoffer='accept'>Aceitar parceria</button> "+
+  "<button class='tokDealBtn' type='button' data-tokoffer='decline'>Recusar</button></div>";
+}
+function tokAnswerOffer(accept){
+ var t=tokEnsure();if(!t.offer)return;
+ var o=t.offer;t.offer=null;
+ if(!accept){
+  t.offerCd=Date.now()+20*60000;
+  if(typeof toast==="function")
+   toast("Tu recusou a parceria com <b>"+tokName(o.id)+"</b>. Outra proposta pode chegar depois.",3);
+  saveGame();renderTok();return;
+ }
+ t.deals=t.deals||[];
+ t.deals.push({x:"me",y:o.id,brand:o.brand,at:Date.now(),pay:o.pay});
+ G.money+=o.pay;G.fame=(G.fame||0)+3;
+ t.fol.me=tokFol("me")+Math.round(400+tokFol(o.id)*.04);
+ t.fol[o.id]=tokFol(o.id)+Math.round(300+tokFol("me")*.03);
+ var v=tokGen("me","parceria",{a:o.id,brand:o.brand,tag:["me",o.id]});
+ tokView.mode="feed";tokView.focus=v.id;tokView.limit=8;
+ if(typeof toast==="function")
+  toast("🤝 Parceria fechada com <b>"+tokName(o.id)+"</b>! "+o.brand+
+   " pagou R$ "+o.pay.toLocaleString("pt-BR")+" e o vídeo junto já tá no feed.",4);
+ sfx("good");buzz([20,30,20]);saveGame();renderTok();
+ if(typeof renderPhoneHome==="function")renderPhoneHome();
+}
+/* patrocinador posta marcando os lutadores da parceria */
+function tokSponsorPost(){
+ var t=tokEnsure(),deals=t.deals||[];
+ if(!deals.length)return null;
+ var d=deals[Math.floor(Math.random()*deals.length)];
+ var au=Math.random()<.5?d.x:d.y;
+ return tokGen(au,"patrocinio",{a:au==="me"?d.y:d.x,brand:d.brand,
+  tag:[d.x,d.y]});
 }
 function tokTick(){
  var t=tokEnsure(),now=Date.now(),news=0,changed=false;
@@ -27394,21 +28093,61 @@ function tokTick(){
      (com teto, pra não virar enxurrada quando volta dias depois) */
   var n=Math.min(4,Math.floor(elapsedMin/7));
   for(var i=0;i<n;i++){
-   var au=Math.floor(Math.random()*OPPONENTS.length);
-   var ty=TOK_AMBIENT[Math.floor(Math.random()*TOK_AMBIENT.length)];
-   tokGen(au,ty,{a:au},now-(n-i)*7*60000);
+   /* metade do feed é o povo: fã, hater, quem viu, quem perdeu */
+   if(Math.random()<.5){
+    var per=tokPersonId(Math.floor(Math.random()*TOK_PEOPLE.length));
+    var pty=TOK_POVO_TYPES[Math.floor(Math.random()*TOK_POVO_TYPES.length)];
+    var assunto=Math.random()<.45?"me":
+     Math.floor(Math.random()*OPPONENTS.length);
+    tokGen(per,pty,{a:assunto},now-(n-i)*7*60000);
+   }else{
+    var au=Math.floor(Math.random()*OPPONENTS.length);
+    var ty=TOK_AMBIENT[Math.floor(Math.random()*TOK_AMBIENT.length)];
+    tokGen(au,ty,{a:au},now-(n-i)*7*60000);
+   }
    news++;
+  }
+  if(Math.random()<.3)tokMaybeOffer();
+  if(Math.random()<.35&&tokSponsorPost())news++;
+  /* de tempos em tempos dois outros fecham parceria e anunciam */
+  if(elapsedMin>=180&&Math.random()<.5){
+   var livres=OPPONENTS.map(function(o,i){return i;})
+    .filter(function(i){return !tokDealOf(i);});
+   if(livres.length>=2){
+    var x=livres[Math.floor(Math.random()*livres.length)];
+    var resto=livres.filter(function(i){return i!==x;});
+    var y=Math.random()<.4?
+     tokPersonId(Math.floor(Math.random()*TOK_PEOPLE.length)):
+     resto[Math.floor(Math.random()*resto.length)];
+    if(!tokDealOf(y)){
+     var brand=TOK_BRANDS[Math.floor(Math.random()*TOK_BRANDS.length)];
+     t.deals.unshift({x:x,y:y,brand:brand,at:now,
+      pay:1200+Math.floor(Math.random()*3800)});
+     t.deals=t.deals.slice(0,24);
+     tokGen(x,"parceria",{a:x,b:y,brand:brand},now);
+     news++;
+    }
+   }
   }
   changed=true;
  }
  if(elapsedMin>=1){
   var mins=Math.min(elapsedMin,1440);
+  var fundoRate=tokTier().fundoRate;
   t.videos.forEach(function(v){
    var ageH=Math.max(.2,(now-v.at)/3600000);
    var gain=v.views*.0016*mins/Math.sqrt(ageH)+
     tokFol(v.au)*.00012*mins*Math.random();
    v.views+=Math.round(gain);
    v.likes+=Math.round(gain*(.05+Math.random()*.05));
+   if(v.au==="me"&&fundoRate>0){
+    t.fund=(t.fund||0)+gain/1000*fundoRate;
+    if(t.fund>=1){
+     var pago=Math.floor(t.fund);
+     t.fund-=pago;t.fundTotal=(t.fundTotal||0)+pago;
+     G.money+=pago;
+    }
+   }
   });
   Object.keys(t.fol).forEach(function(id){
    var base=t.fol[id]||0;
@@ -27465,13 +28204,39 @@ function tokAfterFight(o,oppId,win,method,koLike,draw){
  t.pending.push(
   {at:now+100000,au:tokStreamerId(),ty:"reagindo",a:winner,b:loser,
    kind:kind,win:win,method:method,round:G.round},
+  /* o povo entra na conversa da luta: quem viu, fã, hater,
+     quem perdeu e o edit — cada um do seu jeito */
+  {at:now+150000,au:"p0",ty:"arquibancada",a:winner,b:loser,
+   kind:kind,win:win,method:method},
+  {at:now+3*60000,au:"p1",ty:"fanreacao",a:winner,b:loser,
+   kind:kind,win:win,method:method},
   {at:now+4*60000,au:winner,ty:"ensinando",a:winner,b:loser,
+   kind:kind,win:win,method:method},
+  {at:now+6*60000,au:win?"p2":"p8",ty:"hater",a:winner,b:loser,
+   kind:kind,win:win,method:method},
+  {at:now+8*60000,au:"p5",ty:"perdeu",a:winner,b:loser,
    kind:kind,win:win,method:method},
   {at:now+9*60000,au:tokFindByName("Zé")||winner,ty:"analise",
    a:winner,b:loser,kind:kind,win:win,method:method},
+  {at:now+12*60000,au:"p3",ty:"edit",a:winner,b:loser,
+   kind:kind,win:win,method:method},
+  {at:now+14*60000,au:winner,ty:"entrevista",a:winner,b:loser,
+   kind:kind,win:win,method:method},
   {at:now+16*60000,au:win?"me":(oppAcc!=null?oppAcc:"me"),
    ty:"torcida",a:winner,b:loser,kind:kind,win:win,method:method});
- t.pending=t.pending.slice(-12);
+ /* parceria tua rende vídeo junto depois da luta, e patrocínio
+    ativo rende vídeo da marca comemorando contigo */
+ var meuParceiro=tokPartnerOf("me");
+ if(meuParceiro!=null)
+  t.pending.push({at:now+5*60000,au:"me",ty:"parceria",a:"me",
+   b:meuParceiro,kind:kind,win:win,method:method,
+   brand:(tokDealOf("me")||{}).brand||""});
+ else if(G.sponsor&&typeof SPONSORS!=="undefined"){
+  var sp=SPONSORS.filter(function(x){return x.id===G.sponsor;})[0];
+  if(sp)t.pending.push({at:now+5*60000,au:"me",ty:"patrocinio",
+   a:"me",b:loser,kind:kind,win:win,method:method,brand:sp.label});
+ }
+ t.pending=t.pending.slice(-16);
  t.unseen=Math.min(99,(t.unseen||0)+2);
  var rows="<div class='earnRow'><span>🎬 RingueTok · corte da luta postado</span>"+
   "<span class='amt'>+"+gainMe.toLocaleString("pt-BR")+
@@ -27487,8 +28252,22 @@ function tokPostMine(ty){
  try{
   var st=ghostStyle(G.ghost);if(st&&st.fav)kind=st.fav;
  }catch(e){}
- var v=tokGen("me",ty,{a:"me",b:next,kind:kind});
- var gain=Math.round(120+tokFol("me")*.01+Math.random()*380);
+ var parceiro=tokPartnerOf("me");
+ var brand="";
+ if(ty==="parceria")brand=(tokDealOf("me")||{}).brand||"";
+ if(ty==="patrocinio"&&G.sponsor&&typeof SPONSORS!=="undefined"){
+  var sp2=SPONSORS.filter(function(x){return x.id===G.sponsor;})[0];
+  if(sp2)brand=sp2.label;
+ }
+ var v=tokGen("me",ty,{a:"me",
+  b:ty==="parceria"&&parceiro!=null?parceiro:next,kind:kind,brand:brand});
+ var gain=Math.round(120+tokFol("me")*.01+Math.random()*380+
+  (ty==="parceria"&&parceiro!=null?tokFol(parceiro)*.012:0));
+ if(parceiro!=null&&(ty==="parceria"||ty==="treino"||ty==="ensinando")){
+  var gainP=Math.round(gain*.45);
+  t.fol[parceiro]=tokFol(parceiro)+gainP;
+  t.gain[parceiro]=(t.gain[parceiro]||0)+gainP;
+ }
  t.fol.me=tokFol("me")+gain;t.gain.me=(t.gain.me||0)+gain;
  G.fame+=1;G.posts++;
  tokView.mode="feed";tokView.tab="foryou";tokView.focus=v.id;
@@ -27497,6 +28276,227 @@ function tokPostMine(ty){
  showCoachHint("🎬 Vídeo postado no <b>RingueTok</b>! +"+
   gain.toLocaleString("pt-BR")+" seguidores chegando.",3);
  sfx("good");buzz([20,30,20]);
+}
+/* seguidor tem função no jogo, não é só número bonito:
+   quanto mais gente te segue, maior a bolsa (organizador paga
+   por audiência), melhor o patrocínio, mais fácil fechar
+   parceria e o fundo do criador paga pelas visualizações dos
+   teus vídeos. O número sobe no perfil com luta, vídeo e tempo. */
+var TOK_TIERS=[
+ {min:0,name:"Começando na quebrada",bolsa:0,fundo:0,patro:0,parceria:0},
+ {min:1000,name:"Conhecido na quebrada",bolsa:.05,fundo:2,patro:.15,parceria:3},
+ {min:10000,name:"Nome da rua",bolsa:.12,fundo:4,patro:.3,parceria:6},
+ {min:50000,name:"Estrela da quebrada",bolsa:.22,fundo:7,patro:.5,parceria:10},
+ {min:100000,name:"Fenômeno do RingueTok",bolsa:.35,fundo:10,patro:.8,parceria:14},
+ {min:250000,name:"Lenda viva",bolsa:.5,fundo:14,patro:1.2,parceria:18}];
+function tokMyFol(){
+ if(G.tok&&G.tok.fol&&G.tok.fol.me!=null)return G.tok.fol.me;
+ return 120+(G.fame||0)*37+(G.wins||0)*85+(G.posts||0)*23;
+}
+function tokTier(){
+ /* currentPrize chama isto na abertura, antes da tabela existir */
+ if(typeof TOK_TIERS==="undefined"||!TOK_TIERS)
+  return {fol:0,atual:{min:0,name:"Começando na quebrada",bolsa:0,
+   fundo:0,patro:0,parceria:0},prox:null,bolsaBonus:0,fundoRate:0,
+   patroBonus:0,parceriaBonus:0};
+ var fol=tokMyFol(),atual=TOK_TIERS[0],prox=null;
+ for(var i=0;i<TOK_TIERS.length;i++){
+  if(fol>=TOK_TIERS[i].min)atual=TOK_TIERS[i];
+  else{prox=TOK_TIERS[i];break;}
+ }
+ return {fol:fol,atual:atual,prox:prox,
+  bolsaBonus:atual.bolsa,fundoRate:atual.fundo,
+  patroBonus:atual.patro,parceriaBonus:atual.parceria};
+}
+function tokTierHtml(){
+ var tr=tokTier(),t=tokEnsure();
+ var pct=tr.prox?Math.min(100,Math.round(
+  (tr.fol-tr.atual.min)/(tr.prox.min-tr.atual.min)*100)):100;
+ var beneficios=[];
+ if(tr.bolsaBonus>0)beneficios.push("💰 bolsa da luta <b>+"+
+  Math.round(tr.bolsaBonus*100)+"%</b> (organizador paga por audiência)");
+ if(tr.fundoRate>0)beneficios.push("🎬 fundo do criador: <b>R$ "+
+  tr.fundoRate+" a cada mil visualizações</b> dos teus vídeos"+
+  (t.fundTotal?" · já rendeu <b>"+fmt(t.fundTotal)+"</b>":""));
+ if(tr.patroBonus>0)beneficios.push("💰 patrocínio paga <b>+"+
+  Math.round(tr.patroBonus*100)+"%</b>");
+ if(tr.parceriaBonus>0)beneficios.push("🤝 parceria fica <b>+"+
+  tr.parceriaBonus+"% mais fácil</b> de fechar");
+ if(!beneficios.length)beneficios.push(
+  "Chega a <b>1 mil seguidores</b> postando e lutando que a bolsa, "+
+  "o patrocínio e o fundo do criador começam a pagar.");
+ return "<div class='tokDeal'><b>⭐ "+escHtml(tr.atual.name)+
+  " · "+tokFmt(tr.fol)+" seguidores</b>"+
+  beneficios.map(function(b){return "<p>"+b+"</p>";}).join("")+
+  (tr.prox?"<div class='tokChance'><i style='width:"+pct+"%'></i></div>"+
+   "<p class='tokDealWhy'>Próximo nível: <b>"+escHtml(tr.prox.name)+
+   "</b> com "+tokFmt(tr.prox.min)+" seguidores ("+pct+"% do caminho). "+
+   "Luta, posta vídeo e viraliza pra subir.</p>":
+   "<p class='tokDealWhy'>Nível máximo: a quebrada inteira te segue.</p>")+
+  "</div>";
+}
+/* ===== parceria e patrocínio no RingueTok =====
+   Lutador bom não fecha com qualquer um: ele olha teu tamanho
+   (seguidores, fama, vitórias, respeito), o temperamento dele e
+   o histórico entre vocês. Aceitou: vídeo junto na hora, marca
+   apoiando, grana de patrocínio e seguidor dos dois lados.
+   Recusou: ele fala o porquê e o que falta — cresce e tenta de
+   novo depois. E não é só contigo: os outros fecham entre eles
+   e o anúncio aparece no feed e no perfil de cada um. */
+function tokPartnerScore(id){
+ var meu=tokFol("me"),dele=tokFol(id);
+ var ratio=meu/Math.max(1,dele);
+ var score=18+tokTier().parceriaBonus+Math.min(38,ratio*30)+
+  Math.min(18,G.fame*.22)+
+  Math.min(12,G.wins*1.4)+Math.min(8,(G.respect||0)*.12)+
+  (G.champion?12:0)+(G.sponsor?6:0);
+ var why=[];
+ if(ratio>=1)why.push("teus seguidores já passam os dele");
+ else if(ratio>=.5)why.push("teu tamanho já chega perto do dele");
+ else if(ratio>=.2)why.push("ele ainda é bem maior que tu no RingueTok");
+ else why.push("ele é gigante perto de ti hoje — parceria tem que valer pros dois");
+ if(G.fame>=50)why.push("tua fama na quebrada pesa a teu favor");
+ if(G.champion)why.push("cinturão na cintura abre qualquer porta");
+ if(G.sponsor)why.push("tu já tem patrocínio, isso passa confiança");
+ var o=OPPONENTS[id];
+ if(o){
+  if(o.temper==="respeitador"){score+=8;
+   why.push(tokName(id)+" respeita quem trabalha sério");}
+  if(o.temper==="orgulhoso"){score-=10;
+   why.push(tokName(id)+" é orgulhoso e não se mistura fácil");}
+  if(o.temper==="frio"){score-=4;
+   why.push(tokName(id)+" é frio: só fecha se os números convencerem");}
+  if(o.temper==="esquentado"){score+=3;
+   why.push(tokName(id)+" gosta de barulho — vídeo junto rende");}
+  try{
+   var rel=rivalRelation(id),st=relationState(rel);
+   if(st==="perdeu"){score+=7;
+    why.push("ele já perdeu pra ti e sabe teu nível de perto");}
+   else if(st==="venceu"){score-=6;
+    why.push("ele te venceu e tá se achando por cima");}
+   else if(st==="empate"){score+=5;
+    why.push("vocês empataram: a dupla tem história pra contar");}
+  }catch(e){}
+ }
+ if(tokPerson(id)){
+  var per=tokPerson(id);
+  if(per.role==="hater"){score-=14;
+   why.push("ele vive de falar mal — parceria com hater é difícil");}
+  if(per.role==="fa"){score+=10;
+   why.push("ele já é teu fã declarado");}
+ }
+ return {score:Math.max(3,Math.min(96,Math.round(score))),why:why};
+}
+function tokProposePartner(id){
+ var t=tokEnsure();
+ if(tokDealOf("me")){
+  showCoachHint("🤝 Tu já tem parceria com <b>"+
+   escHtml(tokName(tokPartnerOf("me")))+"</b>. Uma de cada vez, "+
+   "pra marca e pra torcida levarem a sério.",3.4);return;
+ }
+ if(tokDealOf(id)){
+  showCoachHint("🤝 <b>"+escHtml(tokName(id))+"</b> já fechou parceria com <b>"+
+   escHtml(tokName(tokPartnerOf(id)))+"</b> (apoio de "+
+   escHtml(tokDealOf(id).brand)+"). Olha no perfil dele.",3.4);return;
+ }
+ var cd=t.dealCd[id]||0;
+ if(cd>Date.now()){
+  showCoachHint("⏳ <b>"+escHtml(tokName(id))+"</b> pediu um tempo depois da "+
+   "última proposta. Cresce teus seguidores e tenta de novo daqui a pouco.",3.4);
+  return;
+ }
+ var s=tokPartnerScore(id);
+ var aceitou=Math.random()*100<s.score;
+ if(!aceitou){
+  t.dealCd[id]=Date.now()+25*60000;
+  saveGame();renderTok();
+  var falta=s.score<35?"cresce bem mais teus seguidores e tua fama primeiro":
+   s.score<60?"chega mais perto do tamanho dele e tenta de novo":
+   "foi por pouco — mais uma vitória grande e ele fecha";
+  showCoachHint("😕 <b>"+escHtml(tokName(id))+"</b> não fechou dessa vez ("+
+   s.score+"% de chance). Motivo: "+escHtml(s.why[0]||"ainda não é a hora")+
+   ". Dica: "+falta+".",4.2);
+  sfx("bad");buzz(30);return;
+ }
+ var brand=G.sponsor&&typeof SPONSORS!=="undefined"?
+  (SPONSORS.filter(function(x){return x.id===G.sponsor;})[0]||{}).label:
+  TOK_BRANDS[Math.floor(Math.random()*TOK_BRANDS.length)];
+ if(!brand)brand=TOK_BRANDS[0];
+ var pay=Math.round(400+tokFol(id)*.03+G.fame*9+Math.random()*600);
+ t.deals.unshift({x:"me",y:id,brand:brand,at:Date.now(),pay:pay});
+ t.deals=t.deals.slice(0,24);
+ G.money+=pay;G.fame+=3;
+ var gainMe=Math.round(tokFol(id)*.02+300+Math.random()*500);
+ var gainEle=Math.round(tokFol("me")*.02+200+Math.random()*400);
+ t.fol.me=tokFol("me")+gainMe;t.gain.me=(t.gain.me||0)+gainMe;
+ t.fol[id]=tokFol(id)+gainEle;t.gain[id]=(t.gain[id]||0)+gainEle;
+ var v=tokGen("me","parceria",{a:"me",b:id,brand:brand});
+ tokView.mode="feed";tokView.tab="foryou";tokView.focus=v.id;
+ saveGame();renderTok();renderPhoneHome();
+ if(typeof updateChips==="function")updateChips();
+ showCoachHint("🤝 <b>PARCERIA FECHADA com "+escHtml(tokName(id))+"!</b> "+
+  "Apoio de <b>"+escHtml(brand)+"</b>: +"+fmt(pay)+" de patrocínio, +"+
+  gainMe.toLocaleString("pt-BR")+" seguidores pra ti e o vídeo junto já tá no feed.",4.5);
+ sfx("cash");buzz([30,40,30,40,60]);
+}
+function tokEndPartner(){
+ var t=tokEnsure(),d=tokDealOf("me");
+ if(!d)return;
+ var parceiro=tokPartnerOf("me");
+ t.deals=t.deals.filter(function(x){return x!==d;});
+ saveGame();renderTok();
+ showCoachHint("🤝 Parceria com <b>"+escHtml(tokName(parceiro))+
+  "</b> encerrada. Agora tu pode propor pra outro nome.",3.4);
+ sfx("good");
+}
+/* caixa de parceria no perfil: a tua, a dele com outro, ou a
+   proposta com chance e motivo — nada escondido do jogador */
+function tokDealHtml(id){
+ var t=tokEnsure(),d=tokDealOf(id);
+ if(d){
+  var parceiro=tokPartnerOf(id);
+  var html="<div class='tokDeal'><b>🤝 Parceria fechada</b>"+
+   "<p>"+escHtml(tokName(id))+" × <b>"+escHtml(tokName(parceiro))+
+   "</b> · apoio de <b>"+escHtml(d.brand)+"</b> · desde "+
+   tokWhen(d.at)+"</p>"+
+   "<p class='tokDealWhy'>Vídeo junto, treino junto e seguidor "+
+   "dos dois lados. O anúncio tá no feed.</p>";
+  if(id==="me")
+   html+="<div class='tokDealBtns'>"+
+    "<button class='tokDealBtn' type='button' data-tokpost='parceria'>"+
+    "🎬 Postar vídeo com "+escHtml(tokName(parceiro))+"</button>"+
+    "<button class='tokDealBtn alt' type='button' data-tokenddeal>"+
+    "Encerrar parceria</button></div>";
+  return html+"</div>";
+ }
+ if(id==="me"){
+  var sp=G.sponsor&&typeof SPONSORS!=="undefined"?
+   SPONSORS.filter(function(x){return x.id===G.sponsor;})[0]:null;
+  return "<div class='tokDeal'><b>🤝 Sem parceria ainda</b>"+
+   "<p>Entra na conta de um lutador bom (ou de um criador grande) "+
+   "e propõe parceria. Ele olha teus seguidores, tua fama e teu "+
+   "histórico antes de aceitar.</p>"+
+   "<p class='tokDealWhy'>"+(sp?"Patrocínio ativo: <b>"+
+    escHtml(sp.label)+"</b> — vídeo da marca sai depois das lutas.":
+    "Sem patrocínio ativo: fecha um em <b>Contratos</b> que a marca "+
+    "apoia tua parceria e paga melhor.")+"</p></div>";
+ }
+ var s=tokPartnerScore(id);
+ var cd=t.dealCd[id]||0,espera=cd>Date.now();
+ var meuDeal=tokDealOf("me");
+ return "<div class='tokDeal'><b>🤝 Parceria com "+escHtml(tokName(id))+"</b>"+
+  "<p>Chance dele aceitar hoje: <b>"+s.score+"%</b> · ele tem "+
+  tokFmt(tokFol(id))+" seguidores, tu tem "+tokFmt(tokFol("me"))+".</p>"+
+  "<div class='tokChance'><i style='width:"+s.score+"%'></i></div>"+
+  "<p class='tokDealWhy'>"+s.why.map(escHtml).join(" · ")+".</p>"+
+  "<p class='tokDealWhy'>Fechando: vídeo junto na hora, marca da "+
+  "quebrada apoiando, grana de patrocínio e seguidor dos dois lados.</p>"+
+  "<div class='tokDealBtns'><button class='tokDealBtn' type='button' "+
+  "data-tokpropose='"+id+"'"+(espera||meuDeal?" disabled":"")+">"+
+  (meuDeal?"Tu já tem parceria com "+escHtml(tokName(tokPartnerOf("me"))):
+   espera?"Ele pediu um tempo… tenta daqui a pouco":
+   "🤝 Propor parceria pra "+escHtml(tokName(id)))+
+  "</button></div></div>";
 }
 /* ===== desenho animado do vídeo (gerado na hora, no canvas) ===== */
 function tokRR(c,x,y,w,h,r){
@@ -27656,7 +28656,7 @@ function tokCaptionSeg(v,t){
   if(pos<=acc)return parts[i].trim();}
  return parts[parts.length-1].trim();
 }
-function tokDraw(c,v,t){
+function tokDraw2D(c,v,t){
  var W=360,H=450;
  c.clearRect(0,0,W,H);
  var cfgA=tokCfg(v.a!=null?v.a:v.au);
@@ -27793,6 +28793,128 @@ function tokDraw(c,v,t){
    c.strokeStyle="#f4c48a";c.lineWidth=6;c.lineCap="round";
    c.beginPath();c.moveTo(hx,hy+34);c.lineTo(hx,hy);c.stroke();
    c.fillStyle="#f4c48a";c.beginPath();c.arc(hx,hy-4,7,0,7);c.fill();}
+ }else if(ty==="arquibancada"){
+  /* gravado da grade: luta ao fundo, mãos da torcida na frente,
+     moldura de celular filmando */
+  tokArena(c,t,false);
+  tokFigure(c,138,398,1.18,1,cfgA,{t:t,punch:punch,
+   kick:/chute|joelhada/.test(v.kind)?punch:0,
+   kickHigh:v.kind==="chuteCabeca"});
+  tokFigure(c,238,398,1.18,-1,cfgB,{t:t,ph:2.4,
+   punch:Math.max(0,Math.sin(ph*Math.PI*2+2.6))*.7});
+  if(punch>.8)tokBurst(c,206,262,30,t);
+  for(var hnd2=0;hnd2<9;hnd2++){
+   var hx2=18+hnd2*41,hy2=408+Math.sin(t*8+hnd2*1.7)*10;
+   c.strokeStyle="#8a5a33";c.lineWidth=9;c.lineCap="round";
+   c.beginPath();c.moveTo(hx2,452);c.lineTo(hx2,hy2);c.stroke();
+   c.fillStyle="#f4c48a";c.beginPath();c.arc(hx2,hy2-5,9,0,7);c.fill();}
+  c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=3;
+  [[18,58],[342,58],[18,352],[342,352]].forEach(function(p){
+   var sx=p[0]<180?1:-1,sy=p[1]<200?1:-1;
+   c.beginPath();c.moveTo(p[0]+sx*26,p[1]);c.lineTo(p[0],p[1]);
+   c.lineTo(p[0],p[1]+sy*26);c.stroke();});
+  c.fillStyle="#ff4757";c.beginPath();
+  c.arc(316,76,7+Math.sin(t*6)*1.6,0,7);c.fill();
+  c.fillStyle="#fff";c.font="900 13px system-ui";c.textAlign="left";
+  c.fillText("REC",328,81);
+  tokStamp(c,"EU TAVA LÁ! 📣",150,150,-.07,"#7dd8ff",.85);
+ }else if(ty==="perdeu"){
+  /* quem perdeu: celular na mão vendo o replay, cara de sono */
+  var g3=c.createLinearGradient(0,0,0,H);
+  g3.addColorStop(0,"#1d2440");g3.addColorStop(1,"#0d0d22");
+  c.fillStyle=g3;c.fillRect(0,0,W,H);
+  c.fillStyle="#ffd23e";c.font="900 26px system-ui";c.textAlign="left";
+  c.fillText("Z",292+Math.sin(t*2)*6,110-Math.sin(t*2)*8);
+  c.font="900 19px system-ui";
+  c.fillText("z",318+Math.sin(t*2+1)*5,84-Math.sin(t*2+1)*6);
+  /* tela do celular com a luta dentro */
+  c.fillStyle="#0b0b1e";tokRR(c,96,86,168,252,20);c.fill();
+  c.strokeStyle="#8a5cff";c.lineWidth=4;c.stroke();
+  c.save();tokRR(c,104,94,152,236,14);c.clip();
+  c.translate(104,94);c.scale(152/360,236/450);
+  tokArena(c,t,false);
+  tokFigure(c,128,402,1.32,1,cfgA,{t:t,punch:punch});
+  tokFigure(c,244,402,1.32,-1,cfgB,{t:t,ph:2.4,down:ph>.62});
+  c.restore();
+  c.fillStyle="#fff";c.font="900 13px system-ui";c.textAlign="center";
+  c.fillText("▶ REPLAY PRA QUEM PERDEU",180,360);
+  tokFigure(c,64,438,1.05,1,tokCfg(v.au),
+   {t:t,shirt:0x232946,point:true});
+  tokStamp(c,"PERDI A LUTA 😴",196,64,-.05,"#ffd23e",.8);
+ }else if(ty==="hater"){
+  /* hater falando pra câmera, luta acontecendo atrás */
+  tokArena(c,t,true);
+  tokFigure(c,262,404,1.05,1,cfgA,{t:t,punch:punch});
+  tokFigure(c,322,404,1.05,-1,cfgB,{t:t,ph:2.4});
+  tokFigure(c,112,436,1.55,1,tokCfg(v.au),
+   {t:t,shirt:0x141414,point:true});
+  c.fillStyle="rgba(255,255,255,.95)";tokRR(c,128,120,214,64,16);c.fill();
+  c.beginPath();c.moveTo(150,182);c.lineTo(128,208);c.lineTo(176,184);
+  c.closePath();c.fill();
+  c.fillStyle="#17100a";c.font="900 16px system-ui";c.textAlign="center";
+  tokWrap(c,"NÃO FOI TUDO ISSO, NÃO!",235,146,196,20,2);
+  tokStamp(c,"SEM FILTRO 😤",104,84,-.08,"#ff4757",.78);
+ }else if(ty==="edit"){
+  /* edit de fã: luta com zoom, tira de filme nas bordas */
+  tokArena(c,t,false);
+  var zoom2=1.05+Math.max(0,Math.sin(ph*Math.PI))*.22;
+  c.save();c.translate(180,330);c.scale(zoom2,zoom2);
+  c.translate(-180,-330);
+  tokFigure(c,128,402,1.32,1,cfgA,{t:t,punch:punch,
+   kick:/chute|joelhada/.test(v.kind)?punch:0,
+   kickHigh:v.kind==="chuteCabeca"});
+  tokFigure(c,244,402,1.32,-1,cfgB,{t:t,ph:2.4,down:ph>.62});
+  if(punch>.8&&ph<=.62)tokBurst(c,214,258,36,t);
+  c.restore();
+  c.fillStyle="rgba(5,5,16,.92)";
+  c.fillRect(0,52,26,330);c.fillRect(334,52,26,330);
+  c.fillStyle="rgba(255,255,255,.8)";
+  for(var f2=0;f2<9;f2++){
+   tokRR(c,6,64+f2*36,14,20,3);c.fill();
+   tokRR(c,340,64+f2*36,14,20,3);c.fill();}
+  if(ph>.62)tokStamp(c,"CÂMERA LENTA 🎞️",180,168,-.06,"#b78cff",.9);
+  else tokStamp(c,"EDIT DE FÃ 🔥",180,150,-.06,"#ffd23e",.9);
+ }else if(ty==="opiniao"){
+  /* debate da rua: placar de opinião + quem opina apontando */
+  c.fillStyle="#241a3d";c.fillRect(0,0,W,H);
+  c.strokeStyle="rgba(255,255,255,.3)";c.lineWidth=3;
+  tokRR(c,18,66,324,238,16);c.stroke();
+  c.fillStyle="#fff";c.font="900 21px system-ui";c.textAlign="center";
+  c.fillText("🗣️ QUEM LEVA A REVANCHE?",180,104);
+  var pctA=42+Math.round(tokRnd(v.seed)*24);
+  var wA=272*pctA/100*Math.min(1,.3+t*.5);
+  c.textAlign="left";c.font="900 17px system-ui";c.fillStyle="#ff7b8a";
+  c.fillText(tokName(v.a!=null?v.a:v.au)+" · "+pctA+"%",40,150);
+  c.fillStyle="#ff4757";tokRR(c,40,160,Math.max(20,wA),20,9);c.fill();
+  c.fillStyle="#7dd8ff";
+  c.fillText(tokName(v.b)+" · "+(100-pctA)+"%",40,216);
+  c.fillStyle="#38c8ff";
+  tokRR(c,40,226,Math.max(20,272-wA),20,9);c.fill();
+  c.fillStyle="#cfc9f2";c.font="800 14px system-ui";c.textAlign="center";
+  c.fillText("vota nos comentários 👇",180,282);
+  tokFigure(c,180,446,1.05,1,tokCfg(v.au),
+   {t:t,shirt:0x1c2c4c,point:true});
+ }else if(ty==="parceria"||ty==="patrocinio"){
+  /* dupla lado a lado pra câmera, marca apoiando no banner */
+  tokArena(c,t,true);
+  tokFigure(c,128,424,1.42,1,cfgA,{t:t,punch:.25});
+  tokFigure(c,238,424,1.42,-1,cfgB,{t:t,ph:2});
+  /* aperto de mão no meio */
+  c.strokeStyle="#f4c48a";c.lineWidth=10;c.lineCap="round";
+  c.beginPath();c.moveTo(158,318);c.lineTo(183,336);c.stroke();
+  c.beginPath();c.moveTo(208,318);c.lineTo(183,336);c.stroke();
+  c.fillStyle="#ffd23e";c.beginPath();c.arc(183,338,12,0,7);c.fill();
+  c.fillStyle="#fff";c.font="900 19px system-ui";c.textAlign="center";
+  c.fillText(tokName(v.a!=null?v.a:v.au).toUpperCase(),104,96);
+  c.fillText(tokName(v.b).toUpperCase(),262,96);
+  tokStamp(c,ty==="parceria"?"PARCERIA FECHADA 🤝":"PATROCÍNIO NOVO 💰",
+   180,150,-.04,"#ffd23e",.88);
+  if(v.brand){
+   c.fillStyle="#c21835";tokRR(c,42,188,276,42,12);c.fill();
+   c.strokeStyle="#ffd23e";c.lineWidth=2.5;c.stroke();
+   c.fillStyle="#fff";c.font="900 16px system-ui";
+   tokWrap(c,"APOIO: "+v.brand.toUpperCase(),180,214,258,19,1);
+  }
  }else if(ty==="humor"){
   tokArena(c,t,false);
   var duck=Math.max(0,Math.sin(ph*Math.PI*2));
@@ -27815,8 +28937,8 @@ function tokDraw(c,v,t){
   if(ty==="corte"&&ph>.62)
    tokStamp(c,/KO|Finaliza/.test(v.method||"")?"APAGOU!":"AMASSOU!",
     180,172,-.12,"#ff4757",1.05);
-  if(ty==="reagindo"){
-   /* janela do streamer + chat */
+  if(ty==="reagindo"||ty==="fanreacao"){
+   /* janela de quem reage + chat do povo */
    c.fillStyle="rgba(8,8,24,.88)";tokRR(c,14,286,128,118,16);c.fill();
    c.strokeStyle="#8a5cff";c.lineWidth=3;c.stroke();
    var scfg=tokCfg(v.au);
@@ -27836,7 +28958,7 @@ function tokDraw(c,v,t){
    c.beginPath();c.ellipse(78,356,7,9,0,0,7);c.fill();
    c.fillStyle="#ff4757";tokRR(c,24,378,52,18,9);c.fill();
    c.fillStyle="#fff";c.font="900 11px system-ui";c.textAlign="center";
-   c.fillText("● AO VIVO",50,391);
+   c.fillText(ty==="fanreacao"?"● REAGINDO":"● AO VIVO",50,391);
    var chat=["MEU DEUS 😱","AMASSOU!","REPLAY!!","🔥🔥🔥","não acredito"];
    c.textAlign="left";c.font="800 12px system-ui";
    chat.forEach(function(m,i){
@@ -27862,13 +28984,505 @@ function tokDraw(c,v,t){
  c.fillStyle="rgba(255,255,255,.25)";c.fillRect(0,446,W,4);
  c.fillStyle="#ff4757";c.fillRect(0,446,W*((t%11)/11),4);
 }
+/* ===== vídeo do RingueTok em 3D de verdade =====
+   Nada de desenho pronto: o vídeo é renderizado na hora com o
+   MESMO lutador 3D da luta (modelo + animação mocap do jogo),
+   dentro do octógono com grade, torcida e luz de arena. Um
+   renderizador escondido desenha a cena e o card mostra o
+   quadro; tocando, ele anima quadro a quadro igual à luta. */
+var TOK3D={ready:false,failed:false,cache:{},order:[],lastT:0,lastId:null};
+function tokCfg3D(id){
+ if(id==="me")return playerCfg();
+ var per=tokPerson(id);
+ if(per)return {gender:per.female?"f":"m",skin:per.skin,hair:per.hair,
+  hairStyle:per.female?"bun":"fade",beard:"none",tattoo:"none",build:.96,
+  shorts:per.shorts,gloves:per.gloves,word:"QUEBRADA",noGloves:true,
+  shirt:per.shorts};
+ var o=OPPONENTS[id]||OPPONENTS[0];
+ return Object.assign({},o,{word:o.name.toUpperCase()});
+}
+function tok3DInit(){
+ if(TOK3D.ready)return true;
+ if(TOK3D.failed||typeof window==="undefined"||!window.THREE)return false;
+ try{
+  var cv=document.createElement("canvas");cv.width=360;cv.height=450;
+  var renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,
+   preserveDrawingBuffer:true});
+  renderer.setSize(360,450,false);
+  renderer.setPixelRatio(1);
+  if(renderer.outputColorSpace!==undefined&&THREE.SRGBColorSpace)
+   renderer.outputColorSpace=THREE.SRGBColorSpace;
+  var scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x141a3d);
+  scene.fog=new THREE.Fog(0x141a3d,9,20);
+  var camera=new THREE.PerspectiveCamera(42,360/450,.1,60);
+  scene.add(new THREE.HemisphereLight(0xdfe8ff,0x33241a,.95));
+  var key=new THREE.DirectionalLight(0xfff1d6,2.4);
+  key.position.set(3.5,6,4.5);scene.add(key);
+  var rimR=new THREE.PointLight(0xff4757,18,14);
+  rimR.position.set(-4.5,3.2,-2.5);scene.add(rimR);
+  var rimB=new THREE.PointLight(0x38c8ff,16,14);
+  rimB.position.set(4.5,3,-2.5);scene.add(rimB);
+  TOK3D.key=key;TOK3D.rimR=rimR;TOK3D.rimB=rimB;
+  /* fundo da arena: degradê + faixas de luz */
+  var bgCv=document.createElement("canvas");bgCv.width=512;bgCv.height=512;
+  var bg=bgCv.getContext("2d");
+  var grd=bg.createLinearGradient(0,0,0,512);
+  grd.addColorStop(0,"#232a5e");grd.addColorStop(.55,"#1d1140");
+  grd.addColorStop(1,"#0b0b1e");bg.fillStyle=grd;bg.fillRect(0,0,512,512);
+  bg.fillStyle="rgba(255,210,62,.13)";
+  for(var i=0;i<5;i++){bg.beginPath();
+   bg.moveTo(60+i*100,0);bg.lineTo(110+i*100,0);
+   bg.lineTo(190+i*80,512);bg.lineTo(30+i*80,512);bg.closePath();bg.fill();}
+  var bgMesh=new THREE.Mesh(new THREE.PlaneGeometry(26,15),
+   new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bgCv)}));
+  bgMesh.position.set(0,4.4,-7.5);scene.add(bgMesh);
+  /* torcida: pontinhos coloridos na arquibancada, igual à arena */
+  var crowdN=900,crowdPos=new Float32Array(crowdN*3),
+   crowdCol=new Float32Array(crowdN*3);
+  var palette=[[1,.82,.24],[1,.48,.54],[.49,.85,1],[.96,.95,1],[.22,.88,.55]];
+  for(var ci=0;ci<crowdN;ci++){
+   var ang=Math.PI*(.08+Math.random()*.84); /* só atrás */
+   var rad=5.6+Math.random()*2.6;
+   crowdPos[ci*3]=Math.cos(ang)*rad;
+   crowdPos[ci*3+1]=1.1+Math.random()*2.7;
+   crowdPos[ci*3+2]=-Math.sin(ang)*rad*.72-1.2;
+   var pc=palette[ci%palette.length];
+   crowdCol[ci*3]=pc[0];crowdCol[ci*3+1]=pc[1];crowdCol[ci*3+2]=pc[2];
+  }
+  var crowdGeo=new THREE.BufferGeometry();
+  crowdGeo.setAttribute("position",new THREE.BufferAttribute(crowdPos,3));
+  crowdGeo.setAttribute("color",new THREE.BufferAttribute(crowdCol,3));
+  var crowd=new THREE.Points(crowdGeo,new THREE.PointsMaterial({
+   size:.085,vertexColors:true,transparent:true,opacity:.85}));
+  scene.add(crowd);TOK3D.crowd=crowd;
+  /* octógono com a marca da quebrada no chão */
+  var flCv=document.createElement("canvas");flCv.width=512;flCv.height=512;
+  var fl=flCv.getContext("2d");
+  fl.fillStyle="#2b2f4a";fl.fillRect(0,0,512,512);
+  fl.strokeStyle="rgba(255,255,255,.2)";fl.lineWidth=5;
+  fl.beginPath();fl.arc(256,256,150,0,7);fl.stroke();
+  fl.strokeStyle="#ffd23e";fl.lineWidth=10;
+  fl.beginPath();fl.arc(256,256,232,0,7);fl.stroke();
+  fl.fillStyle="rgba(255,210,62,.92)";
+  fl.font="900 40px system-ui,sans-serif";fl.textAlign="center";
+  fl.fillText("RINGUE",256,238);fl.fillText("DA QUEBRADA",256,286);
+  var floor=new THREE.Mesh(
+   new THREE.CylinderGeometry(3.25,3.35,.16,8),
+   new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(flCv),
+    roughness:.85}));
+  floor.rotation.y=Math.PI/8;floor.position.y=-.08;scene.add(floor);
+  var apron=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.6,.05,32),
+   new THREE.MeshStandardMaterial({color:0x171233,roughness:.95}));
+  apron.position.y=-.17;scene.add(apron);
+  /* grade atrás dos lutadores */
+  var fence=new THREE.Mesh(
+   new THREE.CylinderGeometry(3.22,3.22,1.75,8,11,true,
+    Math.PI*.62,Math.PI*.76),
+   new THREE.MeshBasicMaterial({color:0xbdcdf5,wireframe:true,
+    transparent:true,opacity:.16,side:THREE.DoubleSide}));
+  fence.rotation.y=Math.PI/8;fence.position.y=.95;scene.add(fence);
+  /* sem barra na frente: ela cruzava a cara dos lutadores */
+  /* saco de pancada do treino */
+  var bag=new THREE.Group();
+  var bagMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.85,6,14),
+   new THREE.MeshStandardMaterial({color:0x8f1226,roughness:.65}));
+  bagMesh.position.y=1.05;bag.add(bagMesh);
+  var bagTop=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.22,14),
+   new THREE.MeshStandardMaterial({color:0xc21835,roughness:.6}));
+  bagTop.position.y=1.62;bag.add(bagTop);
+  var chain=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.1,6),
+   new THREE.MeshStandardMaterial({color:0xcfc9f2,roughness:.4}));
+  chain.position.y=2.25;bag.add(chain);
+  bag.position.set(1.0,0,-.35);bag.scale.set(.82,.82,.82);bag.visible=false;scene.add(bag);
+  TOK3D.bag=bag;
+  /* quadro de análise/ranking/opinião e banner de marca */
+  var boardCv=document.createElement("canvas");
+  boardCv.width=512;boardCv.height=320;
+  TOK3D.boardCv=boardCv;
+  var boardTex=new THREE.CanvasTexture(boardCv);
+  TOK3D.boardTex=boardTex;
+  var board=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.25),
+   new THREE.MeshBasicMaterial({map:boardTex,transparent:true}));
+  board.position.set(0,2.5,-3.6);board.scale.set(.92,.92,1);board.visible=false;scene.add(board);
+  TOK3D.board=board;
+  TOK3D.shadows=[0,1,2].map(function(){
+   var sh=new THREE.Mesh(new THREE.CircleGeometry(.42,20),
+    new THREE.MeshBasicMaterial({color:0x000000,transparent:true,
+     opacity:.38,depthWrite:false}));
+   sh.rotation.x=-Math.PI/2;sh.position.y=.012;sh.visible=false;
+   scene.add(sh);return sh;});
+  TOK3D.renderer=renderer;TOK3D.scene=scene;TOK3D.camera=camera;
+  TOK3D.canvas=cv;TOK3D.ready=true;
+  return true;
+ }catch(e){
+  TOK3D.failed=true;
+  if(window.console)console.warn("RingueTok 3D indisponível, desenho assume",e);
+  return false;
+ }
+}
+function tok3DFighter(id){
+ var key=String(id)+"|"+(typeof MOCAP!=="undefined"&&MOCAP.ready?1:0)+
+  "|"+(typeof FEM!=="undefined"&&FEM.ready?1:0)+
+  (id==="me"?"|"+JSON.stringify(G.look||{}):"");
+ if(TOK3D.cache[key])return TOK3D.cache[key];
+ var cfg=tokCfg3D(id);
+ var built=makeModel(cfg);
+ var f={isPlayer:id==="me",cfg:cfg,model:built.model,anim:built.anim,
+  pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,
+  attack:null,atkT:0,tellT:0,tellMax:1,feintArmed:false,feintPullT:0,
+  feintPullKind:null,duckT:0,guard:true,guardH:"alta",hurtT:0,hurtDir:1,
+  down:false,koT:0,fallLX:0,fallLZ:0,speedNow:0,walkPhase:0,jumpY:0,
+  grapKind:null,parryT:0,guardBreakT:0,limpT:0,limpPow:0,_reporter:false};
+ built.model.root.visible=false;
+ TOK3D.scene.add(built.model.root);
+ var slot={f:f,key:key};
+ TOK3D.cache[key]=slot;TOK3D.order.push(key);
+ while(TOK3D.order.length>9){
+  var old=TOK3D.order.shift(),os=TOK3D.cache[old];
+  if(os){TOK3D.scene.remove(os.f.model.root);delete TOK3D.cache[old];}
+ }
+ return slot;
+}
+function tok3DClip(slot,name,dt){
+ /* clip direto (vitória da parceria) sem passar pela luta */
+ var f=slot.f;
+ f.model.root.position.copy(f.pos);f.model.root.rotation.y=f.yaw;
+ if(!f.anim)return;
+ var an=f.anim;
+ an.names.forEach(function(n){
+  var on=n===name||(name==="victory"&&n==="idle")?.0:0;
+  an.weights[n]=n===name?1:0;
+  an.actions[n].enabled=an.weights[n]>.001;
+  an.actions[n].setEffectiveWeight(an.weights[n]);
+ });
+ if(an.actions[name]&&slot._clip!==name){
+  slot._clip=name;an.actions[name].reset();an.actions[name].play();
+ }
+ an.mixer.update(Math.max(0,dt));
+}
+function tok3DBoard(v){
+ var c=TOK3D.boardCv.getContext("2d");
+ c.clearRect(0,0,512,320);
+ c.fillStyle="rgba(10,16,36,.94)";
+ tokRR(c,6,6,500,308,22);c.fill();
+ c.strokeStyle="#ffd23e";c.lineWidth=5;c.stroke();
+ c.textAlign="center";c.fillStyle="#fff";
+ if(v.ty==="cinturao"){
+  c.font="900 54px system-ui,sans-serif";
+  c.fillText("🏆",256,105);
+  c.fillStyle="#ffd23e";c.font="900 42px system-ui,sans-serif";
+  c.fillText("CINTURÃO DA QUEBRADA",256,175);
+  c.fillStyle="#fff";c.font="900 32px system-ui,sans-serif";
+  c.fillText(tokName(v.a!=null?v.a:v.au).toUpperCase(),256,238);
+  c.fillStyle="#cfc9f2";c.font="800 24px system-ui,sans-serif";
+  c.fillText("quem desafia agora?",256,282);
+ }else if(v.ty==="parceria"||v.ty==="patrocinio"){
+  c.font="900 34px system-ui,sans-serif";
+  c.fillText(v.ty==="parceria"?"🤝 PARCERIA FECHADA":"💰 PATROCÍNIO",256,74);
+  c.fillStyle="#ffd23e";c.font="900 40px system-ui,sans-serif";
+  tokWrap(c,(v.brand||"QUEBRADA").toUpperCase(),256,150,460,44,2);
+  c.fillStyle="#cfc9f2";c.font="800 25px system-ui,sans-serif";
+  c.fillText("apoia "+tokName(v.a!=null?v.a:v.au),256,252);
+ }else if(v.ty==="ranking"){
+  c.font="900 34px system-ui,sans-serif";
+  c.fillText("🏆 RANKING DA QUEBRADA",256,58);
+  var ids=["me"].concat(OPPONENTS.map(function(o,i){return i;}))
+   .sort(function(x,y){return tokFol(y)-tokFol(x);}).slice(0,4);
+  var max=tokFol(ids[0])||1;
+  ids.forEach(function(id,i){
+   var y=104+i*52;
+   c.textAlign="left";c.font="900 25px system-ui,sans-serif";
+   c.fillStyle=i===0?"#ffd23e":"#fff";
+   c.fillText((i+1)+"º "+tokName(id),34,y);
+   c.fillStyle=id==="me"?"#ff4757":"#37e08b";
+   tokRR(c,34,y+10,Math.max(30,300*tokFol(id)/max),15,7);c.fill();
+   c.fillStyle="#cfc9f2";c.font="800 21px system-ui,sans-serif";
+   c.fillText(tokFmt(tokFol(id)),348,y+24);
+  });
+ }else{
+  c.font="900 33px system-ui,sans-serif";
+  c.fillText(v.ty==="opiniao"?"🗣️ QUEM LEVA A REVANCHE?":"📊 ANÁLISE DA LUTA",256,60);
+  var pct=42+Math.round(tokRnd(v.seed)*24);
+  c.textAlign="left";c.font="900 27px system-ui,sans-serif";
+  c.fillStyle="#ff7b8a";
+  c.fillText(tokName(v.a!=null?v.a:v.au)+" · "+pct+"%",36,122);
+  c.fillStyle="#ff4757";tokRR(c,36,134,440*pct/100,24,11);c.fill();
+  c.fillStyle="#7dd8ff";
+  c.fillText(tokName(v.b)+" · "+(100-pct)+"%",36,206);
+  c.fillStyle="#38c8ff";tokRR(c,36,218,440*(100-pct)/100,24,11);c.fill();
+  c.textAlign="center";c.fillStyle="#cfc9f2";
+  c.font="800 23px system-ui,sans-serif";
+  c.fillText("vota nos comentários 👇",256,288);
+ }
+ TOK3D.boardTex.needsUpdate=true;
+}
+function tok3DScene(v,t,dt){
+ var ty=v.ty;
+ var aId=v.a!=null?v.a:v.au;
+ var bId=v.b!=null?v.b:(v.au==="me"?0:"me");
+ var A=tok3DFighter(aId),B=tok3DFighter(bId);
+ var C=tokPerson(v.au)?tok3DFighter(v.au):
+  ty==="entrevista"?tok3DFighter("p7"):null;
+ Object.keys(TOK3D.cache).forEach(function(k){
+  TOK3D.cache[k].f.model.root.visible=false;});
+ var fa=A.f,fb=B.f;
+ fa.model.root.visible=true;fb.model.root.visible=true;
+ if(C)C.f.model.root.visible=true;
+ TOK3D.bag.visible=ty==="treino";
+ TOK3D.board.visible=["ranking","analise","opiniao","parceria",
+  "patrocinio","cinturao"].indexOf(ty)>=0;
+ if(TOK3D.board.visible)tok3DBoard(v);
+ TOK3D.crowd.position.y=Math.sin(t*5)*.035;
+ TOK3D.crowd.material.size=ty==="torcida"||ty==="arquibancada"?.11:.085;
+ var warm=ty==="treino"||ty==="bastidores"||ty==="parceria"||
+  ty==="patrocinio"||ty==="desafio";
+ TOK3D.scene.background.set(warm?0x2a140f:ty==="perdeu"?0x101a38:0x141a3d);
+ TOK3D.key.intensity=ty==="perdeu"?1.7:2.4;
+ /* roteiro da cena: quem ataca, quem defende, quem cai */
+ var tt=t%6,cycle=1.7,ct=t%cycle;
+ var dur=(ATTACKS[v.kind]||ATTACKS.direto).dur;
+ function reset(f){f.attack=null;f.atkT=0;f.duckT=0;f.down=false;
+  f.koT=0;f.hurtT=0;f.guard=true;f.speedNow=0;f.vel.set(0,0,0);
+  f.grapKind=null;f.tellT=0;}
+ reset(fa);reset(fb);if(C)reset(C.f);
+ var solo=["treino","bastidores","rotina","desafio","torcida",
+  "ranking","entrada","cinturao","corrida"].indexOf(ty)>=0;
+ var dupla=ty==="parceria"||ty==="patrocinio";
+ fa.pos.set(solo?-.25:dupla?-.62:-.78,0,dupla?.35:0);
+ fb.pos.set(dupla?.62:.78,0,dupla?.35:0);
+ fa.yaw=solo?.55:dupla?.28:1.22;
+ fb.yaw=dupla?-.28:-1.22;
+ if(solo&&ty!=="treino")fb.model.root.visible=false;
+ if(ty==="treino"){
+  fa.pos.set(-.15,0,.15);fa.yaw=1.15;
+  fb.model.root.visible=false;
+  TOK3D.bag.rotation.z=Math.sin(t*3.2)*.1;
+  if(ct<dur){fa.attack=v.kind;fa.atkT=ct;}
+ }else if(dupla){
+  fa.guard=false;fb.guard=false;
+ }else if(ty==="encarada"||ty==="pesagem"){
+  fa.pos.set(-.52,0,.45);fb.pos.set(.52,0,.45);
+  fa.yaw=1.38;fb.yaw=-1.38;
+ }else if(ty==="ensinando"){
+  fb.pos.set(.85,0,0);
+  if(ct<dur+.55){fa.attack=v.kind;fa.atkT=Math.min(ct,dur);}
+ }else if(ty==="rotina"||ty==="corrida"){
+  fa.pos.set(Math.sin(t*.9)*.8,0,.3);fa.yaw=1.35;
+  fa.speedNow=2.6;fa.guard=false;
+ }else if(ty==="torcida"||ty==="entrada"){
+  fa.pos.set(Math.sin(t*.7)*.35,0,.9-Math.abs(Math.sin(t*.45))*.9);
+  fa.yaw=.25;fa.speedNow=1.35;fa.guard=false;
+ }else if(solo){
+  if(ty==="desafio"){fa.pos.set(0,0,.5);fa.yaw=.18;}
+ }else{
+  /* luta: A bate no ritmo, B defende/esquiva; no corte, B cai */
+  var slow=ty==="edit"?.55:1;
+  var atkT=ct*slow;
+  if(ty==="corte"&&tt>3.5){
+   fb.down=true;fb.koT=Math.min(1.2,tt-3.5);fb.fallLZ=1;
+   fa.guard=false;
+  }else if(atkT<dur){
+   fa.attack=v.kind;fa.atkT=atkT;
+   if(ty==="humor")fb.duckT=.4;
+   else if(atkT>(ATTACKS[v.kind].hit||.2))fb.hurtT=.22;
+  }else if(ct>cycle-.45){
+   fb.attack="jab";fb.atkT=ct-(cycle-.45);
+  }
+  if(ty==="hater"||ty==="perdeu"){
+   fa.pos.z=-.75;fb.pos.z=-.75;
+  }
+ }
+ if(C){
+  var fc=C.f;
+  fc.guard=false;
+  if(ty==="entrevista"){fc.pos.set(1.05,0,1.15);fc.yaw=-.55;
+   fa.pos.set(-.45,0,.55);fa.yaw=.5;fa.guard=false;
+   fb.model.root.visible=false;}
+  else if(ty==="hater"){fc.pos.set(-.95,0,1.55);fc.yaw=.35;}
+  else if(ty==="perdeu"){fc.pos.set(1.15,0,1.5);fc.yaw=-.3;}
+  else if(ty==="opiniao"){fc.pos.set(0,0,1.35);fc.yaw=.1;
+   fa.pos.set(-1.15,0,-.5);fb.pos.set(1.15,0,-.5);}
+  else{fc.pos.set(-1.3,0,1.45);fc.yaw=.45;
+   fc.speedNow=Math.abs(Math.sin(t*4))*.7;}
+ }
+ /* câmera de transmissão, perto igual à luta */
+ var cam=TOK3D.camera;
+ var cx=0,cy=2.05,cz=6.1,lx=0,ly=.98;
+ if(ty==="encarada"){cy=1.8;cz=4.4;ly=1.2;}
+ else if(ty==="arquibancada"){cy=2.9;cz=7.4;ly=.92;}
+ else if(dupla){cy=1.95;cz=5.6;ly=1.05;}
+ else if(solo){cy=2.0;cz=5.5;}
+ else if(ty==="edit"){cz=6.1-Math.max(0,Math.sin(tt/6*Math.PI))*1.2;}
+ else if(ty==="hater"||ty==="fanreacao"||ty==="reagindo"){cx=.25;cz=6.4;}
+ cam.position.set(cx+Math.sin(t*.55)*.16,cy,cz);
+ cam.lookAt(lx,ly,0);
+ /* pose do jogo mesmo: mocap ou procedural, igual à luta */
+ if(ty==="cinturao"&&fa.anim)tok3DClip(A,"victory",dt);
+ else if(dupla&&fa.anim){tok3DClip(A,"victory",dt);tok3DClip(B,"guard",dt);}
+ else{
+  poseFighter(fa,t,dt);
+  if(fb.model.root.visible)poseFighter(fb,t,dt);
+ }
+ if(C){
+  if(C.f.anim&&(ty==="fanreacao"||ty==="reagindo"))
+   tok3DClip(C,"victory",dt);
+  else poseFighter(C.f,t,dt);
+ }
+ [fa,fb,C?C.f:null].forEach(function(f,i){
+  var sh=TOK3D.shadows[i];if(!sh)return;
+  sh.visible=!!f&&f.model.root.visible;
+  if(f)sh.position.set(f.pos.x,.012,f.pos.z);
+ });
+ if(!TOK3D.noRender)TOK3D.renderer.render(TOK3D.scene,cam);
+ return TOK3D.canvas;
+}
+function tokDrawOverlay(c,v,t){
+ var ty=v.ty,ph=(t%6)/6;
+ c.fillStyle="rgba(8,8,24,.72)";tokRR(c,12,12,168,32,16);c.fill();
+ c.fillStyle="#ffd23e";c.font="900 13px system-ui";c.textAlign="left";
+ c.fillText(TOK_TYPES[ty].icon+" "+TOK_TYPES[ty].label.toUpperCase(),22,33);
+ c.fillStyle="rgba(8,8,24,.6)";tokRR(c,242,12,106,32,16);c.fill();
+ c.fillStyle="#fff";c.textAlign="center";c.font="900 13px system-ui";
+ c.fillText("▶ "+tokFmt(v.views),295,33);
+ if(ty==="corte"&&ph>.6)
+  tokStamp(c,/KO|Finaliza/.test(v.method||"")?"APAGOU!":"AMASSOU!",
+   180,150,-.1,"#ff4757",1.05);
+ else if(ty==="desafio")tokStamp(c,"ACEITA?",180,140,-.05,"#ff4757",1.05);
+ else if(ty==="pesagem")tokStamp(c,"BATEU O PESO ⚖️",180,120,-.04,"#7dd8ff",.85);
+ else if(ty==="entrada")tokStamp(c,"CHEGOU! 🔥",180,120,-.05,"#ffd23e",.95);
+ else if(ty==="cinturao")tokStamp(c,"CAMPEÃO! 🏆",180,120,-.05,"#ffd23e",.95);
+ else if(ty==="entrevista")tokStamp(c,"FALOU TUDO 🎤",150,110,-.04,"#7dd8ff",.8);
+ else if(ty==="arquibancada"){
+  tokStamp(c,"EU TAVA LÁ! 📣",150,140,-.06,"#7dd8ff",.85);
+  c.fillStyle="#ff4757";c.beginPath();
+  c.arc(306,66,7+Math.sin(t*6)*1.6,0,7);c.fill();
+  c.fillStyle="#fff";c.font="900 13px system-ui";c.textAlign="left";
+  c.fillText("REC",318,71);
+ }
+ else if(ty==="perdeu")tokStamp(c,"PERDI A LUTA 😴",180,120,-.04,"#ffd23e",.85);
+ else if(ty==="hater")tokStamp(c,"SEM FILTRO 😤",104,84,-.07,"#ff4757",.75);
+ else if(ty==="edit")
+  tokStamp(c,ph>.6?"CÂMERA LENTA 🎞️":"EDIT DE FÃ 🔥",180,140,-.05,"#b78cff",.9);
+ else if(ty==="humor"&&Math.sin(ph*Math.PI*2)>.75)
+  tokStamp(c,"ESCAPOU! 😂",180,150,-.09,"#7dd8ff",.95);
+ else if(ty==="treino")
+  tokStamp(c,"REP "+(1+Math.floor(t*1.6)%30),86,150,-.05,"#37e08b",.8);
+ else if(ty==="ensinando"){
+  var steps=["1 · GUARDA ALTA","2 · GIRA O QUADRIL","3 · VOLTA PRA GUARDA"];
+  tokStamp(c,steps[Math.floor(ph*3)%3],180,140,0,"#ffd23e",.78);
+ }
+ if(ty==="fanreacao"||ty==="reagindo"){
+  var chat=["MEU DEUS 😱","AMASSOU!","REPLAY!!","🔥🔥🔥","não acredito"];
+  c.textAlign="left";c.font="800 12px system-ui";
+  chat.forEach(function(m,i){
+   var cy2=250+((i*24+Math.floor(t*22))%104);
+   c.fillStyle="rgba(8,8,24,.72)";tokRR(c,252,cy2-14,96,20,9);c.fill();
+   c.fillStyle="#fff";c.fillText(m,260,cy2);});
+ }
+ var seg=tokCaptionSeg(v,t);
+ c.fillStyle="rgba(5,5,18,.8)";tokRR(c,12,382,336,56,14);c.fill();
+ c.fillStyle="#fff";c.font="800 15px system-ui";c.textAlign="center";
+ tokWrap(c,seg,180,406,312,19,2);
+ c.fillStyle="rgba(255,255,255,.25)";c.fillRect(0,446,360,4);
+ c.fillStyle="#ff4757";c.fillRect(0,446,360*((t%11)/11),4);
+}
+function tokDraw(c,v,t){
+ /* vídeo 3D do jogo; desenho antigo só se o aparelho não tiver
+    WebGL (aí é melhor que tela preta) */
+ if(tok3DInit()){
+  try{
+   var dt=TOK3D.lastId===v.id?
+    Math.min(.05,Math.max(0,t-TOK3D.lastT)):1/30;
+   if(TOK3D.lastId!==v.id){
+    /* capa: simula os quadros até o momento do golpe pra pose
+       nascer no meio da ação, não parado no começo */
+    TOK3D.noRender=true;
+    for(var s=Math.max(0,t-1.25);s<t;s+=.07)
+     tok3DScene(v,s,.07);
+    TOK3D.noRender=false;
+   }
+   var frame=tok3DScene(v,t,dt||1/30);
+   TOK3D.lastId=v.id;TOK3D.lastT=t;
+   c.clearRect(0,0,360,450);
+   c.drawImage(frame,0,0,360,450);
+   tokDrawOverlay(c,v,t);
+   return;
+  }catch(e){
+   TOK3D.failed=true;
+   if(window.console)console.warn("RingueTok 3D falhou no quadro",e);
+  }
+ }
+ tokDraw2D(c,v,t);
+}
+/* foto de perfil em 3D: o rosto do lutador renderizado com o
+   modelo do jogo, igual rede social de verdade — nada de letra
+   em círculo. Gera uma vez por conta e fica em memória. */
+var tokPortraitCache={};
+function tok3DPortrait(id){
+ if(tokPortraitCache[id])return tokPortraitCache[id];
+ if(!tok3DInit())return null;
+ try{
+  var slot=tok3DFighter(id),f=slot.f;
+  Object.keys(TOK3D.cache).forEach(function(k){
+   TOK3D.cache[k].f.model.root.visible=false;});
+  f.model.root.visible=true;
+  TOK3D.bag.visible=false;TOK3D.board.visible=false;
+  f.pos.set(0,0,.4);f.yaw=.32;f.guard=true;f.attack=null;
+  f.down=false;f.duckT=0;f.hurtT=0;f.speedNow=0;f.vel.set(0,0,0);
+  TOK3D.scene.background.set(0x1d1140);
+  var cam=TOK3D.camera;
+  cam.position.set(.25,1.62,2.75);cam.lookAt(0,1.28,0);
+  TOK3D.noRender=true;
+  for(var s=0;s<.9;s+=.07)poseFighter(f,s,.07);
+  TOK3D.noRender=false;
+  TOK3D.shadows.forEach(function(sh){sh.visible=false;});
+  TOK3D.renderer.render(TOK3D.scene,cam);
+  var tmp=document.createElement("canvas");
+  tmp.width=240;tmp.height=240;
+  var tc=tmp.getContext("2d");
+  tc.drawImage(TOK3D.canvas,60,6,240,240,0,0,240,240);
+  var url=tmp.toDataURL("image/png");
+  tokPortraitCache[id]=url;
+  TOK3D.lastId=null;
+  return url;
+ }catch(e){
+  if(window.console)console.warn("retrato 3D falhou",e);
+  return null;
+ }
+}
+function tokFillPortraits(box){
+ /* preenche as fotos 3D uma por vez, sem travar a abertura */
+ var els=Array.prototype.slice.call(
+  box.querySelectorAll("[data-tokav]")).filter(function(el){
+   return !el.querySelector("img");});
+ if(!els.length)return;
+ var i=0;
+ var passo=function(){
+  if(i>=els.length)return;
+  var el=els[i++];
+  if(el.isConnected){
+   var id=el.getAttribute("data-tokav");
+   var url=tokPortraitCache[id]||tok3DPortrait(
+    id==="me"||tokPerson(id)?id:+id);
+   if(url)el.innerHTML="<img src='"+url+"' alt='' "+
+    "style='width:100%;height:100%;object-fit:cover;border-radius:50%'>";
+  }
+  requestAnimationFrame(passo);
+ };
+ requestAnimationFrame(passo);
+}
 /* ===== tela do RingueTok ===== */
 function tokAvatar(id,size){
  var cfg=tokCfg(id);
- return "<span class='tokAv' style='width:"+size+"px;height:"+size+
-  "px;font-size:"+Math.round(size*.44)+"px;background:radial-gradient(circle at 36% 30%,"+
+ var foto=tokPortraitCache[id];
+ return "<span class='tokAv' data-tokav='"+id+"' style='width:"+size+
+  "px;height:"+size+"px;font-size:"+Math.round(size*.44)+
+  "px;overflow:hidden;background:radial-gradient(circle at 36% 30%,"+
   tokHex(cfg.gloves)+","+tokHex(cfg.shorts)+" 78%)'>"+
-  escHtml(tokName(id).charAt(0))+"</span>";
+  (foto?"<img src='"+foto+"' alt='' style='width:100%;height:100%;"+
+   "object-fit:cover;border-radius:50%'>":
+   escHtml(tokName(id).charAt(0)))+"</span>";
 }
 function tokFollowBtn(id){
  if(id==="me")return "";
@@ -27883,9 +29497,18 @@ function tokCard(v){
   "<div class='tokCardHead'>"+
   "<button class='tokWho' type='button' data-tokprofile='"+v.au+"'>"+
   tokAvatar(v.au,42)+"<span><b>"+escHtml(tokFull(v.au))+
-  (tokVerified(v.au)?" <span class='tokVer'>✔</span>":"")+"</b>"+
+  (tokVerified(v.au)?" <span class='tokVer'>✔</span>":"")+
+  tokRoleHtml(v.au)+"</b>"+
   "<small>"+escHtml(tokHandle(v.au))+" · "+tokWhen(v.at)+" · "+
-  tokFmt(tokFol(v.au))+" seguidores</small></span></button>"+
+  tokFmt(tokFol(v.au))+" seguidores"+
+  (v.tag&&v.tag.indexOf("me")>=0&&v.au!=="me"?
+   " · 📌 marcou você":"")+
+  (v.tag&&v.tag.indexOf("me")>=0&&v.au!=="me"&&v.tag.length>1?
+   " e "+tokName(v.tag.filter(function(x){
+   return x!=="me"&&x!==v.au;})[0]||v.tag[0]):"")+
+  (tokPartnerOf(v.au)!=null?" · 🤝 parceria com "+
+   escHtml(tokName(tokPartnerOf(v.au))):"")+
+  "</small></span></button>"+
   tokFollowBtn(v.au)+"</div>"+
   "<div class='tokStage' data-tokstage='"+v.id+"'>"+
   "<canvas width='360' height='450' data-tokcanvas='"+v.id+
@@ -27901,13 +29524,32 @@ function tokCard(v){
   "<button type='button' data-tokcomments='"+v.id+"'>💬 "+v.cm.length+"</button>"+
   "<button type='button' data-toksave='"+v.id+"' class='"+(saved?"on":"")+
   "'>"+(saved?"🔖 Salvo":"🔖 Salvar")+"</button>"+
-  "<button type='button' data-tokexport='"+v.id+"'>⬇ Exportar vídeo</button>"+
+
   "</div>"+
   "<div class='tokStatus' data-tokstatus='"+v.id+"'></div>";
+ if(!open&&v.cm.length){
+  var top=v.cm[0];
+  html+="<button class='tokTopCm' type='button' data-tokcomments='"+v.id+"'>"+
+   "💬 <b>"+escHtml(top.who)+"</b> "+escHtml(top.text)+
+   " <span style='color:#8f89b8'>· ver os "+v.cm.length+
+   " comentários do povo</span></button>";
+ }
  if(open){
   html+="<div class='tokComments' data-tokcmlist='"+v.id+"'>"+
    v.cm.map(function(cm){
-    return "<div><b>"+escHtml(cm.who)+":</b> "+escHtml(cm.text)+"</div>";
+    var cores=["#c21835","#1479b8","#128c4b","#8a5cff","#f5a623","#ff5d8f"];
+    var soma=0;for(var i=0;i<cm.who.length;i++)soma+=cm.who.charCodeAt(i);
+    return "<div class='tokCm'><span class='tokCmAv' style='background:"+
+     cores[soma%cores.length]+"'>"+
+     escHtml(cm.who.replace("@","").charAt(0).toUpperCase())+"</span>"+
+     "<div class='tokCmBody'><b>"+escHtml(cm.who)+"</b>"+
+     (cm.tag?" <span class='tokRole seguidor'>"+escHtml(cm.tag)+"</span>":"")+
+     "<div>"+escHtml(cm.text)+"</div>"+
+     "<div class='tokCmMeta'><span>❤️ "+tokFmt(cm.lk||0)+"</span>"+
+     (cm.me?"<span>teu comentário</span>":
+      "<button type='button' data-tokreply='"+v.id+"' data-who='"+
+      escHtml(cm.who)+"'>Responder</button>")+
+     "</div></div></div>";
    }).join("")+"</div>"+
    "<div class='tokCommentRow'><input type='text' maxlength='140' "+
    "placeholder='Comenta aí, quebrada…' data-tokinput='"+v.id+"'>"+
@@ -27939,6 +29581,7 @@ function tokProfileHtml(id){
  var likes=mine.reduce(function(s,v){return s+v.likes;},0)+
   Math.round(tokFol(id)*.9);
  var following=id==="me"?Object.keys(t.following).length:
+  tokPerson(id)?90+((parseInt(String(id).slice(1),10)*53)%420):
   40+((+id*37)%180);
  var hist=(t.hist[id]||[]).slice();
  if(hist.length<2)hist=[Math.round(tokFol(id)*.92),tokFol(id)];
@@ -27951,7 +29594,8 @@ function tokProfileHtml(id){
   "<div class='tokProfile'>"+
   "<div class='tokProfileTop'>"+tokAvatar(id,76)+
   "<div><div class='tokProfileName'>"+escHtml(tokFull(id))+
-  (tokVerified(id)?" <span class='tokVer'>✔</span>":"")+"</div>"+
+  (tokVerified(id)?" <span class='tokVer'>✔</span>":"")+
+  tokRoleHtml(id)+"</div>"+
   "<div class='tokHandle'>"+escHtml(tokHandle(id))+"</div>"+
   "<div class='tokBio'>"+escHtml(tokBio(id))+"</div></div></div>"+
   "<div class='tokStats'>"+
@@ -27966,11 +29610,15 @@ function tokProfileHtml(id){
  if(id==="me"){
   html+="<button class='tokPostBtn' type='button' data-tokpostopen>"+
    "🎬 Postar vídeo na minha conta</button>"+tokPostMenuHtml();
+ }else if(tokPerson(id)){
+  html+="<div class='tokProfileBtns'>"+tokFollowBtn(id)+"</div>";
  }else{
   html+="<div class='tokProfileBtns'>"+tokFollowBtn(id)+
    "<button class='tokGhostBtn' type='button' data-tokchat='"+id+
    "'>💬 Mandar mensagem</button></div>";
  }
+ html+=tokDealHtml(id);
+ if(id==="me")html+=tokTierHtml();
  html+="</div><div class='tokGridTitle'>Vídeos de "+escHtml(tokName(id))+"</div>";
  if(!mine.length)
   html+="<p class='chatHint'>Nenhum vídeo ainda. Daqui a pouco "+
@@ -27982,26 +29630,150 @@ function tokProfileHtml(id){
  }).join("")+"</div>";
  return html;
 }
+/* ===== estúdio: TU cria teu vídeo, falando o que quiser =====
+   Nada de exportar pra fora: o vídeo nasce e vive no RingueTok.
+   Reagir à tua luta, chamar pro X1, falar que alguém é ruim,
+   anunciar parceria — tu escreve a fala e o vídeo sai com ela,
+   e o povo (e o alvo) responde de acordo com o que tu falou. */
+var TOK_STUDIO=[
+ {id:"reagir",ty:"reagindo",label:"🎧 Reagir à minha luta",target:true,
+  hint:"Escolhe de quem foi a luta e fala o que tu viu nela.",
+  ideas:["Olha esse momento aqui, eu vi o golpe vindo e saí no tempo certo.",
+   "Nessa parte eu quase caí, mas a cabeça tava firme.",
+   "Repara na minha guarda aqui. É assim que se defende."]},
+ {id:"x1",ty:"desafio",label:"🔥 Chamar pro X1",target:true,
+  hint:"Chama quem tu quiser. Se ele aceitar, o povo fica sabendo.",
+  ideas:["X1 comigo, sem correr. Marca o dia que eu apareço.",
+   "Tu fala muito. Quero ver falar com a grade fechada.",
+   "Vem pro X1 que eu te mostro quem manda na quebrada."]},
+ {id:"falar",ty:"fala",label:"🗣️ Falar de alguém",target:true,
+  hint:"Fala o que tu pensa dele. Ele vai responder nos comentários.",
+  ideas:["Esse aí é ruim demais, não aguenta dois rounds comigo.",
+   "Respeito o cara, mas na grade eu passo por cima.",
+   "Ele treina bonito no vídeo, quero ver na luta de verdade."]},
+ {id:"parceria",ty:"parceria",label:"🤝 Anunciar parceria",target:false,
+  hint:"Anuncia tua parceria ou patrocínio do teu jeito.",
+  ideas:["Fechamos! Agora é nós dois e a marca junto.",
+   "Parceria nova na quebrada, segura que vem coisa boa.",
+   "Quem acredita no trabalho aparece. Obrigado pela confiança."]},
+ {id:"treino",ty:"treino",label:"🏋️ Meu treino",target:false,
+  hint:"Mostra o treino e fala como tá a preparação.",
+  ideas:["Treino de hoje pago. O próximo que se cuide.",
+   "Saco pesado, mão leve. Tamo chegando.",
+   "Quem quer cinturão acorda cedo."]},
+ {id:"livre",ty:"fala",label:"🎙️ Falar livre pra câmera",target:false,
+  hint:"Fala qualquer coisa pra quebrada. O vídeo é teu.",
+  ideas:["Passando pra falar com vocês que me seguem.",
+   "A quebrada vai me ver no topo, anota aí.",
+   "Hoje eu acordei com vontade de lutar com todo mundo."]}
+];
+function tokStudioState(){
+ if(!tokView.studio)
+  tokView.studio={kind:"reagir",target:null,text:""};
+ var st=tokView.studio;
+ if(st.target==null){try{st.target=currentOppId();}catch(e){st.target=0;}}
+ return st;
+}
+function tokStudioKind(){
+ var st=tokStudioState();
+ return TOK_STUDIO.filter(function(k){return k.id===st.kind;})[0]||
+  TOK_STUDIO[0];
+}
 function tokPostMenuHtml(){
  if(!tokView.postOpen)return "";
- var opts=[["treino","🏋️ Treino pesado"],["ensinando","🥊 Ensinando meu golpe"],
-  ["desafio","🔥 Desafiar o próximo rival"],["bastidores","🎒 Bastidores"],
-  ["torcida","📣 Agradecer a torcida"],["humor","😂 Momento engraçado"]];
- return "<div class='tokPostMenu'>"+opts.map(function(o){
-  return "<button type='button' data-tokpost='"+o[0]+"'>"+o[1]+"</button>";
- }).join("")+"</div>";
+ var st=tokStudioState(),k=tokStudioKind();
+ var parceiro=tokPartnerOf("me");
+ var html="<div class='tokStudio'><div class='tokStudioTop'>🎬 Estúdio RingueTok"+
+  "<small>tu cria, tu fala, tu posta — tudo dentro do jogo</small></div>"+
+  "<div class='tokStudioKinds'>"+TOK_STUDIO.map(function(o){
+   var dis=o.id==="parceria"&&parceiro==null&&!G.sponsor;
+   return "<button type='button' data-tokstudio='"+o.id+"'"+
+    (o.id===st.kind?" class='on'":"")+(dis?" disabled":"")+">"+
+    o.label+"</button>";}).join("")+"</div>"+
+  "<p class='tokStudioHint'>"+k.hint+"</p>";
+ if(k.target){
+  html+="<div class='tokStudioTargets'>"+OPPONENTS.map(function(o,i){
+   return "<button type='button' data-toktarget='"+i+"'"+
+    (i===st.target?" class='on'":"")+">"+escHtml(o.name)+"</button>";
+  }).join("")+"</div>";
+ }
+ html+="<textarea class='tokStudioText' rows='3' maxlength='220' "+
+  "placeholder='O que tu vai falar no vídeo? Escreve do teu jeito…' "+
+  "data-tokstudiotext>"+escHtml(st.text)+"</textarea>"+
+  "<div class='tokStudioIdeas'><small>Sem ideia? Toca numa:</small>"+
+  k.ideas.map(function(tx,i){
+   return "<button type='button' data-tokidea='"+i+"'>“"+escHtml(tx)+"”</button>";
+  }).join("")+"</div>"+
+  "<button class='tokStudioPost' type='button' data-tokstudiopost>"+
+  "📣 Postar meu vídeo</button></div>";
+ return html;
+}
+function tokStudioPost(){
+ var st=tokStudioState(),k=tokStudioKind();
+ var text=(st.text||"").trim();
+ if(!text){
+  showCoachHint("Escreve o que tu vai <b>falar no vídeo</b> — ou toca numa ideia pronta.",2.6);
+  return;
+ }
+ var t=tokEnsure();tokTick();
+ var parceiro=tokPartnerOf("me"),brand="";
+ var ty=k.ty,b=st.target;
+ if(k.id==="parceria"){
+  if(parceiro!=null){ty="parceria";b=parceiro;
+   brand=(tokDealOf("me")||{}).brand||"";}
+  else{ty="patrocinio";b=st.target;
+   if(G.sponsor&&typeof SPONSORS!=="undefined"){
+    var sp=SPONSORS.filter(function(x){return x.id===G.sponsor;})[0];
+    if(sp)brand=sp.label;}}
+ }
+ var kind="direto";
+ try{var gs=ghostStyle(G.ghost);if(gs&&gs.fav)kind=gs.fav;}catch(e){}
+ var alvoNome=k.target?tokName(st.target):"";
+ var ti=k.id==="x1"?"X1 com "+alvoNome+"? Aceita? 🔥":
+  k.id==="falar"?"Recado pra "+alvoNome+" 🗣️":
+  k.id==="reagir"?"Reagindo à luta com "+alvoNome+" 🎧":
+  k.id==="parceria"?"Parceria anunciada 🤝":
+  k.id==="treino"?"Meu treino de hoje 🏋️":"Falando pra quebrada 🎙️";
+ var v=tokGen("me",ty,{a:"me",b:b,kind:kind,brand:brand,
+  tag:k.target?[st.target]:(parceiro!=null&&k.id==="parceria"?[parceiro]:null),
+  custom:{ti:ti,cap:text,nar:text}});
+ /* o alvo responde de acordo com o que tu falou */
+ if(k.target){
+  var resp=tokSmartReply(text,v,st.target);
+  v.cm.unshift({who:tokHandle(st.target),text:resp,
+   tag:"🎯 FOI CHAMADO",lk:80+Math.floor(Math.random()*400)});
+  if(k.id==="x1"&&Math.random()<.55)
+   v.cm.unshift({who:tokHandle(st.target),
+    text:"Aceito o X1. Depois não chora nos comentários.",
+    tag:"🔥 ACEITOU O X1",lk:200+Math.floor(Math.random()*600)});
+ }
+ var spice=/ruim|medo|corre|x1|aceita|fraco|vergonha/i.test(text)?1.6:1;
+ var gain=Math.round((140+tokFol("me")*.012+Math.random()*420)*spice+
+  (k.target?tokFol(st.target)*.008:0));
+ t.fol.me=tokFol("me")+gain;t.gain.me=(t.gain.me||0)+gain;
+ G.fame+=spice>1?2:1;G.posts++;
+ tokView.mode="feed";tokView.tab="foryou";tokView.focus=v.id;
+ tokView.postOpen=false;st.text="";
+ saveGame();renderTok();renderPhoneHome();
+ showCoachHint("🎬 Teu vídeo tá no <b>RingueTok</b>! +"+
+  gain.toLocaleString("pt-BR")+" seguidores chegando"+
+  (k.target?" — e <b>"+escHtml(alvoNome)+"</b> já respondeu nos comentários.":"."),3.4);
+ sfx("good");buzz([20,30,20]);
 }
 function tokAccountsHtml(){
  var t=tokEnsure(),q=(tokView.search||"").toLowerCase();
  var ids=["me"].concat(OPPONENTS.map(function(o,i){return i;}))
+  .concat(TOK_PEOPLE.map(function(p,i){return tokPersonId(i);}))
   .sort(function(x,y){return tokFol(y)-tokFol(x);});
  if(q)ids=ids.filter(function(id){
-  return (tokName(id)+" "+tokNick(id)).toLowerCase().indexOf(q)>=0;});
+  return (tokName(id)+" "+tokNick(id)+" "+tokHandle(id)+" "+
+   (tokPerson(id)?tokPerson(id).roleTxt:"")).toLowerCase().indexOf(q)>=0;});
  var html="<button class='pBack' type='button' data-tokback>‹ RingueTok</button>"+
-  "<div class='pAppTitle'>👥 Contas dos lutadores</div>"+
-  "<p class='chatHint'>Entra na conta de cada um, vê os <b>seguidores subindo</b>, "+
-  "os vídeos que eles postam e segue quem tu quiser.</p>"+
-  "<input class='tokSearch' type='text' placeholder='Procurar lutador…' "+
+  "<div class='pAppTitle'>👥 Contas da quebrada</div>"+
+  "<p class='chatHint'>Lutador, <b>fã, hater, seguidor</b>, quem viu ao vivo "+
+  "e quem perdeu a luta: entra na conta de cada um, vê os <b>seguidores "+
+  "subindo</b>, os vídeos, as <b>parcerias</b> e segue quem tu quiser.</p>"+
+  "<input class='tokSearch' type='text' placeholder='Procurar lutador, fã, hater…' "+
   "value='"+escHtml(tokView.search||"")+"' data-toksearch>"+
   "<div class='tokAccounts'>";
  html+=ids.slice(0,80).map(function(id){
@@ -28010,10 +29782,13 @@ function tokAccountsHtml(){
    "<button class='tokWho' type='button' data-tokprofile='"+id+"'>"+
    tokAvatar(id,46)+"<span><b>"+escHtml(tokFull(id))+
    (tokVerified(id)?" <span class='tokVer'>✔</span>":"")+
-   (id==="me"?" <span class='tokYou'>TU</span>":"")+"</b>"+
+   (id==="me"?" <span class='tokYou'>TU</span>":"")+tokRoleHtml(id)+"</b>"+
    "<small>"+escHtml(tokHandle(id))+" · <b data-tokfol='"+id+"'>"+
    tokFmt(tokFol(id))+"</b> seguidores"+
    (gain>0?" · <span class='tokGain'>+"+tokFmt(gain)+" 📈</span>":"")+
+   (tokPartnerOf(id)!=null?"<br><span class='tokPartnerChip'>🤝 parceria com "+
+    escHtml(tokName(tokPartnerOf(id)))+" · "+
+    escHtml(tokDealOf(id).brand)+"</span>":"")+
    "</small></span></button>"+tokFollowBtn(id)+"</div>";
  }).join("");
  return html+"</div>";
@@ -28023,11 +29798,11 @@ function renderTok(){
  var t=tokEnsure();tokTick();
  var unseen=t.unseen||0;
  var html="<div class='tokHead'><div class='tokBrand'>"+
-  "<span class='tokLogo'>🥊</span><div><b>RingueTok</b>"+
-  "<small>o TikTok da luta · vídeos gerados na hora pelo jogo</small></div></div>"+
+  "<span class='tokLogo'>"+TOK_ICON_SVG+"</span><div><b>RingueTok</b>"+
+  "<small>o TikTok da luta · lutador, fã, hater e a quebrada inteira</small></div></div>"+
   "<button class='tokMeBtn' type='button' data-tokprofile='me'>"+
   tokAvatar("me",40)+"<small>Minha conta<br><b>"+tokFmt(tokFol("me"))+
-  "</b> seguidores</small></button></div>";
+  "</b> seguidores</small></button></div>"+tokOfferHtml();
  if(tokView.mode==="profile"){
   html+=tokProfileHtml(tokView.profile);
  }else if(tokView.mode==="accounts"){
@@ -28035,7 +29810,7 @@ function renderTok(){
  }else{
   html+="<div class='tokTabs'>"+
    "<button type='button' data-toktab='foryou' class='"+
-   (tokView.tab==="foryou"?"on":"")+"'>Para você</button>"+
+   (tokView.tab==="foryou"?"on":"")+"'>🔥 Para você</button>"+
    "<button type='button' data-toktab='following' class='"+
    (tokView.tab==="following"?"on":"")+"'>Seguindo</button>"+
    "<button type='button' data-tokaccounts>👥 Contas</button>"+
@@ -28057,24 +29832,99 @@ function renderTok(){
   if(list.length>tokView.limit)
    html+="<button class='ghostBtn' type='button' data-tokmore "+
     "style='width:100%;margin-top:12px'>Carregar mais vídeos</button>";
-  html+="<p class='tokFoot'>Os lutadores postam ao longo do tempo: "+
-   "corte da luta, streamer reagindo, aula de golpe, treino, encarada, "+
-   "bastidores, torcida, análise e mais. Luta de verdade que o corte "+
-   "da tua luta entra aqui na hora.</p>";
+  html+="<p class='tokFoot'>Não é só lutador que posta: <b>fã reagindo, "+
+   "hater falando, quem viu da arquibancada, quem perdeu a luta, edit "+
+   "de fã e opinião da rua</b> entram no feed com o visual da luta — e "+
+   "os seguidores comentam se gostaram ou não. Parceria e patrocínio "+
+   "também aparecem aqui: propõe pra um lutador bom no perfil dele e "+
+   "vê as parcerias dos outros nas Contas.</p>";
  }
  box.innerHTML=html;
  tokBind(box);
- /* capa de cada vídeo: um quadro do desenho animado */
+ /* capa de cada vídeo: quadro 3D da luta, gerado um por vez
+    pra abertura do celular não travar; capa pronta fica em
+    memória e volta na hora nas próximas aberturas */
+ var capas=[];
  Array.prototype.forEach.call(
   box.querySelectorAll("[data-tokcanvas]"),function(cv){
    var v=tokVideoById(+cv.getAttribute("data-tokcanvas"));
    if(!v)return;
    var c=cv.getContext("2d");
    c.save();c.scale(cv.width/360,cv.height/450);
-   tokDraw(c,v,.45+(v.seed%20)/40);c.restore();
+   var cache=tokCoverCache[v.id];
+   if(cache){c.drawImage(cache,0,0,360,450);c.restore();return;}
+   var g=c.createLinearGradient(0,0,0,450);
+   g.addColorStop(0,"#232a5e");g.addColorStop(1,"#0b0b1e");
+   c.fillStyle=g;c.fillRect(0,0,360,450);
+   c.fillStyle="#ffd23e";c.font="900 17px system-ui";
+   c.textAlign="center";
+   c.fillText(TOK_TYPES[v.ty].icon+" "+TOK_TYPES[v.ty].label,180,215);
+   c.fillStyle="#cfc9f2";c.font="800 13px system-ui";
+   c.fillText("gerando o vídeo 3D…",180,242);
+   c.restore();
+   capas.push([cv,v]);
   });
+ var secTok=$("pSec-tok");
+ if(capas.length&&secTok&&secTok.classList.contains("on")){
+  /* capa só do que tá perto da tela: gerar 3D de vídeo que
+     ninguém tá vendo só pesa o celular */
+  var desenhaUma=function(cv,v){
+   if(!cv.isConnected||tokCoverCache[v.id])return;
+   var c=cv.getContext("2d");
+   c.save();c.scale(cv.width/360,cv.height/450);
+   tokDraw(c,v,2.35+(v.seed%20)/40);c.restore();
+   try{
+    var img=new Image();img.src=cv.toDataURL("image/png");
+    tokCoverCache[v.id]=img;
+   }catch(e){}
+  };
+  if(window.IntersectionObserver){
+   var fila=[],gerando=false;
+   var processa=function(){
+    var item=fila.shift();
+    if(!item){gerando=false;return;}
+    desenhaUma(item[0],item[1]);
+    requestAnimationFrame(processa);
+   };
+   var io=new IntersectionObserver(function(entradas){
+    entradas.forEach(function(en){
+     if(!en.isIntersecting)return;
+     io.unobserve(en.target);
+     var v=tokVideoById(+en.target.getAttribute("data-tokcanvas"));
+     if(v){fila.push([en.target,v]);
+      if(!gerando){gerando=true;requestAnimationFrame(processa);}}
+    });
+   },{rootMargin:"420px"});
+   capas.forEach(function(item){io.observe(item[0]);});
+  }else{
+   capas.slice(0,4).forEach(function(item,i){
+    setTimeout(function(){desenhaUma(item[0],item[1]);},i*60);});
+  }
+ }
  var badge=$("tokBadge");
  if(badge)badge.textContent=unseen?unseen+" novos":"";
+ tokFillPortraits(box);
+ /* o número de seguidores sobe na frente dos teus olhos */
+ Array.prototype.forEach.call(
+  box.querySelectorAll("[data-tokfol]"),function(el){
+   var id=el.getAttribute("data-tokfol");
+   var alvo=tokFol(id==="me"||tokPerson(id)?id:+id);
+   var ini=Math.round(alvo*.94),t0=performance.now();
+   var passo=function(now){
+    var p=Math.min(1,(now-t0)/750);
+    el.textContent=tokFmt(Math.round(ini+(alvo-ini)*p));
+    if(p<1&&el.isConnected)requestAnimationFrame(passo);
+   };
+   requestAnimationFrame(passo);
+  });
+ if(tokView.mode==="feed"&&typeof neuralFetch==="function"){
+  list.slice(0,3).forEach(function(v,i){
+   setTimeout(function(){
+    try{neuralFetch(speakClean(v.nar),tokVoiceFor(v),
+     tokExcFor(v)).catch(function(){});}catch(e){}
+   },900+i*700);
+  });
+ }
 }
 function tokVideoById(id){
  var vs=tokEnsure().videos;
@@ -28088,16 +29938,17 @@ function tokBind(box){
  }
  on("[data-toktab]",function(el){
   tokStopPlayer();tokView.tab=el.getAttribute("data-toktab");
-  tokView.focus=null;tokView.limit=12;sfx("good");renderTok();});
+  tokView.focus=null;tokView.limit=8;sfx("good");renderTok();});
  on("[data-tokaccounts]",function(){
   tokStopPlayer();tokView.mode="accounts";sfx("good");renderTok();});
  on("[data-tokback]",function(){
   tokStopPlayer();tokView.mode="feed";tokView.focus=null;
   sfx("good");renderTok();});
  on("[data-tokprofile]",function(el){
-  tokStopPlayer();
+  tokStopPlayer();tokView.postOpen=false;
   var id=el.getAttribute("data-tokprofile");
-  tokView.profile=id==="me"?"me":+id;tokView.mode="profile";
+  tokView.profile=id==="me"||tokPerson(id)?id:+id;
+  tokView.mode="profile";
   sfx("good");buzz(10);renderTok();
   var ph=document.querySelector(".phone");if(ph)ph.scrollTop=0;});
  on("[data-tokopen]",function(el){
@@ -28108,24 +29959,48 @@ function tokBind(box){
  on("[data-tokunfocus]",function(){
   tokStopPlayer();tokView.focus=null;renderTok();});
  on("[data-toknew]",function(){
-  tokStopPlayer();tokEnsure().unseen=0;tokView.limit=12;
+  tokStopPlayer();tokEnsure().unseen=0;tokView.limit=8;
   saveGame();renderTok();renderPhoneHome();});
  on("[data-tokmore]",function(){tokView.limit+=12;renderTok();});
  on("[data-tokpostopen]",function(){
   tokView.postOpen=!tokView.postOpen;sfx("good");renderTok();});
  on("[data-tokpost]",function(el){
   audio();tokPostMine(el.getAttribute("data-tokpost"));});
+ on("[data-tokoffer]",function(el){
+  audio();tokAnswerOffer(el.getAttribute("data-tokoffer")==="accept");});
+ on("[data-tokstudio]",function(el){
+  tokStudioState().kind=el.getAttribute("data-tokstudio");
+  sfx("good");renderTok();});
+ on("[data-toktarget]",function(el){
+  tokStudioState().target=+el.getAttribute("data-toktarget");
+  sfx("good");renderTok();});
+ on("[data-tokidea]",function(el){
+  tokStudioState().text=tokStudioKind().ideas[+el.getAttribute("data-tokidea")]||"";
+  sfx("good");renderTok();});
+ on("[data-tokstudiopost]",function(){audio();tokStudioPost();});
+ Array.prototype.forEach.call(
+  box.querySelectorAll("[data-tokstudiotext]"),function(el){
+   el.addEventListener("input",function(){
+    tokStudioState().text=el.value;});});
  on("[data-tokfollow]",function(el){
   var id=el.getAttribute("data-tokfollow"),t=tokEnsure();
   if(t.following[id])delete t.following[id];
   else{t.following[id]=true;
-   t.fol[id]=tokFol(+id)+1;}
+   t.fol[id]=tokFol(tokPerson(id)?id:+id)+1;}
   sfx("good");buzz(12);saveGame();
   Array.prototype.forEach.call(
    document.querySelectorAll("[data-tokfollow='"+id+"']"),
    function(b){b.classList.toggle("on",!!t.following[id]);
     b.textContent=t.following[id]?"Seguindo ✓":"Seguir +";});
  });
+ on("[data-tokpropose]",function(el){
+  var id=el.getAttribute("data-tokpropose");
+  audio();tokProposePartner(tokPerson(id)?id:+id);});
+ on("[data-tokenddeal]",function(){tokEndPartner();});
+ on("[data-tokreply]",function(el){
+  var id=el.getAttribute("data-tokreply");
+  var inp=box.querySelector("[data-tokinput='"+id+"']");
+  if(inp){inp.value=el.getAttribute("data-who")+" ";inp.focus();}});
  on("[data-tokchat]",function(el){
   var id=+el.getAttribute("data-tokchat");
   tokStopPlayer();
@@ -28156,8 +30031,7 @@ function tokBind(box){
   var id=el.getAttribute("data-tokcomments");
   tokView.commentOpen[id]=!tokView.commentOpen[id];
   renderTok();});
- on("[data-tokexport]",function(el){
-  audio();tokExport(+el.getAttribute("data-tokexport"),el);});
+
  on("[data-toksend]",function(el){
   tokSendComment(+el.getAttribute("data-toksend"));});
  Array.prototype.forEach.call(
@@ -28175,6 +30049,134 @@ function tokBind(box){
   if(s2){s2.focus();try{s2.setSelectionRange(pos,pos);}catch(e){}}
  });
 }
+/* comentário com inteligência: a resposta nasce do que a pessoa
+   falou de verdade. Ameaçou socar, a resposta é de quem foi
+   desafiado — não "obrigado pelo comentário". Elogiou, agradece.
+   Perguntou, responde a pergunta. Criticou, defende ou debate.
+   Cada papel (autor, fã, hater, seguidor) responde do seu jeito
+   e citando o assunto, pra não virar tudo igual com o tempo. */
+function tokSmartReply(text,v,quem){
+ var t=" "+String(text||"").toLowerCase()+" ";
+ var autor=quem==="autor";
+ var per=quem&&quem.handle?quem:null;
+ var hater=per&&per.role==="hater";
+ var fa=per&&(per.role==="fa"||per.role==="viu");
+ var A=v?tokName(v.a!=null?v.a:v.au):"o lutador";
+ var B=v?tokName(v.b):"o rival";
+ function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+ var trecho=String(text||"").trim().replace(/\s+/g," ").slice(0,42);
+ if(/socar|socando|te bater|vou bater|apanhar|quebrar tua|quebrar sua|te pegar|vou te pegar|vem pra grade|vem pra luta|te derrubar|nocautear|apagar tua luz/.test(t)){
+  if(autor)return pick([
+   "Vem então. Falar é fácil, quero ver sustentar isso na grade comigo. 😤",
+   "Anotado. Quando a grade fechar, tu vai lembrar desse comentário.",
+   "Coragem tu tem. Agora treina, porque eu não vou aliviar pra ti não.",
+   "Pode vir. Eu respeito quem desafia de frente — mas dentro da grade é outra conversa."]);
+  if(hater)return pick([
+   "Isso aí! Finalmente alguém falando a verdade aqui 😤",
+   "Quero ver ele aceitar esse desafio ou vai fingir que não viu? 👀"]);
+  if(fa)return pick([
+   "EITA! Chamou pra grade na frente de todo mundo 🔥🔥",
+   "Printado! Agora quero ver essa luta acontecer de verdade"]);
+  return pick([
+   "Rapaz, o comentário virou desafio oficial agora 👀",
+   "Isso aí vai render… a quebrada inteira viu, hein"]);
+ }
+ if(/obrigad|valeu|brigad|tmj|tamo junto/.test(t)){
+  if(autor)return pick([
+   "Tamo junto, quebrada! É por vocês que eu treino todo dia. 🙏",
+   "Eu que agradeço a torcida. Próximo vídeo vem ainda melhor."]);
+  return pick(["Tamo junto! A quebrada é família 🙏",
+   "É nós! Quem torce junto, comemora junto"]);
+ }
+ if(/parceria|patrocin|patrocínio|fechar comigo|trabalhar junto/.test(t)){
+  if(autor)return pick([
+   "Parceria é assunto sério: entra no meu perfil e propõe lá que eu olho teu tamanho. 🤝",
+   "Se a proposta for boa pros dois lados, a gente conversa. Mostra teu trabalho aí."]);
+  return pick([
+   "Essa parceria ia quebrar a internet, eu apoio 🤝",
+   "Fecha essa parceria logo que eu quero vídeo dos dois juntos!"]);
+ }
+ if(/revanche|luta de novo|de novo com|segunda luta|trilogia/.test(t)){
+  if(autor)return pick([
+   "Revanche eu aceito. Só assinar o contrato que a gente resolve na grade.",
+   "Pode marcar a revanche. Dessa vez eu fecho ainda mais cedo."]);
+  if(hater)return pick(["Na revanche a história muda, anota aí 😤"]);
+  return pick([
+   "Revanche de "+A+" × "+B+" eu assisto de pé na grade 🔥",
+   "Essa revanche tem que acontecer, a quebrada inteira quer"]);
+ }
+ if(/quando|que dia|que horas|próxima luta|proxima luta|vai lutar/.test(t)){
+  if(autor)return pick([
+   "Próxima luta tá sendo fechada. Fica de olho aqui que eu anuncio primeiro no RingueTok. 👀",
+   "Em breve. Tô em camp pesado e quando fechar o contrato eu posto aqui."]);
+  return pick([
+   "Também quero saber! Alguém avisa quando sair a data 👀",
+   "A próxima dele eu não perco por nada"]);
+ }
+ if(/quem ganha|quem leva|quem vence|aposta/.test(t)){
+  if(hater)return pick(["Pra mim "+B+" leva. Podem me cobrar depois 😤"]);
+  return pick([
+   "Eu aposto no "+A+", mas "+B+" não é bobo não. Luta dura.",
+   "Quem leva? No papel é o "+A+", mas grade não lê papel não 👀"]);
+ }
+ if(/ruim|fraco|lixo|não gostei|nao gostei|horrível|horrivel|vergonha|péssimo|pessimo/.test(t)){
+  if(autor)return pick([
+   "Não gostou? Assiste a luta inteira então e me fala onde eu errei. Eu melhoro com crítica de verdade.",
+   "Respeito tua opinião, mas meu trabalho fala por mim dentro da grade."]);
+  if(hater)return pick(["Finalmente alguém concorda comigo aqui 😤"]);
+  if(fa)return pick([
+   "Discordo totalmente, esse vídeo ficou bom demais 🔥",
+   "Tu assistiu o mesmo vídeo que eu? Porque eu achei brabo demais"]);
+  return pick(["Eu achei bom, mas cada um com sua opinião né"]);
+ }
+ if(/gostei|muito bom|top demais|brabo|incrível|incrivel|melhor vídeo|melhor video|nota 10|perfeito|amei|curti demais/.test(t)){
+  if(autor)return pick([
+   "Valeu demais! Comentário assim me faz treinar ainda mais pesado. 🔥",
+   "Obrigado, quebrada! O próximo vídeo vai ser ainda melhor, anota."]);
+  return pick([
+   "Gostei também! Esse vídeo merece viralizar 🔥",
+   "Nota 10 mesmo, assisti umas três vezes já"]);
+ }
+ if(/kkkk|kkk|haha|rsrs|engraçado|engracado|ri muito/.test(t)){
+  return pick(["KKKKK eu também ri alto aqui 😂😂",
+   "Esse momento é meme eterno da quebrada 😂"]);
+ }
+ if(/^\s*(oi|olá|ola|salve|e aí|e ai|fala aí|fala ai)\b/.test(t)){
+  if(autor)return pick(["Salve, quebrada! Chegou na hora certa, fica aí que vem vídeo novo. 🔥"]);
+  return pick(["Salve! Chegou no melhor perfil da quebrada 🔥",
+   "E aí! Já segue a conta que aqui só tem vídeo bom"]);
+ }
+ if(/\?/.test(t)){
+  if(autor)return pick([
+   "Boa pergunta. Resposta curta: tô trabalhando pra isso todo dia na academia.",
+   "Perguntou bem. No próximo vídeo eu mostro isso na prática, fica de olho."]);
+  return pick([
+   "Boa pergunta, também quero saber a resposta 👀",
+   "Isso aí só ele respondendo… marca ele aqui"]);
+ }
+ if(/treino|treinar|academia|saco de pancada/.test(t)){
+  if(autor)return pick([
+   "Treino é todo dia, sem desculpa. Aparece na academia que tu vê de perto. 🏋️"]);
+  return pick(["Esse treino aí não é pra qualquer um, respeito demais"]);
+ }
+ if(/cinturão|cinturao|campeão|campeao|título|titulo/.test(t)){
+  if(autor)return pick([
+   "O cinturão fica na quebrada. Quem quiser, que venha buscar na grade. 🏆"]);
+  return pick(["Cinturão merecido demais 🏆 quem desafia agora?"]);
+ }
+ /* padrão: responde citando o assunto que a pessoa trouxe */
+ if(autor)return pick([
+  "Li teu comentário sobre \""+trecho+"\" — valeu por acompanhar de verdade. 🔥",
+  "Boa, quebrada. Isso que tu falou faz sentido, vou levar pro treino.",
+  "Tamo junto! Continua comentando que eu leio tudo por aqui."]);
+ if(hater)return pick([
+  "Concordo com metade disso aí que tu falou 😤",
+  "Fala mais, quero ver sustentar essa opinião"]);
+ return pick([
+  "Isso aí que tu falou, \""+trecho+"\", eu concordo demais 🔥",
+  "Falou tudo! A quebrada pensa igualzinho",
+  "Boa! Comentário de quem entende de luta"]);
+}
 function tokSendComment(id){
  var v=tokVideoById(id);if(!v)return;
  var inp=document.querySelector("[data-tokinput='"+id+"']");
@@ -28183,17 +30185,27 @@ function tokSendComment(id){
  v.cm.push({who:G.fighterName||"Você",text:text,me:true});
  v.likes+=1+Math.floor(Math.random()*4);
  sfx("good");buzz(12);saveGame();renderTok();
+ /* quem responde é o povo e o autor — e respondendo o que tu
+    falou de verdade, não frase pronta igual pra todo mundo */
+ function povoResponde(){
+  var per=TOK_PEOPLE[Math.floor(Math.random()*TOK_PEOPLE.length)];
+  return tokCmOf(per,tokSmartReply(text,v,per),Math.random()*999);
+ }
  setTimeout(function(){
-  var replies=[
-   {who:tokName(v.au),text:"valeu pelo comentário, quebrada! 🔥"},
-   {who:"Molecada da academia",text:"falou tudo! 😤"},
-   {who:"Dupla da Quebrada 🎙",text:"comentário de quem entende de luta."},
-   {who:"Dona Cida",text:"esse menino é educado até no comentário. 🙏"}];
-  v.cm.push(replies[Math.floor(Math.random()*replies.length)]);
+  v.cm.push(Math.random()<.5?
+   {who:tokHandle(v.au),text:tokSmartReply(text,v,"autor"),
+    tag:"🎬 AUTOR DO VÍDEO",lk:30+Math.floor(Math.random()*220)}:
+   povoResponde());
   saveGame();
   var list=document.querySelector("[data-tokcmlist='"+id+"']");
   if(list)renderTok();
  },1100);
+ setTimeout(function(){
+  v.cm.push(povoResponde());
+  saveGame();
+  var list=document.querySelector("[data-tokcmlist='"+id+"']");
+  if(list)renderTok();
+ },2600);
 }
 /* ===== tocador + exportar o vídeo pra fora do jogo ===== */
 function tokStopPlayer(){
@@ -28207,6 +30219,24 @@ function tokStopPlayer(){
   if(window.speechSynthesis)
    try{speechSynthesis.cancel();}catch(e){}
  }
+}
+
+function tokVoiceFor(v){
+ var per=tokPerson(v.au);
+ if(per&&per.role==="hater")return "hater";
+ if(per&&per.female)return "criadora";
+ if(v.au!=="me"&&OPPONENTS[v.au]&&OPPONENTS[v.au].gender==="f")
+  return "criadora";
+ if(v.au==="me"&&typeof isFemaleFighter==="function"&&isFemaleFighter())
+  return "criadora";
+ return "criador";
+}
+function tokExcFor(v){
+ if(v.ty==="corte"||v.ty==="fanreacao"||v.ty==="reagindo"||
+    v.ty==="arquibancada")return .85;
+ if(v.ty==="hater"||v.ty==="desafio"||v.ty==="parceria")return .6;
+ if(v.ty==="perdeu"||v.ty==="bastidores"||v.ty==="rotina")return .25;
+ return .4;
 }
 function tokTogglePlay(id,btn){
  if(tokPlay.id===id&&!tokPlay.exporting){tokStopPlayer();return;}
@@ -28223,9 +30253,7 @@ function tokTogglePlay(id,btn){
  /* voz do vídeo: a melhor voz do aparelho, falando como gente
     (frase por frase, com respiro) — legenda acompanha na tela */
  if(typeof speakHuman==="function")
-  speakHuman(v.nar,v.au!=="me"&&OPPONENTS[v.au]&&
-   OPPONENTS[v.au].gender==="f"?"criadora":"criador",
-   {exc:v.ty==="corte"||v.ty==="reagindo"?.8:.35});
+  speakHuman(v.nar,tokVoiceFor(v),{exc:tokExcFor(v)});
  sfx("cheer");
  var step=function(now){
   if(tokPlay.id!==id)return;
@@ -28238,131 +30266,6 @@ function tokTogglePlay(id,btn){
  tokPlay.raf=requestAnimationFrame(step);
  saveGame();
 }
-function tokExport(id,btn){
- var v=tokVideoById(id);if(!v)return;
- var card=document.querySelector("[data-tokcard='"+id+"']");
- var canvas=card?card.querySelector("[data-tokcanvas]"):null;
- var status=card?card.querySelector("[data-tokstatus]"):null;
- if(!canvas){if(status)status.textContent="Abre o vídeo pra exportar.";return;}
- function say(m){if(status)status.textContent=m;}
- var fileBase="ringuetok-"+tokName(v.au).toLowerCase()
-  .normalize("NFD").replace(/[̀-ͯ]/g,"")
-  .replace(/[^a-z0-9]+/g,"-")+"-"+v.ty;
- function download(blob,name){
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);a.download=name;
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
- }
- function posterPng(){
-  var c=canvas.getContext("2d");tokDraw(c,v,2.6);
-  if(canvas.toBlob)canvas.toBlob(function(b){
-   if(b){download(b,fileBase+".png");
-    say("📸 Neste aparelho saiu a foto do vídeo (PNG). O vídeo animado exporta no Chrome/Android.");
-   }else say("Não consegui exportar neste aparelho.");
-  },"image/png");
-  else say("Exportação não disponível neste aparelho.");
- }
- if(!canvas.captureStream||typeof MediaRecorder==="undefined"){
-  posterPng();return;
- }
- var mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus",
-  "video/webm","video/mp4"].filter(function(m){
-   try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}
-  })[0];
- if(!mime){posterPng();return;}
- tokStopPlayer();
- tokPlay.exporting=true;tokPlay.id=id;tokPlay.canvas=canvas;tokPlay.vid=v;
- tokPlay.start=performance.now();
- if(btn){btn.disabled=true;btn.textContent="⏺ Gravando…";}
- say("⏺ Gravando o vídeo com o som da arena… não fecha o celular.");
- /* som da arena no arquivo: torcida + impactos (a narração falada
-    fica no app, a legenda vai queimada no vídeo) */
- var stream=canvas.captureStream(30),actx=null;
- try{
-  actx=new (window.AudioContext||window.webkitAudioContext)();
-  var dest=actx.createMediaStreamDestination();
-  var len=actx.sampleRate*2,buf=actx.createBuffer(1,len,actx.sampleRate);
-  var data=buf.getChannelData(0);
-  for(var i=0;i<len;i++)data[i]=(Math.random()*2-1)*.5;
-  var noise=actx.createBufferSource();noise.buffer=buf;noise.loop=true;
-  var lp=actx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;
-  var ng=actx.createGain();ng.gain.value=.05;
-  noise.connect(lp);lp.connect(ng);ng.connect(dest);noise.start();
-  [0.7,1.7,2.7,3.7].forEach(function(at){
-   var osc=actx.createOscillator(),og=actx.createGain();
-   osc.type="sine";
-   osc.frequency.setValueAtTime(150,actx.currentTime+at);
-   osc.frequency.exponentialRampToValueAtTime(45,actx.currentTime+at+.18);
-   og.gain.setValueAtTime(.5,actx.currentTime+at);
-   og.gain.exponentialRampToValueAtTime(.001,actx.currentTime+at+.22);
-   osc.connect(og);og.connect(dest);
-   osc.start(actx.currentTime+at);osc.stop(actx.currentTime+at+.25);
-  });
-  dest.stream.getAudioTracks().forEach(function(tr){
-   stream.addTrack(tr);});
- }catch(e){}
- var rec,chunks=[];
- try{rec=new MediaRecorder(stream,{mimeType:mime,
-  videoBitsPerSecond:2500000});}
- catch(e){tokPlay.exporting=false;posterPng();return;}
- rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
- rec.onstop=function(){
-  tokPlay.exporting=false;tokStopPlayer();
-  if(btn){btn.disabled=false;btn.textContent="⬇ Exportar vídeo";}
-  if(actx)try{actx.close();}catch(e){}
-  var ext=mime.indexOf("mp4")>=0?"mp4":"webm";
-  download(new Blob(chunks,{type:mime}),fileBase+"."+ext);
-  say("✅ Vídeo exportado! Tá nos teus downloads — posta onde quiser.");
-  sfx("cash");buzz([20,30,20]);
- };
- if(typeof speakHuman==="function")
-  speakHuman(v.nar,v.au!=="me"&&OPPONENTS[v.au]&&
-   OPPONENTS[v.au].gender==="f"?"criadora":"criador",{exc:.6});
- var narEl=card.querySelector("[data-toknar]");
- var step=function(now){
-  if(!tokPlay.exporting)return;
-  var t=(now-tokPlay.start)/1000;
-  tokDraw(canvas.getContext("2d"),v,t);
-  if(narEl)narEl.textContent="🎙 "+tokCaptionSeg(v,t);
-  if(t<4.6)tokPlay.raf=requestAnimationFrame(step);
- };
- tokPlay.raf=requestAnimationFrame(step);
- rec.start(200);
- setTimeout(function(){
-  try{if(rec.state!=="inactive")rec.stop();}catch(e){}
- },4700);
-}
-/* o povo posta com o jogo aberto também: confere de tempos em
-   tempos e avisa sem interromper o vídeo que tu tá vendo */
-setInterval(function(){
- if(document.hidden)return;
- var news=0;
- try{news=tokTick();}catch(e){}
- if(!news)return;
- var badge=$("tokBadge");
- if(badge)badge.textContent=tokEnsure().unseen+" novos";
- var sec=$("pSec-tok");
- if(sec&&sec.classList.contains("on")&&
-    $("phoneOverlay").classList.contains("open")&&!tokPlay.id)
-  renderTok();
-},20000);
-
-/* ===== conversa com memória: o rival sabe o que já aconteceu =====
-   Antes, toda resposta era escrita como se a luta ainda fosse
-   acontecer: quem tinha acabado de apanhar falava "tô contando os
-   dias pra te enfrentar". Agora a resposta nasce do estado real da
-   relação, lido do dossiê (rivalBook) + contrato + chave:
-     marcada    primeira luta marcada (chave/defesa)
-     reencontro já lutaram e tem outra marcada (contrato/trilogia/chave)
-     perdeu     ele perdeu pra ti e não tem revanche marcada
-     venceu     ele te venceu e não tem revanche marcada
-     empate     última foi empate, sem revanche marcada
-     nunca      nunca se enfrentaram e não é tua próxima luta
-   Dentro do estado, o tom da tua mensagem (provocação, respeito,
-   pedido de revanche, treino, cinturão, fama...) escolhe o assunto,
-   o temperamento escolhe o humor e cada rival tem falas próprias.
-   Anti-repetição: nunca repete uma das últimas 12 respostas dele. */
 function rivalRelation(oppId){
  oppId=entrantId(oppId);
  var o=oppId!=null?OPPONENTS[oppId]:null;
