@@ -10273,13 +10273,16 @@ var ATTACKS={
  jab:      {dur:.34,hit:.10,reach:.92,arc:28,step:.26,dmg:4, stam:7, zone:"head",label:"Jab",sfx:"jab",pts:1},
  direto:   {dur:.52,hit:.24,reach:1.02,arc:30,step:.3, dmg:10,stam:11,zone:"head",label:"Direto",sfx:"heavy",pts:2},
  cruzado:  {dur:.5, hit:.23,reach:.88,arc:55,step:.32,dmg:11,stam:12,zone:"head",label:"Cruzado",sfx:"heavy",pts:2},
- /* hit no pico do clip mocap (medido osso a osso): gancho/chute
-    pontuavam com o membro ja voltando, sem encostar na tela */
- gancho:   {dur:.48,hit:.22,reach:.86,arc:50,step:.30,dmg:11,stam:12,zone:"head",label:"Gancho",sfx:"heavy",pts:2},
+ /* hit no pico do clip mocap (medido osso a osso no modelo nº9,
+    __rdqAlcanceTest): gancho chega no alvo aos .25s e chute na
+    perna aos .35s — com hit antes disso o osso ainda estava a
+    meio metro do corpo e golpe colado "nao encostava". Reach do
+    chute na perna idem: pe a 1,27m centro a centro nao toca. */
+ gancho:   {dur:.48,hit:.25,reach:.90,arc:50,step:.30,dmg:11,stam:12,zone:"head",label:"Gancho",sfx:"heavy",pts:2},
  cotovelada:{dur:.44,hit:.2,reach:.88,arc:55,step:.26,dmg:12,stam:12,zone:"head",label:"Cotovelada",sfx:"heavy",pts:2},
- chutePerna:{dur:.55,hit:.31,reach:1.18,arc:38,step:.24,dmg:8, stam:11,zone:"leg", label:"Chute na perna",sfx:"kick",pts:1},
+ chutePerna:{dur:.55,hit:.35,reach:1.08,arc:38,step:.24,dmg:8, stam:11,zone:"leg", label:"Chute na perna",sfx:"kick",pts:1},
  chuteCabeca:{dur:.78,hit:.37,reach:1.22,arc:38,step:.28,dmg:17,stam:18,zone:"head",label:"Chute na cabeça",sfx:"kick",pts:2},
- joelhada: {dur:.5, hit:.24,reach:.72,arc:40,step:.32,dmg:13,stam:13,zone:"body",label:"Joelhada",sfx:"kick",pts:2},
+ joelhada: {dur:.5, hit:.24,reach:.78,arc:40,step:.32,dmg:13,stam:13,zone:"body",label:"Joelhada",sfx:"kick",pts:2},
  especial: {dur:1.5,hit:.3, reach:1.1,arc:45,step:.3, dmg:8, stam:0, zone:"head",label:"Sequência especial",sfx:"heavy",pts:0}
 };
 var ZONE_R={head:.24,body:.35,leg:.31}; /* raio do alvo por zona */
@@ -10512,7 +10515,16 @@ function attackContactMax(kind,att){var A=ATTACKS[kind];
   else if(att===P&&(kind==="jab"||kind==="direto"))r*=.86;
   else if(!att)r*=1.14;
  }
- return r;}
+ /* piso do corpo encostado: separacao minima NUNCA passa do
+    contato do golpe mais curto. Sem isso, tronco x grandao (ou
+    clinch) separava os centros alem do alcance do jab/joelhada
+    e o rival colado ficava intocavel — "longe demais" com os
+    corpos encostando (playtest 2026-12-28). O piso so vale
+    colado (separacao + 4cm); de longe o reach manda e o osso
+    desenhado continua conferindo o toque no applyHit. */
+ var sep=(typeof GRAP!=="undefined"&&GRAP.mode==="clinch")?
+  CLINCH_DIST:standingSep();
+ return Math.max(r,sep+.04);}
 function attackMaxStart(kind,att){
  return attackContactMax(kind,att)+ATTACKS[kind].step;}
 /* confere o contato no instante do impacto: distancia centro a centro,
@@ -10539,7 +10551,9 @@ function contactCheck(att,def,kind){
   if(fd>midSup)midSup=fd;}
  var throughFence=fenceSupport(att)>OCT_R-.3||
   fenceSupport(def)>OCT_R-.3||midSup>OCT_R-.3;
- return {hit:!throughFence&&d<=maxD&&ang<=arcEff,d:d,ang:ang,maxD:maxD,
+ /* 1cm de tolerancia: borda exata do alcance nao erra por
+    arredondamento do passo (d=1,2400001 contra contato 1,24) */
+ return {hit:!throughFence&&d<=maxD+.01&&ang<=arcEff,d:d,ang:ang,maxD:maxD,
   arcEff:arcEff,throughFence:throughFence,
   ux:d>.001?dx/d:fx,uz:d>.001?dz/d:fz};
 }
@@ -13131,7 +13145,7 @@ function applyHit(att,def,kind,mult,noRepeat){
   var _limbName={jab:"LeftHand",direto:"RightHand",cruzado:"RightHand",
    gancho:"LeftHand",cotovelada:"RightForeArm",chutePerna:"RightFoot",
    chuteCabeca:"RightFoot",joelhada:"RightLeg"}[kind];
-  var _limbMax={jab:.36,direto:.39,cruzado:.46,gancho:.44,cotovelada:.58,
+  var _limbMax={jab:.36,direto:.42,cruzado:.46,gancho:.44,cotovelada:.58,
    chutePerna:.52,chuteCabeca:.48,joelhada:.42}[kind];
   var _bone=_limbName&&att.model.bones[_limbName];
   if(_bone&&_limbMax){
@@ -13140,7 +13154,12 @@ function applyHit(att,def,kind,mult,noRepeat){
    /* jab do clip conecta no peito/queixo baixo, nao no topo da cabeca */
    var _zy=kind==="jab"?1.18:(A.zone==="head"?1.62:(A.zone==="body"?1.15:.55));
    var _ld=Math.hypot(_lp.x-def.pos.x,_lp.y-_zy,_lp.z-def.pos.z);
-   if(_ld>_limbMax){
+   /* a pose enxergada aqui e a do quadro anterior (applyHit roda
+      antes do poseFighter): em fps baixo o membro desenhado ja
+      andou alem do osso medido — tolerancia proporcional ao
+      atraso, senao aparelho sofrendo erra golpe que encostou */
+   var _lagTol=clamp(((G._frameDt||1/60)-1/60)*5,0,.1);
+   if(_ld>_limbMax+_lagTol){
     att.stam=Math.max(0,att.stam-5);burnCap(att,(1.1+A.stam*.04)*(G.watching?.5:1));
     addFloater(headPos(def),att.isPlayer?"não encostou — errou":"não encostou",
      "#b9b4d9",att.isPlayer?17:15);
@@ -14421,14 +14440,21 @@ function updateFighter(f,foe,dt){
    }else if(G.phase==="fighting")sfx("whoosh"); /* soltou */
   }
  }else if(f.attack){
+  var prevAtkT=f.atkT;
   f.atkT+=dt*(1-.24*zoneLvl(f,"head")); /* tonto: golpe sai lento */
   var A=ATTACKS[f.attack];
-  /* passo de entrada: avanca durante a preparacao, sem atravessar o rival */
-  if(G.phase==="fighting"&&!foe.down&&f.attack!=="especial"&&f.atkT<A.hit&&!(typeof GRAP!=="undefined"&&GRAP.mode)){
+  /* passo de entrada: avanca durante a preparacao, sem atravessar
+     o rival. Proporcional ao progresso ate o impacto INCLUINDO o
+     quadro em que o atkT cruza o hit — antes esse quadro nao
+     andava, o passo encolhia com o fps (a 30fps o jab perdia
+     1/3 do passo) e golpe soltado na borda do alcance errava
+     por centimetros com a luva chegando na tela. */
+  if(G.phase==="fighting"&&!foe.down&&f.attack!=="especial"&&prevAtkT<A.hit&&!(typeof GRAP!=="undefined"&&GRAP.mode)){
    var sd=distPE();
    if(sd>minBodyDist()+.01){
     /* passo nunca passa da parede do tronco, nem em quadro longo */
-    var stepV=Math.min((A.step/A.hit)*dt,sd-minBodyDist());
+    var stepFrac=(Math.min(f.atkT,A.hit)-prevAtkT)/A.hit;
+    var stepV=Math.min(A.step*stepFrac,sd-minBodyDist());
     f.pos.x+=Math.sin(f.yaw)*stepV;f.pos.z+=Math.cos(f.yaw)*stepV;
     clampToOctagon(f);
    }
@@ -14541,11 +14567,20 @@ function updateFighter(f,foe,dt){
 }
 function bodyRadius(f){
  var b=(f&&f.cfg&&f.cfg.build)||1;
- return .44*clamp(b,.85,1.3);
+ /* raio do tronco de frente (profundidade), nao largura de
+    ombro: a .44 a separacao ia a 0,86-1,02m, alem do contato
+    do jab (0,94) e da joelhada — colado nao encostava */
+ return .40*clamp(b,.85,1.3);
 }
 var CLINCH_DIST=.94; /* agarrão com distância própria: peito encosta, tronco não interpenetra */
+function standingSep(){
+ /* separacao minima em pe: sempre abaixo do contato do golpe
+    mais curto (joelhada 0,91), com margem pro passo e pra
+    leitura — encostou, o golpe curto tambem encosta */
+ return clamp(bodyRadius(P)+bodyRadius(E),.78,.92);
+}
 function minBodyDist(){
- /* distância mínima entre centros: em pé ~0,90 m; clinch encosta
+ /* distância mínima entre centros: em pé ~0,80 m; clinch encosta
     sem fundir (0,94 m — a 0,84, com a inclinação do tronco e o
     passo do golpe, os corpos interpenetravam); chão desloca os
     centros (0,66 m) porque um
@@ -14554,7 +14589,7 @@ function minBodyDist(){
  if(typeof GRAP!=="undefined"&&GRAP.mode==="clinch")return CLINCH_DIST;
  if(typeof GRAP!=="undefined"&&GRAP.td)return .82;
  if(P.down||E.down)return 1.0;
- return clamp(bodyRadius(P)+bodyRadius(E),.86,1.02);
+ return standingSep();
 }
 function enforceBodyCollision(){
  if(!P||!E)return;
@@ -15539,6 +15574,308 @@ window.__rdqJusticaTest=function(){
  P.attack=E.attack=null;P.down=E.down=false;P.guard=E.guard=false;
  setStance(P,save.pStance==="canhota",P.naturalSouthpaw);
  setStance(E,save.eStance==="canhota",E.naturalSouthpaw);
+ resetGrapple();sigReset();hideBanner();updateHud();
+ return out.join("\n");
+};
+/* prova P1 do playtest 2026-12-28 21:09: encostou visualmente =
+   contato conta; nao encostou = errou sem ponto nem dano. Mede
+   separacao minima x contato de cada golpe nos dois sentidos,
+   com osso desenhado conferido no quadro do impacto (mesma ordem
+   do loop: updateFighter decide, pose desenha depois).
+   Rodar: __rdqAlcanceTest() */
+window.__rdqAlcanceTest=function(){
+ var out=[];
+ var save={phase:G.phase,round:G.round,roundTime:G.roundTime,vale:G._vale,
+  watching:G.watching,watchA:G.watchA,watchB:G.watchB,
+  score:JSON.stringify(G.score),build:G.look&&G.look.build,
+  readKind:G.readKind,readShare:G.readShare,adapt:G.adapt,
+  readCounts:JSON.stringify(G.readCounts||{}),readTotal:G.readTotal,
+  px:P.pos.x,pz:P.pos.z,ex:E.pos.x,ez:E.pos.z,
+  php:P.hp,pmax:P.maxHp,ehp:E.hp,emax:E.maxHp,
+  pcfg:P.cfg.build,ecfg:E.cfg.build,lockT:REF.lockT,
+  levels:JSON.stringify(G.levels),equip:JSON.stringify(G.equip),
+  camp:G.camp,week:JSON.stringify(G.week),
+  learned:JSON.stringify(G.learned),scouted:G.scouted,
+  planKey:G.planKey,fightMods:G.fightMods,cornerMods:G.cornerMods,
+  exFight:G.exFight,exOpp:G.exOpp,exMode:G.exMode,
+  ghostFight:G.ghostFight,frameDt:G._frameDt,
+  head:JSON.stringify(G.head||null),body:JSON.stringify(G.body||null),
+  pstamCap:P.stamCap,estamCap:E.stamCap,
+  phpCap:P.hpCap,ehpCap:E.hpCap,
+  pstam:P.stam,estam:E.stam};
+ function line(name,ok,detail){
+  out.push(name+" -> "+detail+" "+(ok?"PASS":"FAIL"));}
+ var KINDS=["jab","direto","cruzado","gancho","cotovelada",
+  "chutePerna","chuteCabeca","joelhada"];
+ var LIMB={jab:"LeftHand",direto:"RightHand",cruzado:"RightHand",
+  gancho:"LeftHand",cotovelada:"RightForeArm",chutePerna:"RightFoot",
+  chuteCabeca:"RightFoot",joelhada:"RightLeg"};
+ function setup(d){
+  G.phase="fighting";G._vale=true;G.watching=false;
+  G.round=1;G.roundTime=30;G.readKind=null;G.readShare=0;G.adapt=null;
+  G.readCounts={};G.readTotal=0;REF.lockT=0;REF.sufoco=null;
+  /* dano neutro dos dois lados: atributo declarado, sem heranca */
+  G.levels={forca:0,pernas:0,folego:0,guarda:0};
+  G.equip={luva:false,tornozeleira:false,bucal:false};
+  G.camp=null;G.week={};G.learned=[];G.scouted=-999;G.planKey=null;
+  G.fightMods={eSpeed:1,eDmg:1,eAggro:1,badCut:false,pDmg:1,
+   specialStart:0,eBlock:1};
+  G.cornerMods=null;G.exFight=false;G.exOpp=null;G.exMode=null;
+  G.ghostFight=false;headReset(0);
+  resetGrapple();resetScore();sigReset();
+  [P,E].forEach(function(f){f.attack=null;f.tellT=0;f.tellMax=0;
+   f.down=false;f.guard=false;f.duckT=0;f.hurtT=0;f.stam=100;
+   f.stamCap=100;f.hp=f.maxHp=300;f.hpCap=null;f.vel.set(0,0,0);
+   f.counterWindow=0;f.lastKind=null;f.repeatN=0;f.pivotT=0;
+   f.zoneDmg={head:0,body:0,leg:0};f.grapKind=null;});
+  P.pos.set(-d/2,0,0);E.pos.set(d/2,0,0);
+  P.yaw=Math.PI/2;E.yaw=-Math.PI/2;
+  floaters.forEach(function(fl){fl.el.remove();});floaters.length=0;
+ }
+ function boneDist(att,def,kind){
+  var b=att.model.bones&&att.model.bones[LIMB[kind]];
+  if(!b)return null;
+  att.model.root.updateMatrixWorld(true);
+  var v=new THREE.Vector3();b.getWorldPosition(v);
+  var zy=kind==="jab"?1.18:(ATTACKS[kind].zone==="head"?1.62:
+   (ATTACKS[kind].zone==="body"?1.15:.55));
+  return Math.hypot(v.x-def.pos.x,v.y-zy,v.z-def.pos.z);
+ }
+ /* um golpe de verdade pelo loop: startAttack + quadros de
+    updateFighter/pose na ordem do jogo, rival parado (sem
+    defesa) — isola alcance/contato de leitura e movimento */
+ function trial(att,def,kind,d0,dt){
+  var keepWatch=G.watching,keepA=G.watchA,keepB=G.watchB;
+  setup(d0);G._frameDt=dt; /* mesmo atraso de pose do loop */
+  G.watching=keepWatch;G.watchA=keepA;G.watchB=keepB;
+  var hp0=def.hp;
+  if(!startAttack(att,kind))return {kind:kind,started:false};
+  att.tellT=0;att.tellMax=0; /* intencao ja mostrada: solta */
+  var bonePrev=null,dHit=null,boneHit=null,boneMin=null,boneMinT=null;
+  for(var i=0;i<240;i++){
+   G.time+=dt;
+   bonePrev=boneDist(att,def,kind); /* pose do quadro anterior:
+     e essa que o applyHit enxerga ao decidir o contato */
+   var wasDone=att.atkDone;
+   updateFighter(P,E,dt);updateFighter(E,P,dt);
+   enforceArenaBounds();
+   poseFighter(P,G.time,dt);poseFighter(E,G.time,dt);
+   clampVisualRoot(P);clampVisualRoot(E);separateVisualRoots();
+   var bdNow=boneDist(att,def,kind);
+   if(bdNow!=null&&(boneMin==null||bdNow<boneMin)){
+    boneMin=bdNow;boneMinT=att.atkT;}
+   if(!wasDone&&att.atkDone){dHit=distPE();boneHit=bonePrev;}
+   if(!att.attack&&dHit!=null)break;
+   if(!att.attack)break;
+  }
+  return {kind:kind,started:true,d0:d0,dHit:dHit,bone:boneHit,
+   boneMin:boneMin,boneMinT:boneMinT,
+   dmg:hp0-def.hp,pts:att.isPlayer?G.score.p[0]:G.score.e[0]};
+ }
+ function fmt(r){
+  return r.kind+" d0="+r.d0.toFixed(2)+" dImpacto="+
+   (r.dHit==null?"?":r.dHit.toFixed(3))+" osso="+
+   (r.bone==null?"sem-osso":r.bone.toFixed(3))+
+   " ossoMin="+(r.boneMin==null?"-":r.boneMin.toFixed(3)+
+    "@"+(r.boneMinT==null?"-":r.boneMinT.toFixed(2)))+
+   " dano="+r.dmg.toFixed(1)+" pts="+r.pts;
+ }
+ try{
+  var sep=minBodyDist();
+  out.push("separacao="+sep.toFixed(3)+" raioP="+bodyRadius(P).toFixed(3)+
+   " raioE="+bodyRadius(E).toFixed(3)+" buildP="+(G.look&&G.look.build)+
+   " opp="+(opp()&&opp().name)+" buildE="+(opp()&&opp().build));
+  KINDS.forEach(function(k){
+   out.push(k+" contatoP="+attackContactMax(k,P).toFixed(3)+
+    " contatoE="+attackContactMax(k,E).toFixed(3)+
+    " inicioP="+attackMaxStart(k,P).toFixed(3));});
+  [sep,.78,.7].forEach(function(d0){
+   setup(d0);
+   poseFighter(P,G.time,1/60);poseFighter(E,G.time,1/60);
+   var cp0=chestWorld(P,{x:0,z:0}),ce0=chestWorld(E,{x:0,z:0});
+   var chestAntes=Math.hypot(cp0.x-ce0.x,cp0.z-ce0.z);
+   clampVisualRoot(P);clampVisualRoot(E);separateVisualRoots();
+   var cp=chestWorld(P,{x:0,z:0}),ce=chestWorld(E,{x:0,z:0});
+   out.push("visual d="+d0.toFixed(3)+" peitoAntes="+
+    chestAntes.toFixed(3)+" peitoDepois="+
+    Math.hypot(cp.x-ce.x,cp.z-ce.z).toFixed(3)+" raizDesenhada="+
+    Math.hypot(P.model.root.position.x-E.model.root.position.x,
+     P.model.root.position.z-E.model.root.position.z).toFixed(3)+
+    " deslocPeitoP="+(cp0.x-P.pos.x).toFixed(3)+
+    " deslocPeitoE="+(ce0.x-E.pos.x).toFixed(3));
+  });
+  [1/60,1/30].forEach(function(dt){
+   var tag="dt="+(dt===1/60?"1/60":"1/30");
+   var okIn=true,detIn=[];
+   KINDS.forEach(function(k){
+    var r=trial(P,E,k,sep,dt);detIn.push(fmt(r));
+    if(!(r.dmg>0&&r.pts===ATTACKS[k].pts))okIn=false;});
+   line("colado na separacao acerta P->E "+tag,okIn,detIn.join(" · "));
+   var okInE=true,detInE=[];
+   KINDS.forEach(function(k){
+    var r=trial(E,P,k,sep,dt);detInE.push(fmt(r));
+    if(!(r.dmg>0&&r.pts===ATTACKS[k].pts))okInE=false;});
+   line("colado na separacao acerta E->P "+tag,okInE,detInE.join(" · "));
+   var okEdge=true,detEdge=[];
+   KINDS.forEach(function(k){
+    var r=trial(P,E,k,attackMaxStart(k,P),dt);detEdge.push(fmt(r));
+    if(!(r.dmg>0&&r.pts===ATTACKS[k].pts))okEdge=false;});
+   line("na borda do inicio acerta P->E "+tag,okEdge,detEdge.join(" · "));
+   var okEdgeE=true,detEdgeE=[];
+   KINDS.forEach(function(k){
+    var r=trial(E,P,k,attackMaxStart(k,E),dt);detEdgeE.push(fmt(r));
+    if(!(r.dmg>0&&r.pts===ATTACKS[k].pts))okEdgeE=false;});
+   line("na borda do inicio acerta E->P "+tag,okEdgeE,detEdgeE.join(" · "));
+   var okOut=true,detOut=[];
+   KINDS.forEach(function(k){
+    var r=trial(P,E,k,attackMaxStart(k,P)+.35,dt);detOut.push(fmt(r));
+    if(!(r.dmg===0&&r.pts===0))okOut=false;});
+   line("um passo fora erra sem dano/ponto P->E "+tag,okOut,detOut.join(" · "));
+   var okOutE=true,detOutE=[];
+   KINDS.forEach(function(k){
+    var r=trial(E,P,k,attackMaxStart(k,E)+.35,dt);detOutE.push(fmt(r));
+    if(!(r.dmg===0&&r.pts===0))okOutE=false;});
+   line("um passo fora erra sem dano/ponto E->P "+tag,okOutE,detOutE.join(" · "));
+  });
+  /* invariante separacao x contato em toda combinacao de fisico,
+     inclusive categoria de cima: separacao <= contato mais curto
+     dos dois lados (ninguem intocavel colado) */
+  var sweepOk=true,sweepDet=[];
+  ["leve","equilibrado","forte"].forEach(function(bk){
+   [.85,1.05,1.3,1.44].forEach(function(ob){
+    setup(2);
+    if(G.look)G.look.build=bk;
+    P.cfg.build=BUILD_TYPES[bk].scale;E.cfg.build=ob;
+    G.exFight=true;G.exMode=null;
+    G.exOpp={name:"Teste",build:ob,power:60,dmg:1,hp:300,gender:"m"};
+    var s2=standingSep(),minC=1e9,minK="";
+    KINDS.forEach(function(k){
+     var cp=attackContactMax(k,P),ce=attackContactMax(k,E);
+     if(Math.min(cp,ce)<minC){minC=Math.min(cp,ce);minK=k;}});
+    if(s2>minC)sweepOk=false;
+    sweepDet.push(bk+"x"+ob+" sep="+s2.toFixed(2)+
+     " contatoMin="+minC.toFixed(2)+"("+minK+")");
+   });
+  });
+  setup(2);if(G.look)G.look.build="equilibrado";
+  P.cfg.build=BUILD_TYPES.equilibrado.scale;E.cfg.build=1.3;
+  G.exFight=true;G.exMode={type:"heavy"};
+  G.exOpp={name:"Grandao",build:1.3,power:70,dmg:1.2,hp:500,
+   gender:"m",heavy:true,height:"1,93 m",reachCm:198};
+  var sepH=standingSep(),jabH=attackContactMax("jab",P),
+   jabHE=attackContactMax("jab",E);
+  line("separacao <= contato mais curto (fisicos + grandao)",
+   sweepOk&&sepH<=jabH,
+   sweepDet.join(" · ")+" · grandao sep="+sepH.toFixed(2)+
+   " teuJab="+jabH.toFixed(2)+" jabDele="+jabHE.toFixed(2));
+  if(G.look)G.look.build=save.build;
+  P.cfg.build=save.pcfg;E.cfg.build=save.ecfg;
+  /* clinch: joelhada/cotovelada coladas pontuam dos dois lados */
+  var clinchOk=true,clinchDet=[];
+  [[P,E],[E,P]].forEach(function(pair){
+   [["joelhada",.72],["cotovelada",.66]].forEach(function(ks){
+    setup(CLINCH_DIST);
+    GRAP.mode="clinch";GRAP.holder=pair[0];
+    pair[0].atkPts=2;
+    var hp0=pair[1].hp;
+    applyHit(pair[0],pair[1],ks[0],ks[1]);
+    pair[0].atkPts=null;
+    var pts=pair[0].isPlayer?G.score.p[0]:G.score.e[0];
+    if(!(pair[1].hp<hp0&&pts===2))clinchOk=false;
+    clinchDet.push((pair[0].isPlayer?"P":"E")+" "+ks[0]+
+     " dano="+(hp0-pair[1].hp).toFixed(1)+" pts="+pts);
+    resetGrapple();
+   });
+  });
+  line("clinch colado pontua dos dois lados",clinchOk,
+   "dist="+CLINCH_DIST.toFixed(2)+" · "+clinchDet.join(" · "));
+  /* agarrao: de longe nao comeca; entrada so conecta colada;
+     colado conecta (sorteio com tentativas, sem imunidade) */
+  setup(2.5);
+  var grabFar=tryGrab(P);
+  setup(1.5);
+  GRAP.td={att:P,def:E,t:0,shot:true,fromClinch:false,defended:0,
+   dur:.34};
+  resolveGrab();
+  var grabFarResolve=!!GRAP.mode;
+  var grabClose=false,tries=0;
+  for(var gt=0;gt<40&&!grabClose;gt++){
+   setup(standingSep());tries++;
+   if(tryGrab(P)){resolveGrab();grabClose=!!GRAP.mode;}
+   resetGrapple();
+  }
+  line("agarrao so conecta colado",
+   !grabFar&&!grabFarResolve&&grabClose,
+   "2,50m comeca="+grabFar+" · entrada a 1,50m conecta="+
+   grabFarResolve+" · colado conectou em "+tries+" tentativa(s)");
+  /* leitura de golpe repetido: bloqueia/esquiva as vezes, mas
+     nunca vira imunidade — parte dos jabs colados entra */
+  var landed=0,defended=0,N=60;
+  for(var ri=0;ri<N;ri++){
+   setup(standingSep());G._frameDt=1/60;
+   G.readKind="jab";G.readShare=.7;
+   G.readCounts={jab:10};G.readTotal=14;
+   var hpR=E.hp;
+   if(!startAttack(P,"jab"))continue;
+   for(var rf=0;rf<40&&P.attack;rf++){
+    G.time+=1/60;
+    updateFighter(P,E,1/60);updateFighter(E,P,1/60);
+    enforceArenaBounds();
+    poseFighter(P,G.time,1/60);poseFighter(E,G.time,1/60);
+    clampVisualRoot(P);clampVisualRoot(E);separateVisualRoots();
+   }
+   if(G.score.p[0]>0)landed++;else defended++;
+  }
+  line("leitura nao e imunidade ("+N+" jabs colados lidos)",
+   landed>=5&&defended>=5,
+   "entraram="+landed+" defendidos="+defended);
+  /* especial colado machuca; IAxIA colado pontua dos dois lados */
+  setup(standingSep());G._frameDt=1/60;
+  var hpEsp=E.hp;
+  startAttack(P,"especial");
+  for(var ef=0;ef<140&&P.attack;ef++){
+   G.time+=1/60;
+   updateFighter(P,E,1/60);updateFighter(E,P,1/60);
+   enforceArenaBounds();
+   poseFighter(P,G.time,1/60);poseFighter(E,G.time,1/60);
+   clampVisualRoot(P);clampVisualRoot(E);separateVisualRoots();
+  }
+  var espDmg=hpEsp-E.hp;
+  setup(standingSep());
+  G.watching=true;G.watchA=OPPONENTS[2];G.watchB=OPPONENTS[2];
+  var wP=trial(P,E,"jab",standingSep(),1/60);
+  setup(standingSep());
+  G.watching=true;G.watchA=OPPONENTS[2];G.watchB=OPPONENTS[2];
+  var wE=trial(E,P,"jab",standingSep(),1/60);
+  line("especial e IAxIA colados encostam",
+   espDmg>0&&wP.dmg>0&&wP.pts===1&&wE.dmg>0&&wE.pts===1,
+   "especial dano="+espDmg.toFixed(1)+" · IAxIA "+fmt(wP)+
+   " / "+fmt(wE));
+ }catch(err){
+  out.push("ERRO no teste: "+err.message+" FAIL");
+ }
+ G.phase=save.phase;G.round=save.round;G.roundTime=save.roundTime;
+ G._vale=save.vale;G.watching=save.watching;
+ G.watchA=save.watchA;G.watchB=save.watchB;
+ G.score=JSON.parse(save.score);
+ if(G.look)G.look.build=save.build;
+ G.readKind=save.readKind;G.readShare=save.readShare;G.adapt=save.adapt;
+ G.readCounts=JSON.parse(save.readCounts);G.readTotal=save.readTotal;
+ P.pos.set(save.px,0,save.pz);E.pos.set(save.ex,0,save.ez);
+ P.hp=save.php;P.maxHp=save.pmax;E.hp=save.ehp;E.maxHp=save.emax;
+ P.cfg.build=save.pcfg;E.cfg.build=save.ecfg;REF.lockT=save.lockT;
+ G.levels=JSON.parse(save.levels);G.equip=JSON.parse(save.equip);
+ G.camp=save.camp;G.week=JSON.parse(save.week);
+ G.learned=JSON.parse(save.learned);G.scouted=save.scouted;
+ G.planKey=save.planKey;G.fightMods=save.fightMods;
+ G.cornerMods=save.cornerMods;G.exFight=save.exFight;
+ G.exOpp=save.exOpp;G.exMode=save.exMode;
+ G.ghostFight=save.ghostFight;G._frameDt=save.frameDt;
+ G.head=JSON.parse(save.head);if(save.body)G.body=JSON.parse(save.body);
+ P.stamCap=save.pstamCap;E.stamCap=save.estamCap;
+ P.hpCap=save.phpCap;E.hpCap=save.ehpCap;
+ P.stam=save.pstam;E.stam=save.estam;
+ P.attack=E.attack=null;P.down=E.down=false;P.guard=E.guard=false;
  resetGrapple();sigReset();hideBanner();updateHud();
  return out.join("\n");
 };
@@ -25239,6 +25576,7 @@ function loop(ts){
  requestAnimationFrame(loop);
  try{
   var frameDt=(ts-lastTs)/1000,rawDt=Math.min(.05,frameDt);lastTs=ts;
+  G._frameDt=rawDt; /* atraso da pose pro contato visual */
   var paused=G.phase==="paused";
   if(paused)rawDt=0;
   /* relógio real das transições: rawDt tem teto de 50ms pro jogo,
