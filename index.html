@@ -9750,18 +9750,54 @@ function buildScale(B,base){return clamp(base+(B-1)*.45,base-.16,base+.20);}
    pessoa (semente do nome), alem de pele/cabelo/barba/porte que o
    cfg ja traz. Escala de osso pequena e proporcional — varia a
    pessoa sem deformar o modelo aprovado. */
+/* identidade por pessoa: semente estavel do nome+visual. Cada
+   lutador/NPC ganha altura, rosto, cabelo, barba, tom e roupa
+   proprios — ninguem gemeo do outro (veredito do dono). */
+function personSeed(cfg){
+ var seed=String((cfg&&cfg.name)||(cfg&&cfg.word)||"quebrada")+"|"+
+  ((cfg&&cfg.skin)||0)+"|"+((cfg&&cfg.hair)||0)+"|"+((cfg&&cfg.shorts)||0);
+ var h=2166136261;
+ for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619);}
+ function rnd(){h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;
+  return ((h>>>0)%10000)/10000;}
+ var isPlayer=cfg&&cfg.word==="QUEBRADA";
+ return {rnd:rnd,
+  height:isPlayer?1:.95+rnd()*.11,
+  hairPick:rnd(),beardPick:rnd(),shirtStyle:(rnd()*3)|0,
+  skinShift:isPlayer?1:.93+rnd()*.14};
+}
+/* tom de pele FIEL ao escolhido, do bem claro ao bem escuro:
+   sem clarear (o piso antigo levantava pele preta pra marrom
+   claro) e sem dessaturar — a curva aprofunda o escuro. */
+function skinRatio(cfg,br,bg,bb){
+ var c=new THREE.Color(cfg.skin);
+ var sh=personSeed(cfg).skinShift;
+ return new THREE.Vector3(
+  clamp(Math.pow(Math.max(c.r,.004)/br,1.18)*sh,.05,1.8),
+  clamp(Math.pow(Math.max(c.g,.004)/bg,1.18)*sh,.05,1.8),
+  clamp(Math.pow(Math.max(c.b,.004)/bb,1.18)*sh,.05,1.8));
+}
 function varyBones(bones,cfg,unit){
- var seed=String((cfg&&cfg.name)||(cfg&&cfg.word)||"quebrada");
- var h=2166136261;for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619);}
- function rnd(){h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;return ((h>>>0)%1000)/1000;}
- var headW=.92+rnd()*.16,headH=.94+rnd()*.13;
- if(bones.Head)bones.Head.scale.set(headW,headH,headW);
- if(bones.Spine2){var tw=.93+rnd()*.15;bones.Spine2.scale.set(tw,1,tw);}
- if(bones.Hips){var hw=.94+rnd()*.12;bones.Hips.scale.set(hw,1,hw);}
- var sh=(rnd()-.5)*2.4*(unit||1);
+ var ps=personSeed(cfg),rnd=ps.rnd;
+ /* rosto: largura/altura/comprimento bem diferentes por pessoa */
+ var headW=.87+rnd()*.27,headH=.90+rnd()*.24,headD=.90+rnd()*.20;
+ if(bones.Head)bones.Head.scale.set(headW,headH,headD);
+ if(bones.Neck)bones.Neck.scale.set(.9+rnd()*.25,.86+rnd()*.34,.9+rnd()*.25);
+ /* tronco/ombro/quadril: uns largos, uns estreitos, uns barrigudos */
+ if(bones.Spine2){var tw=.87+rnd()*.30,td=.88+rnd()*.30;
+  bones.Spine2.scale.set(tw,1,td);}
+ if(bones.Spine1){var aw=.90+rnd()*.24;bones.Spine1.scale.set(aw,1,aw*(.92+rnd()*.22));}
+ if(bones.Hips){var hw=.89+rnd()*.24;bones.Hips.scale.set(hw,1,hw*(.92+rnd()*.18));}
+ var sh=(rnd()-.5)*.09*(unit||1);
  if(bones.LeftShoulder)bones.LeftShoulder.position.x+=sh;
  if(bones.RightShoulder)bones.RightShoulder.position.x-=sh;
- if(bones.Neck)bones.Neck.scale.set(1,.92+rnd()*.16,1);
+ /* braco/perna em comprimento humano variado, sem deformar */
+ var armL=.94+rnd()*.13,armR=.94+rnd()*.13;
+ if(bones.LeftArm)bones.LeftArm.scale.set(1,armL,1);
+ if(bones.RightArm)bones.RightArm.scale.set(1,armR,1);
+ var legL=.95+rnd()*.10,legR=.95+rnd()*.10;
+ if(bones.LeftUpLeg)bones.LeftUpLeg.scale.set(1,legL,1);
+ if(bones.RightUpLeg)bones.RightUpLeg.scale.set(1,legR,1);
 }
 function bootColorOf(cfg){ /* bota combina com o shorts, um tom bem
    abaixo rumo ao preto — nunca a cor neon da luva (chuteira
@@ -9772,7 +9808,7 @@ function buildMocapFighter(cfg){
  var B=cfg.build||1;
  /* a malha ja vem esculpida de lutador; W so diferencia o fisico
     de cada um (comprido/troncudo), sem deformar o modelo real */
- var W=buildScale(B,genderOf(cfg)==="f"?.97:1.0);
+ var W=buildScale(B,genderOf(cfg)==="f"?.97:1.0)*personSeed(cfg).height;
  var root=new THREE.Group(),body=new THREE.Group();
  root.add(body);
  var inner=THREE.SkeletonUtils.clone(MOCAP.scene);
@@ -9790,7 +9826,7 @@ function buildMocapFighter(cfg){
  function paint(name,hex){if(mats[name])mats[name].color.setHex(hex);}
  var skinHex=new THREE.Color(cfg.skin).multiplyScalar(.88).getHex(); /* bronze rico: luz forte nao lava a pele */
  paint("mat_skin",skinHex);
- paint("mat_torso",cfg.shirt||skinHex);
+ paint("mat_torso",(cfg.team||cfg.suit)?skinHex:(cfg.shirt||skinHex));
  paint("mat_shorts",cfg.shorts);
  /* cós sem serrilha: branco puro marcava cada vértice da região;
     tom perto do shorts lê como elástico de verdade (cinturão é ouro) */
@@ -10000,6 +10036,7 @@ function buildMocapFighter(cfg){
     (1.782-Math.abs(si-3)*.007)*sy,(-.045+(si%3)*.03)*W,sq.x,sq.y,sq.z,sq.w);
   }
  }
+ if(cfg.team||cfg.suit)dressShirtPiece(bones,cfg,W); /* blusa-peca, nunca pintura */
  return {root:root,body:body,inner:inner,bones:bones,mats:mats,eyes:eyes,brows:brows,cfg:cfg,mocap:true,
   bruiseCv:bruiseCv,bruiseTex:bruiseTex,bruiseStep:0,
   hips:bones.Hips,torso:bones.Spine2,head:bones.Head,
@@ -10060,12 +10097,136 @@ function gloveMaterial(cfg){
  m.userData.strapM=clothMat(lum>.34?0x1c1c22:0xf5f2ea,.55);
  return m;
 }
+
+/* BLUSA DE VERDADE (ordem do dono): peca/modelo vestida POR CIMA
+   do corpo — tronco com caimento e dobra de tecido, manga na
+   direcao do braco, gola e bainha. Nada de pintar a cor na pele.
+   Estilo varia por pessoa: camiseta, polo com carcela, faixa no
+   peito ou manga longa; terno ganha blazer comprido, camisa
+   branca em V e gravata como pecas. */
+function dressShirtPiece(bones,cfg,W){
+ if(!bones||!bones.Spine2)return;
+ detailTextures();
+ var ps=personSeed(cfg),style=cfg.suit?3:ps.shirtStyle;
+ var fem=genderOf(cfg)==="f",rw=fem?.86:1;
+ var tw=bones.Spine2.scale.x||1,hw=(bones.Hips&&bones.Hips.scale.x)||1;
+ var col=new THREE.Color(cfg.shirt||0x2456c8);
+ var lum=.2126*col.r+.7152*col.g+.0722*col.b;
+ var trimC=lum>.2?col.clone().multiplyScalar(.45):new THREE.Color(0xf2ead8);
+ var mat=new THREE.MeshPhysicalMaterial({color:col,roughness:.86,metalness:0,
+  map:_fabricTex,bumpMap:_fabricTex,bumpScale:.02,
+  sheen:.35,sheenRoughness:.8,sheenColor:col.clone().lerp(new THREE.Color(0xffffff),.35),
+  envMapIntensity:.3,side:THREE.DoubleSide});
+ var trimM=new THREE.MeshStandardMaterial({color:trimC,roughness:.85,
+  map:_fabricTex,bumpMap:_fabricTex,bumpScale:.015,side:THREE.DoubleSide});
+ function lathe(pts,bone,mat2,sx){
+  var v=pts.map(function(q){return new THREE.Vector2(q[0]*rw*(sx||1),q[1]);});
+  var g=new THREE.LatheGeometry(v,26);g.scale(1,1,.74);
+  var m=new THREE.Mesh(g,mat2);m.castShadow=true;m.frustumCulled=false;
+  m.userData.gearScale=new THREE.Vector3(W,W,W);
+  attachGear(bone,m,0,0,0);return m;
+ }
+ var hemY=cfg.suit?.90:.985;
+ /* barriga/cintura: caimento com bainha levemente aberta */
+ lathe([[.228,hemY],[.218,hemY+.07],[.204,1.10],[.208,1.20]],
+  bones.Spine1||bones.Spine2,mat,hw);
+ /* peito/ombro: sobe ate a gola com ombro caindo */
+ lathe([[.210,1.16],[.238,1.28],[.246,1.38],[.222,1.46],[.150,1.505],[.096,1.525]],
+  bones.Spine2,mat,tw);
+ if(style===2){ /* faixa no peito na cor do detalhe */
+  var bg=new THREE.CylinderGeometry(.250*rw*tw,.244*rw*tw,.075,26,1,true);
+  bg.scale(1,1,.74);
+  var band=new THREE.Mesh(bg,trimM);band.castShadow=true;band.frustumCulled=false;
+  band.userData.gearScale=new THREE.Vector3(W,W,W);
+  attachGear(bones.Spine2,band,0,1.315*W,0);
+ }
+ /* bainha da barra */
+ var hg=new THREE.CylinderGeometry(.230*rw*hw,.234*rw*hw,.045,26,1,true);
+ hg.scale(1,1,.74);
+ var hem=new THREE.Mesh(hg,style===1?mat:trimM);
+ hem.castShadow=true;hem.frustumCulled=false;
+ hem.userData.gearScale=new THREE.Vector3(W,W,W);
+ attachGear(bones.Spine1||bones.Spine2,hem,0,(hemY+.012)*W,0);
+ /* gola redonda (polo/terno: gola mais alta e firme) */
+ var collar=new THREE.Mesh(
+  new THREE.TorusGeometry(.088*rw,style===1||cfg.suit?.030:.021,10,26),
+  style===2?trimM:mat);
+ collar.castShadow=true;collar.frustumCulled=false;
+ collar.userData.gearScale=new THREE.Vector3(W,W,W);
+ var cq=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2-.12,0,0));
+ attachGearQ(bones.Neck||bones.Spine2,collar,0,1.515*W,.004*W,cq.x,cq.y,cq.z,cq.w);
+ if(style===1){ /* carcela da polo com botoes */
+  var pl=new THREE.Mesh(new THREE.BoxGeometry(.040,.17,.014),trimM);
+  pl.castShadow=true;pl.frustumCulled=false;
+  pl.userData.gearScale=new THREE.Vector3(W,W,W);
+  var pq=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.10,0,0));
+  attachGearQ(bones.Spine2,pl,0,1.415*W,.168*rw*W,pq.x,pq.y,pq.z,pq.w);
+ }
+ if(cfg.suit){ /* camisa branca em V + gravata, pecas na frente */
+  var vGeo=new THREE.CylinderGeometry(.085,.012,.30,3,1);
+  var vM=new THREE.Mesh(vGeo,new THREE.MeshStandardMaterial(
+   {color:0xf4f1e8,roughness:.8,side:THREE.DoubleSide}));
+  vM.castShadow=true;vM.frustumCulled=false;
+  vM.userData.gearScale=new THREE.Vector3(W,W,W);
+  var vq=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI,-.08,0));
+  attachGearQ(bones.Spine2,vM,0,1.345*W,.150*rw*W,vq.x,vq.y,vq.z,vq.w);
+  var tie=new THREE.Mesh(new THREE.BoxGeometry(.042,.34,.016),
+   new THREE.MeshStandardMaterial({color:0x7a1020,roughness:.55}));
+  tie.castShadow=true;tie.frustumCulled=false;
+  tie.userData.gearScale=new THREE.Vector3(W,W,W);
+  var tq=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.06,0,0));
+  attachGearQ(bones.Spine2,tie,0,1.30*W,.178*rw*W,tq.x,tq.y,tq.z,tq.w);
+ }
+ /* mangas na direcao real do braco (ombro -> cotovelo do bind) */
+ var longSleeve=cfg.suit||style===2&&ps.beardPick>.6;
+ [-1,1].forEach(function(sd){
+  var shB=sd<0?bones.RightArm:bones.LeftArm;
+  var elB=sd<0?bones.RightForeArm:bones.LeftForeArm;
+  var wrB=sd<0?bones.RightHand:bones.LeftHand;
+  if(!shB||!elB)return;
+  shB.updateWorldMatrix(true,false);elB.updateWorldMatrix(true,false);
+  var sp=new THREE.Vector3(),ep=new THREE.Vector3();
+  shB.getWorldPosition(sp);elB.getWorldPosition(ep);
+  var end=ep.clone();
+  if(longSleeve&&wrB){wrB.updateWorldMatrix(true,false);
+   var wp=new THREE.Vector3();wrB.getWorldPosition(wp);
+   end=ep.clone().lerp(wp,.82);}
+  var dir=end.clone().sub(sp),len=dir.length();dir.normalize();
+  var frac=longSleeve?1:.62;
+  var center=sp.clone().addScaledVector(dir,len*frac/2);
+  var r=(fem?.072:.084);
+  var sg=new THREE.CylinderGeometry(r*.92,r*1.08,1,18,1,true);
+  var sleeve=new THREE.Mesh(sg,mat);
+  sleeve.castShadow=true;sleeve.frustumCulled=false;
+  sleeve.userData.gearScale=new THREE.Vector3(W,len*frac,W);
+  var sq=new THREE.Quaternion().setFromUnitVectors(
+   new THREE.Vector3(0,1,0),dir.clone().negate());
+  attachGearQ(shB,sleeve,center.x,center.y,center.z,sq.x,sq.y,sq.z,sq.w);
+  /* bainha da manga */
+  var hemC=sp.clone().addScaledVector(dir,len*frac-.012);
+  var sm=new THREE.Mesh(new THREE.TorusGeometry(r*1.02,.013,8,20),
+   style===1?mat:trimM);
+  sm.castShadow=true;sm.frustumCulled=false;
+  sm.userData.gearScale=new THREE.Vector3(W,W,W);
+  var mq=new THREE.Quaternion().setFromUnitVectors(
+   new THREE.Vector3(0,0,1),dir);
+  attachGearQ(shB,sm,hemC.x,hemC.y,hemC.z,mq.x,mq.y,mq.z,mq.w);
+  /* ombro da blusa: calota de tecido sobre o deltoide */
+  var cap=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),mat);
+  cap.castShadow=true;cap.frustumCulled=false;
+  var capC=sp.clone().addScaledVector(dir,.035);
+  cap.userData.gearScale=new THREE.Vector3((fem?.088:.104)*W,
+   (fem?.082:.098)*W,(fem?.088:.104)*W);
+  attachGear(shB,cap,capC.x,capC.y+.012*W,capC.z);
+ });
+}
+
 function buildBoxerFighter(cfg){
  /* nº9 como base, ninguém clone: porte vira largura+altura naturais
     (leve é comprido, tronco é baixo e largo, grandão é alto E largo),
     com teto pra nunca virar bombado inflado nem esticar a pele */
  var B=cfg.build||1;
- var W=buildScale(B,genderOf(cfg)==="f"?.97:1.0),sy=W;
+ var W=buildScale(B,genderOf(cfg)==="f"?.97:1.0)*personSeed(cfg).height,sy=W;
  var root=new THREE.Group(),body=new THREE.Group();
  root.add(body);
  var inner=THREE.SkeletonUtils.clone(MOCAP.scene);
@@ -10080,18 +10241,13 @@ function buildBoxerFighter(cfg){
   }
   if(o.isBone)bones[o.name.replace(/[^A-Za-z0-9]/g,"").replace(/^mixamorig/,"")]=o;
  });
- varyBones(bones,cfg,1); /* boxer: ossos em cm */
+ varyBones(bones,cfg,100); /* boxer: ossos em cm */
  detailTextures();
  /* tom natural: o cfg e saturado demais (laranja de plastico sob
     holofote); dessatura 32% rumo a luminancia e normaliza pela
     pele clara da textura (base linear ~.60/.34/.23), entao o tom
     final e o do lutador, nao o da textura multiplicado no escuro */
- var skinC=new THREE.Color(cfg.skin);
- var skinLum=.2126*skinC.r+.7152*skinC.g+.0722*skinC.b;
- skinC.r+=(skinLum-skinC.r)*.16;skinC.g+=(skinLum-skinC.g)*.16;
- skinC.b+=(skinLum-skinC.b)*.16;
- var ratio=new THREE.Vector3(
-  clamp(skinC.r/.60,.40,1.6),clamp(skinC.g/.34,.36,1.6),clamp(skinC.b/.23,.32,1.6));
+ var ratio=skinRatio(cfg,.60,.34,.23);
  var shirtC=new THREE.Color(cfg.shirt||cfg.shorts);
  var shirtLum=.2126*shirtC.r+.7152*shirtC.g+.0722*shirtC.b;
  var trimC=cfg.belt?new THREE.Color(0xd4a017):
@@ -10112,7 +10268,7 @@ function buildBoxerFighter(cfg){
   uSuit:{value:cfg.suit?1:0},
   uShirt:{value:cfg.shirt?1:0},
   uTeam:{value:cfg.team?1:0},
-  uBeard:{value:(cfg.beard&&cfg.beard!=="none")?1:0}
+  uBeard:{value:((cfg.beard&&cfg.beard!=="none")||(cfg.word!=="QUEBRADA"&&genderOf(cfg)!=="f"&&personSeed(cfg).beardPick>.55))?1:0}
  };
  mat.onBeforeCompile=function(sh){
   Object.assign(sh.uniforms,uniforms);
@@ -10173,27 +10329,16 @@ function buildBoxerFighter(cfg){
     vec3 skinTone=vec3(.60,.34,.23)*uSkin;
     col=mix(col,mix(skinTone*.92,uHair*clamp(.5+lum*6.,.5,1.),uBeard),darkM*beardZone*.92);
     /* top so no fallback sem modelo feminino: pinta so pele do tronco */
-    float shirtM=uShirt*(1.-redM)*smoothstep(1.07,1.13,vBind.y)*(1.-smoothstep(1.40,1.46,vBind.y))*step(abs(vBind.x),.26);
+    float shirtM=uShirt*(1.-max(uTeam,uSuit))*(1.-redM)*smoothstep(1.07,1.13,vBind.y)*(1.-smoothstep(1.40,1.46,vBind.y))*step(abs(vBind.x),.26);
     col=mix(col,uShirtCol*shade,shirtM);
-    float bandM=uShirt*smoothstep(1.055,1.085,vBind.y)*(1.-smoothstep(1.125,1.155,vBind.y))*step(abs(vBind.x),.26);
+    float bandM=uShirt*(1.-max(uTeam,uSuit))*smoothstep(1.055,1.085,vBind.y)*(1.-smoothstep(1.125,1.155,vBind.y))*step(abs(vBind.x),.26);
     col=mix(col,uTrim*shade,bandM);
     /* EQUIPE/CORNER vestido de verdade: camisa cobre tronco E
        ombro com manga curta, gola e bainha da manga em outra cor,
        calça até o sapato — corner não luta, não fica ombro de
        fora com faixa no peito parecendo pele (print do dono) */
     if(uTeam>.5){
-     float teamTorso=step(abs(vBind.x),.30)*smoothstep(.97,1.03,vBind.y)*
-      (1.-smoothstep(1.47,1.53,vBind.y));
-     float teamSleeve=step(.16,abs(vBind.x))*step(abs(vBind.x),.50)*
-      smoothstep(1.14,1.22,vBind.y)*(1.-smoothstep(1.47,1.55,vBind.y));
-     float teamM=max(teamTorso,teamSleeve)*(1.-redM);
-     col=mix(col,uShirtCol*shade,teamM);
-     float collar=smoothstep(1.44,1.475,vBind.y)*
-      (1.-smoothstep(1.50,1.535,vBind.y))*step(abs(vBind.x),.17);
-     col=mix(col,uTrim*shade,collar);
-     float sleeveHem=step(.40,abs(vBind.x))*step(abs(vBind.x),.50)*
-      smoothstep(1.14,1.22,vBind.y)*(1.-smoothstep(1.47,1.55,vBind.y));
-     col=mix(col,uTrim*shade,sleeveHem*.9);
+     /* blusa e PECA vestida (dressShirtPiece): aqui so calca/sapato */
      float teamPants=step(abs(vBind.x),.26)*
       (1.-smoothstep(.99,1.05,vBind.y))*smoothstep(.09,.15,vBind.y);
      col=mix(col,uShorts*shade,teamPants);
@@ -10204,19 +10349,7 @@ function buildBoxerFighter(cfg){
        braço, calça na perna, camisa e gravata no peito — segue a
        pose sem peça solta virando rolo */
     if(uSuit>.5){
-     float sleeveM=step(.155,abs(vBind.x))*smoothstep(.92,1.0,vBind.y)*
-       (1.-smoothstep(1.46,1.54,vBind.y))*
-       (1.-step(.465,abs(vBind.x))*(1.-smoothstep(1.0,1.08,vBind.y)));
-     col=mix(col,uShirtCol,sleeveM);
-     float blazerM=step(abs(vBind.x),.27)*smoothstep(.96,1.02,vBind.y)*
-       (1.-smoothstep(1.44,1.5,vBind.y));
-     col=mix(col,uShirtCol,blazerM);
-     float shirtFront=step(abs(vBind.x),.05)*step(.1,vBind.z)*
-       smoothstep(1.08,1.14,vBind.y)*(1.-smoothstep(1.4,1.46,vBind.y));
-     col=mix(col,vec3(.92,.9,.85),shirtFront);
-     float tieM=step(abs(vBind.x),.021)*step(.1,vBind.z)*
-       smoothstep(1.1,1.16,vBind.y)*(1.-smoothstep(1.38,1.44,vBind.y));
-     col=mix(col,vec3(.55,.05,.1),tieM);
+     /* blazer/camisa/gravata sao PECAS (dressShirtPiece) */
      float pantsM=step(abs(vBind.x),.25)*(1.-smoothstep(.98,1.04,vBind.y))*
        smoothstep(.1,.16,vBind.y);
      col=mix(col,uShorts,pantsM);
@@ -10257,7 +10390,16 @@ function buildBoxerFighter(cfg){
  /* estilo de cabelo so onde o buzz do modelo nao conta a historia:
     coque, moicano e espetado ganham a peca; fade/careca e o modelo */
  var hs=cfg.hairStyle||"fade";
- if(hs==="bun"){ /* comprido amarrado: coque + rabo caindo nas costas */
+ /* ninguem gemeo: quem vinha de fade generico ganha estilo
+    proprio pela semente (cacheado, espetado, moicano, coque,
+    topo reto ou fade mesmo) — jogador mantem o que escolheu */
+ if(hs==="fade"&&cfg.word!=="QUEBRADA"){
+  var hp=personSeed(cfg).hairPick;
+  hs=hp<.22?"curly":hp<.42?"spiky":hp<.58?"mohawk":hp<.72?"bun":hp<.86?"flattop":"fade";
+ }
+ if(hs==="flattop"){
+  attachGear(bones.Head,gearMesh(GG.hairCurly,hairM,.104,.062,.110),0,1.742*sy,-.010*W);
+ }else if(hs==="bun"){ /* comprido amarrado: coque + rabo caindo nas costas */
   attachGear(bones.Head,gearMesh(GG.knot,hairM,.054,.05,.054),0,1.79*sy,-.095*W);
   var tie=new THREE.Mesh(new THREE.TorusGeometry(.044,.01,8,22),trimM);
   tie.userData.gearScale=new THREE.Vector3(1,1,1);tie.castShadow=true;
@@ -10278,6 +10420,7 @@ function buildBoxerFighter(cfg){
     (1.782-Math.abs(si-3)*.007)*sy,(-.045+(si%3)*.03)*W,sq.x,sq.y,sq.z,sq.w);
   }
  }
+ if(cfg.team||cfg.suit)dressShirtPiece(bones,cfg,W); /* blusa-peca, nunca pintura */
  return {root:root,body:body,inner:inner,bones:bones,eyes:eyes,brows:brows,cfg:cfg,
   mocap:true,boxer:true,gloveWorn:!cfg.noGloves,gloveAxis:gloveAxis,
   hipsScale:100,soleFoot:.14*W,soleToe:.04*W,bootColor:bootColorOf(cfg).getHex(),
@@ -10478,7 +10621,7 @@ function applyPhysiqueEvoBoxer(inner,evo){
 }
 function buildSurferFighter(cfg){
  var B=cfg.build||1;
- var W=buildScale(B,.98);
+ var W=buildScale(B,.98)*personSeed(cfg).height;
  var root=new THREE.Group(),body=new THREE.Group();
  root.add(body);
  var inner=THREE.SkeletonUtils.clone(MOCAP.scene);
@@ -10494,14 +10637,9 @@ function buildSurferFighter(cfg){
   }
   if(o.isBone)bones[o.name.replace(/[^A-Za-z0-9]/g,"").replace(/^mixamorig/,"")]=o;
  });
+ varyBones(bones,cfg,1);
  detailTextures();
- var skinC=new THREE.Color(cfg.skin);
- var skinLum=.2126*skinC.r+.7152*skinC.g+.0722*skinC.b;
- skinC.r+=(skinLum-skinC.r)*.14;skinC.g+=(skinLum-skinC.g)*.14;
- skinC.b+=(skinLum-skinC.b)*.14;
- var ratio=new THREE.Vector3(
-  clamp(skinC.r/.55,.38,1.55),clamp(skinC.g/.32,.34,1.55),
-  clamp(skinC.b/.20,.30,1.55));
+ var ratio=skinRatio(cfg,.55,.32,.20);
  var shirtC=new THREE.Color(cfg.shirt||cfg.shorts||0xc21835);
  var shortsC=new THREE.Color(cfg.shorts||0xc21835);
  var hairC=new THREE.Color(cfg.hair==null?0x120b06:cfg.hair);
@@ -10570,7 +10708,7 @@ function buildSurferFighter(cfg){
       float sleeveM=step(.165,abs(vBind.x))*
        step(abs(vBind.x),mix(.48,.665,uSuit))*
        smoothstep(1.20,1.28,vBind.y)*(1.-smoothstep(1.50,1.58,vBind.y));
-      float shirtM=uShirt*max(torsoM,sleeveM);
+      float shirtM=uShirt*(1.-max(uTeam,uSuit))*max(torsoM,sleeveM);
       col=mix(col,uShirtCol*shade,shirtM);
       /* sapato de quem nao luta: pe nao fica descalco de terno */
       float shoeM=uShirt*(1.-smoothstep(.10,.145,vBind.y));
@@ -10581,14 +10719,7 @@ function buildSurferFighter(cfg){
         smoothstep(.10,.16,vBind.y);
        col=mix(col,uShorts*shade,pantsM);
       }
-      if(uSuit>.5){
-       float shirtFront=step(abs(vBind.x),.052)*step(.085,vBind.z)*
-        smoothstep(1.08,1.15,vBind.y)*(1.-smoothstep(1.42,1.50,vBind.y));
-       col=mix(col,vec3(.82,.80,.74)*shade,shirtFront);
-       float tieM=step(abs(vBind.x),.021)*step(.09,vBind.z)*
-        smoothstep(1.10,1.17,vBind.y)*(1.-smoothstep(1.40,1.47,vBind.y));
-       col=mix(col,vec3(.38,.025,.055)*shade,tieM);
-      }
+      /* terno: blazer/camisa/gravata sao pecas vestidas */
       if(uMode>.5){
        /* barba no queixo/mandibula; sem barba, a sombra da textura some */
        float beardZone=smoothstep(1.565,1.60,vBind.y)*
@@ -10650,6 +10781,7 @@ function buildSurferFighter(cfg){
   dressGloveReal(bones.LeftForeArm,1,gloveM,GG,gloveReach,gloveScale);
   dressGloveReal(bones.RightForeArm,-1,gloveM,GG,gloveReach,gloveScale);
  }
+ if(cfg.team||cfg.suit)dressShirtPiece(bones,cfg,W); /* blusa-peca, nunca pintura */
  return {root:root,body:body,inner:inner,bones:bones,eyes:[],brows:[],cfg:cfg,
   mocap:true,surfer:true,gloveWorn:!cfg.noGloves,
   hipsScale:1,soleFoot:.09*W,soleToe:.035*W,bootColor:bootColorOf(cfg).getHex(),
@@ -10670,7 +10802,7 @@ function buildSurferFighter(cfg){
    da textura (vermelho/branco/dourado), sem caixa de posicao. */
 function buildFemaleFighter(cfg){
  var B=cfg.build||1;
- var W=buildScale(B,1.0);
+ var W=buildScale(B,1.0)*personSeed(cfg).height;
  var root=new THREE.Group(),body=new THREE.Group();
  root.add(body);
  var inner=THREE.SkeletonUtils.clone(FEM.scene);
@@ -10685,14 +10817,9 @@ function buildFemaleFighter(cfg){
   }
   if(o.isBone)bones[o.name.replace(/[^A-Za-z0-9]/g,"").replace(/^mixamorig/,"")]=o;
  });
- varyBones(bones,cfg,.01);
+ varyBones(bones,cfg,1);
  detailTextures();
- var skinC=new THREE.Color(cfg.skin);
- var skinLum=.2126*skinC.r+.7152*skinC.g+.0722*skinC.b;
- skinC.r+=(skinLum-skinC.r)*.16;skinC.g+=(skinLum-skinC.g)*.16;
- skinC.b+=(skinLum-skinC.b)*.16;
- var ratio=new THREE.Vector3(
-  clamp(skinC.r/.40,.42,1.6),clamp(skinC.g/.21,.38,1.6),clamp(skinC.b/.13,.34,1.6));
+ var ratio=skinRatio(cfg,.40,.21,.13);
  var topC=new THREE.Color(cfg.shirt||topColorFor(cfg));
  var shortsC=new THREE.Color(cfg.shorts);
  var glovesC=new THREE.Color(cfg.noGloves?cfg.skin:cfg.gloves);
@@ -10724,14 +10851,7 @@ function buildFemaleFighter(cfg){
       /* equipe/corner vestida: camisa com manga e calça pintadas
          no corpo, top de luta some (staff não entra pra lutar) */
       if(uTeam>.5){
-       float teamTorso=step(abs(vBind.x),.24)*smoothstep(.92,.98,vBind.y)*
-        (1.-smoothstep(1.44,1.50,vBind.y));
-       float teamSleeve=step(.17,abs(vBind.x))*step(abs(vBind.x),.46)*
-        smoothstep(1.20,1.28,vBind.y)*(1.-smoothstep(1.44,1.52,vBind.y));
-       col=mix(col,uShirtCol*shade,max(teamTorso,teamSleeve));
-       float collar=smoothstep(1.42,1.455,vBind.y)*
-        (1.-smoothstep(1.475,1.51,vBind.y))*step(abs(vBind.x),.15);
-       col=mix(col,uTrim*shade,collar);
+       /* blusa e PECA vestida (dressShirtPiece): aqui so a calca */
        float teamPants=step(abs(vBind.x),.25)*
         (1.-smoothstep(.94,1.0,vBind.y))*smoothstep(.09,.15,vBind.y);
        col=mix(col,uPants*shade,teamPants);
@@ -10753,14 +10873,14 @@ function buildFemaleFighter(cfg){
   };
   mat.customProgramCacheKey=function(){return "femTint";};
  }
- tint(mats.skin,0,skinC,skinC);
+ tint(mats.skin,0,new THREE.Color(cfg.skin),new THREE.Color(cfg.skin));
  tint(mats.top,1,topC,trimC);
  tint(mats.bottoms,1,shortsC,shortsC,shortsC.clone().multiplyScalar(.72)); /* shorts uma cor só, cós um tom abaixo */
  tint(mats.shoes,1,bootColorOf(cfg),trimC); /* bota combina, nao segue a luva */
  tint(mats.wraps,1,glovesC,glovesC);
  tint(mats.hair,2,hairC,hairC);
  tint(mats.accent,1,topC,trimC);
- if(cfg.team){ /* staff: top de luta invisível, camisa pintada assume */
+ if(cfg.team){ /* staff: top de luta invisivel, blusa-peca assume */
   [mats.top,mats.accent].forEach(function(mm){
    if(mm){mm.transparent=true;mm.opacity=0;mm.depthWrite=false;}});
  }
@@ -10779,6 +10899,7 @@ function buildFemaleFighter(cfg){
    gloveAxis[sd<0?"R":"L"]=dir.clone().applyQuaternion(bq.invert());
   });
  }
+ if(cfg.team||cfg.suit)dressShirtPiece(bones,cfg,W); /* blusa-peca, nunca pintura */
  return {root:root,body:body,inner:inner,bones:bones,eyes:[],brows:[],cfg:cfg,
   mocap:true,female:true,gloveWorn:!cfg.noGloves,gloveAxis:gloveAxis,
   hipsScale:1,soleFoot:.10*W,soleToe:.035*W,bootColor:bootColorOf(cfg).getHex(),
@@ -11524,7 +11645,7 @@ var JUDGE_PLATFORM_Y=.8;
 (function buildJudges(){
  var cfgs=[
   {name:"Seu Osmar",gender:"m",skin:0x8d5524,hair:0x8a8578,shirt:0x2c4a7e,shorts:0x1a1d2b,gloves:0x8d5524,noGloves:true,suit:true,build:1.0,hairStyle:"fade",beard:"trimmed",tattoo:"none",word:"",label:"J1 · PONTOS"},
-  {name:"Dona Cleusa",gender:"f",skin:0xe8b08a,hair:0x3a2410,shirt:0x7e2434,shorts:0x1c1c22,gloves:0xe8b08a,noGloves:true,build:.92,hairStyle:"bun",beard:"none",tattoo:"none",word:"",label:"J2 · DANO"},
+  {name:"Dona Cleusa",gender:"f",skin:0xe8b08a,hair:0x3a2410,shirt:0x7e2434,shorts:0x1c1c22,gloves:0xe8b08a,noGloves:true,team:true,build:.92,hairStyle:"bun",beard:"none",tattoo:"none",word:"",label:"J2 · DANO"},
   {name:"Seu Rubens",gender:"m",skin:0x54331d,hair:0x0d0d0d,shirt:0x275c43,shorts:0x14141a,gloves:0x54331d,noGloves:true,suit:true,build:1.18,hairStyle:"bald",beard:"full",tattoo:"none",word:"",label:"J3 · AGRESSÃO"}];
  cfgs.forEach(function(cfg,i){
   var g=new THREE.Group(),bodyParts=[];
@@ -12514,7 +12635,7 @@ function poseMocap(f,t,dt){
  /* cabeça do lutador no corpo (sem barra): abalado = ombro
     alto, guarda caindo e respiro curto; quebrado = cabeça
     baixa, tronco pra frente, mão chamando e passo pesado */
- if(f===E&&!f.down&&!G.watching&&typeof headTier==="function"&&headTier()>0){
+ if(f===E&&!f.down&&!(f._sitAmt>.05)&&!G.watching&&typeof headTier==="function"&&headTier()>0){
   var ht=headTier(),hB=m.bones||{},hPulse=REDUCED?0:Math.sin(t*(ht===2?9:6.5))*.5+.5;
   boneRot(hB.Spine2,_hx,ht===2?.16:.07);
   boneRot(hB.Head,_hx,ht===2?.3:.12); /* queixo cai */
@@ -12578,6 +12699,24 @@ function poseMocap(f,t,dt){
    aimBone(cB.RightForeArm,cB.RightHand,armDir(.16,1,.38),.88*gAmt);
   }
  }
+ /* BRACO HUMANO de quem usa blusa (equipe, arbitro, juiz,
+    reporter): o idle retargetado dobrava o cotovelo e encurtava
+    o braco — "braco de dinossauro" do print. Ombro relaxado,
+    braco descendo ao lado do corpo, antebraco levemente a
+    frente; andando, balanca como gente. Corner do Mestre e
+    sentado tem pose propria depois desta. */
+ if(!f.down&&!f.attack&&f.duckT<=0&&!f.grapKind&&!(f._sitAmt>.05)&&
+    (f.cfg.team||f.cfg.suit||f._reporter)){
+  var nB=m.bones||{},nYaw=f.yaw,nCos=Math.cos(nYaw),nSin=Math.sin(nYaw);
+  var swing=clamp(f.speedNow/1.6,0,1)*Math.sin(t*6.2+(f.isPlayer?0:2.1))*.38;
+  function nDir(lx,ly,lz){
+   _aimC.set(lx*nCos+lz*nSin,ly,-lx*nSin+lz*nCos);return _aimC;}
+  aimBone(nB.LeftArm,nB.LeftForeArm,nDir(.30,-1,swing),.88);
+  aimBone(nB.RightArm,nB.RightForeArm,nDir(-.30,-1,-swing),.88);
+  aimBone(nB.LeftForeArm,nB.LeftHand,nDir(-.06,-1,.30+swing*.5),.88);
+  aimBone(nB.RightForeArm,nB.RightHand,nDir(.06,-1,.30-swing*.5),.88);
+  boneRot(nB.Head,_hx,-.06); /* queixo levantado, olhando a luta */
+ }
  /* BASE LARGA LEGÍVEL: a guarda do clip é de lado e a perna de trás
     sumia atrás da da frente (print: uma perna só). Coxa abre pra fora
     e canela volta quase vertical — duas pernas separadas na guarda e
@@ -12632,29 +12771,45 @@ function poseMocap(f,t,dt){
     (antes so levantava: pe flutuando era o outro metade do print).
     Pulo e chao/caido ficam de fora. Sobe rapido, desce suave. */
  if(f._sitAmt>.01&&!f.down){
-  /* SENTADO no banquinho do corner: quadril desce pro assento,
-     coxa pra frente, canela pra baixo com pé no tatame, luva
-     descansando no joelho e tronco inclinado ouvindo o Mestre.
-     Mira os ossos em direção de mundo: funciona nos dois modelos
-     (masculino e lutadora) sem trocar boneco nem clip. */
+  /* SENTADO no banquinho, de verdade: quadril MEDIDO pousa no
+     assento (a queda fixa de .44m enterrava a lutadora menor
+     ATRAVESSANDO o banco), quadril centrado sobre o banquinho,
+     tronco ereto e cabeca levantada olhando — nada de dormindo
+     debrucado (print do dono). Coxa pra frente, canela pra
+     baixo com pe no tatame, luva descansando no joelho. */
   var sit=clamp(f._sitAmt,0,1),sB2=m.bones||{};
   var yaw2=f.yaw,cos2=Math.cos(yaw2),sin2=Math.sin(yaw2);
   function sitDir(lx,ly,lz){
    _aimC.set(lx*cos2+lz*sin2,ly,-lx*sin2+lz*cos2);return _aimC;}
-  m.body.position.y-=.44*sit;
-  m.body.rotation.x+=.06*sit;
-  aimBone(sB2.LeftUpLeg,sB2.LeftLeg,sitDir(.20,-.30,.95),.96*sit);
-  aimBone(sB2.RightUpLeg,sB2.RightLeg,sitDir(-.20,-.30,.95),.96*sit);
-  aimBone(sB2.LeftLeg,sB2.LeftFoot,sitDir(.05,-1,-.10),.96*sit);
-  aimBone(sB2.RightLeg,sB2.RightFoot,sitDir(-.05,-1,-.10),.96*sit);
-  if(sB2.LeftToeBase)aimBone(sB2.LeftFoot,sB2.LeftToeBase,sitDir(.03,-.12,1),.8*sit);
-  if(sB2.RightToeBase)aimBone(sB2.RightFoot,sB2.RightToeBase,sitDir(-.03,-.12,1),.8*sit);
-  aimBone(sB2.LeftArm,sB2.LeftForeArm,sitDir(.16,-1,.30),.9*sit);
-  aimBone(sB2.RightArm,sB2.RightForeArm,sitDir(-.16,-1,.30),.9*sit);
-  aimBone(sB2.LeftForeArm,sB2.LeftHand,sitDir(-.04,-.62,.95),.9*sit);
-  aimBone(sB2.RightForeArm,sB2.RightHand,sitDir(.04,-.62,.95),.9*sit);
-  boneRot(sB2.Spine2,_hx,.15*sit); /* inclina pra ouvir */
-  boneRot(sB2.Head,_hx,-.10*sit+Math.sin(t*1.9)*.02*sit); /* olhar no Mestre, respirando */
+  if(sB2.Hips){
+   sB2.Hips.updateWorldMatrix(true,false);
+   var _hp=sB2.Hips.getWorldPosition(_gv);
+   /* assento a .49m: quadril a .575m senta sem atravessar */
+   m.body.position.y-=clamp(_hp.y-.575,-.1,.55)*sit;
+   /* centra o quadril sobre a raiz/banquinho (delta de mundo
+      virado pro eixo local do corpo) */
+   var _dx=(f.pos.x-_hp.x)*sit,_dz=(f.pos.z-_hp.z)*sit;
+   m.body.position.x+=_dx*cos2-_dz*sin2;
+   m.body.position.z+=_dx*sin2+_dz*cos2;
+  }else m.body.position.y-=.40*sit;
+  m.body.rotation.x+=.02*sit;
+  /* tronco ereto: coluna mira pra cima, cabeca levantada */
+  aimBone(sB2.Spine,sB2.Spine1,sitDir(0,1,.10),.9*sit);
+  aimBone(sB2.Spine1,sB2.Spine2,sitDir(0,1,.12),.9*sit);
+  aimBone(sB2.Spine2,sB2.Neck,sitDir(0,1,.14),.9*sit);
+  aimBone(sB2.Neck,sB2.Head,sitDir(0,1,.10),.9*sit);
+  boneRot(sB2.Head,_hx,(-.14+Math.sin(t*1.9+(f.isPlayer?0:1.7))*.025)*sit);
+  aimBone(sB2.LeftUpLeg,sB2.LeftLeg,sitDir(.24,-.16,.96),.97*sit);
+  aimBone(sB2.RightUpLeg,sB2.RightLeg,sitDir(-.24,-.16,.96),.97*sit);
+  aimBone(sB2.LeftLeg,sB2.LeftFoot,sitDir(.07,-1,-.05),.97*sit);
+  aimBone(sB2.RightLeg,sB2.RightFoot,sitDir(-.07,-1,-.05),.97*sit);
+  if(sB2.LeftToeBase)aimBone(sB2.LeftFoot,sB2.LeftToeBase,sitDir(.03,-.10,1),.85*sit);
+  if(sB2.RightToeBase)aimBone(sB2.RightFoot,sB2.RightToeBase,sitDir(-.03,-.10,1),.85*sit);
+  /* bracos descansando: ombro solto, luva sobre o joelho */
+  aimBone(sB2.LeftArm,sB2.LeftForeArm,sitDir(.34,-1,.22),.92*sit);
+  aimBone(sB2.RightArm,sB2.RightForeArm,sitDir(-.34,-1,.22),.92*sit);
+  aimBone(sB2.LeftForeArm,sB2.LeftHand,sitDir(-.12,-.50,.88),.92*sit);
+  aimBone(sB2.RightForeArm,sB2.RightHand,sitDir(.12,-.50,.88),.92*sit);
   if(an.groundLift)an.groundLift=0;
  }else if(!f.down&&f.grapKind!=="groundBottom"&&f.grapKind!=="groundTop"&&
     f.grapKind!=="shot"&&f.grapKind!=="sprawl"&&!(f.jumpY>0)){
@@ -12952,8 +13107,8 @@ function poseFighter(f,t,dt){
  if(f._sitAmt>.01&&!f.down){ /* sentado no banquinho (procedural) */
   var sitP=clamp(f._sitAmt,0,1);
   m.hips.position.y=lerp(m.hips.position.y,.56,sitP);
-  m.torso.rotation.x=lerp(m.torso.rotation.x,.34,sitP);
-  m.head.rotation.x=lerp(m.head.rotation.x,-.16,sitP);
+  m.torso.rotation.x=lerp(m.torso.rotation.x,.12,sitP);
+  m.head.rotation.x=lerp(m.head.rotation.x,-.06,sitP);
   hipLx=lerp(hipLx,-1.32,sitP);hipRx=lerp(hipRx,-1.32,sitP);
   kneeL=lerp(kneeL,1.34,sitP);kneeR=lerp(kneeR,1.34,sitP);
   hipLz=lerp(hipLz,.20,sitP);hipRz=lerp(hipRz,-.20,sitP);
@@ -23234,8 +23389,8 @@ function updateCamera(dt){
    if(G.phase==="roundEnd"&&G._cornerScene&&!G.watching){
     /* câmera do corner: lutador sentado e Mestre no quadro,
        acima da folha de conversa — transmissão de intervalo */
-    desired.set(P.pos.x+.75,aspect<.8?2.3:2.05,aspect<.8?7.4:6.2);
-    look.set(P.pos.x+.55,aspect<.8?.45:.5,P.pos.z); /* lutador+Mestre acima da folha */
+    desired.set(P.pos.x+.45,aspect<.8?2.15:1.82,aspect<.8?7.2:6.3);
+    look.set(P.pos.x+.72,aspect<.8?.58:.66,P.pos.z); /* jogador+Mestre grandes, rival no outro banco, tudo acima da folha */
    }else
    {desired.set(mid.x*.78+_groundCam,camY,Math.min(mid.z*.4+dist,Math.max(10.4*cageCam,dist)));
    look.set(mid.x*.95,lookY,mid.z*.9);}
@@ -23716,7 +23871,7 @@ function tvVoiceScore(v){
  if(lang.indexOf("pt-br")===0)sc+=46;
  else if(lang.indexOf("pt")===0)sc-=12; /* pt-PT lendo pt-BR soa errado */
  if(/natural|neural|premium|enhanced|wavenet|studio/.test(n))sc+=44;
- if(/google/.test(n))sc+=30;
+ if(/google/.test(n))sc+=40; /* a voz humana do Chrome/leitor */
  if(/francisca|antonio|antônio|maria|luciana|fernanda|daniel|ricardo|vitoria|vitória|thalita|felipe/.test(n))sc+=20;
  if(/microsoft/.test(n))sc+=12;
  if(/compact|espeak|robot|synth|eloquence/.test(n))sc-=38;
@@ -23753,8 +23908,19 @@ function tvDuck(on){
    Quebrada, pra entrevista e pros vídeos do RingueTok. */
 var TOK_FEM_VOICES=/francisca|maria|luciana|fernanda|vitoria|vitória|thalita|raquel|joana|camila|leticia|letícia|female|feminina/;
 var TOK_MASC_VOICES=/antonio|antônio|daniel|ricardo|felipe|thiago|bruno|carlos|male|masculina/;
+var _NUM_WORDS=["zero","um","dois","três","quatro","cinco","seis","sete",
+ "oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis",
+ "dezessete","dezoito","dezenove"];
+function numWord(n){
+ n=+n;if(n<20)return _NUM_WORDS[n];
+ var dez=["","","vinte","trinta","quarenta","cinquenta","sessenta",
+  "setenta","oitenta","noventa"];
+ if(n<100)return dez[(n/10)|0]+(n%10?" e "+_NUM_WORDS[n%10]:"");
+ return ""+n;
+}
 function speakClean(text){
  return cleanWords(String(text||"")
+  .replace(/\b(\d{1,2})\b/g,function(m){return numWord(m);})
   .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,"")
   .replace(/\bTKO\b/g,"nocaute técnico").replace(/\bKO\b/g,"nocaute")
   .replace(/×/g," a ").replace(/·/g,", ").replace(/—/g,", ")
@@ -23813,14 +23979,14 @@ var _speakResume=null;
 var NEURAL_VOICES={narrador:"pt-BR-AntonioNeural",
  comentarista:"pt-BR-ThalitaNeural",criador:"pt-BR-DonatoNeural",
  criadora:"pt-BR-FranciscaNeural",hater:"pt-BR-FabioNeural",
- mestre:"pt-BR-FabioNeural"}; /* Mestre tem voz própria, não é a dupla */
+ mestre:"pt-BR-HumbertoNeural"}; /* Mestre: voz grave de verdade, propria */
 /* prosodia por pessoa: narrador vivo, comentarista mais aguda e
    calma, Mestre mais grave e lento (homem velho de corner) —
    vozes bem diferentes entre si, nao a mesma voz com outro nome */
-var VOICE_PROSODY={
- narrador:{rate:5,pitch:0},comentarista:{rate:-3,pitch:7},
- mestre:{rate:-10,pitch:-16},criador:{rate:2,pitch:-4},
- criadora:{rate:3,pitch:6},hater:{rate:6,pitch:-8}};
+var VOICE_PROSODY={ /* perto do natural: forcar tom/ritmo e o que soa robo */
+ narrador:{rate:3,pitch:0},comentarista:{rate:-2,pitch:2},
+ mestre:{rate:-4,pitch:-3},criador:{rate:1,pitch:-2},
+ criadora:{rate:2,pitch:3},hater:{rate:4,pitch:-4}};
 var _mestreSpeakingUntil=0,_mestreQueue=[],_mestreQueueTimer=null;
 function voiceEstMs(text,who){
  var cps=who==="mestre"?12.5:who==="comentarista"?14.5:16;
@@ -23875,7 +24041,7 @@ function neuralFetch(text,who,exc){
     ws=new WebSocket("wss://speech.platform.bing.com/consumer/speech/"+
      "synthesize/readaloud/edge/v1?TrustedClientToken="+
      "6A5AA1D4EAFF4E9FB37E23D68491D6F4"+
-     (gec?"&Sec-MS-GEC="+gec+"&Sec-MS-GEC-Version=1-130.0.2849.68":"")+
+     (gec?"&Sec-MS-GEC="+gec+"&Sec-MS-GEC-Version=1-143.0.3650.75":"")+
      "&ConnectionId="+neuralUuid());
    }catch(e){reject(e);return;}
    ws.binaryType="arraybuffer";
@@ -23883,7 +24049,7 @@ function neuralFetch(text,who,exc){
     if(done)return;done=true;
     try{ws.close();}catch(e){}
     reject(new Error("neural timeout"));
-   },6000);
+   },8500);
    function fail(e){
     if(done)return;done=true;clearTimeout(timer);
     try{ws.close();}catch(x){}
@@ -23912,13 +24078,16 @@ function neuralFetch(text,who,exc){
         wordBoundaryEnabled:"false"},
        outputFormat:"audio-24khz-48kbitrate-mono-mp3"}}}}));
      var esc=text.replace(/&/g,"&amp;").replace(/</g,"&lt;")
-      .replace(/>/g,"&gt;");
+      .replace(/>/g,"&gt;")
+      .replace(/([.!?…])\s+/g,"$1<break time='220ms'/> ")
+      .replace(/,\s+/g,",<break time='120ms'/> ");
      var rate=Math.round(_pr.rate+(exc||0)*9);
      var pitch=Math.round(_pr.pitch+(exc||0)*4);
      var ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' "+
       "xml:lang='pt-BR'><voice name='"+voice+"'>"+
       "<prosody rate='"+(rate>=0?"+":"")+rate+"%' pitch='"+
-      (pitch>=0?"+":"")+pitch+"%'>"+esc+"</prosody></voice></speak>";
+      (pitch>=0?"+":"")+pitch+"%' volume='+10%'>"+esc+
+      "</prosody></voice></speak>";
      ws.send("X-RequestId:"+neuralUuid()+
       "\r\nContent-Type:application/ssml+xml"+
       "\r\nX-Timestamp:"+ts+"Z\r\nPath:ssml\r\n\r\n"+ssml);
@@ -23961,10 +24130,9 @@ function googleSpeak(text,who,opts,seq,onFail){
   a.volume=G.comfort.volVoice/100;
   /* mesma voz base do Google pra todo mundo era o problema:
      velocidade/tom por pessoa pra diferenciar de verdade */
-  try{a.preservesPitch=false;a.mozPreservesPitch=false;
-   a.webkitPreservesPitch=false;
-   a.playbackRate=who==="mestre"?.84:who==="comentarista"?1.13:
-    who==="narrador"?1.05:who==="criadora"?1.1:.97;}catch(e){}
+  try{a.preservesPitch=true;
+   a.playbackRate=who==="mestre"?.95:who==="comentarista"?1.03:
+    who==="narrador"?1.02:who==="criadora"?1.04:.99;}catch(e){}
   if(typeof tvDuck==="function")tvDuck(true);
   a.onended=next;
   a.onerror=function(){if(i<=1)onFail();else next();};
@@ -23999,10 +24167,10 @@ function speakDevice(text,who,opts){
    /* tom perto do natural e microvariação por respiro:
       grave demais e ritmo de metrônomo é o que soa robô */
    var wob=Math.sin(stamp/977+pi*2.39);
-   var baseRate=who==="narrador"?1.05:who==="comentarista"?.98:
-    who==="mestre"?.89:who==="criadora"?1.03:who==="hater"?1.02:.99;
-   var basePitch=who==="criadora"?1.1:who==="comentarista"?1.14:
-    who==="mestre"?.78:who==="narrador"?1.0:who==="hater"?.9:.95;
+   var baseRate=who==="narrador"?1.03:who==="comentarista"?.99:
+    who==="mestre"?.95:who==="criadora"?1.0:who==="hater"?1.0:.99;
+   var basePitch=who==="criadora"?1.04:who==="comentarista"?1.06:
+    who==="mestre"?.93:who==="narrador"?1.0:who==="hater"?.96:.98;
    u.rate=clamp(baseRate+exc*.07+pi*.008+wob*.018,.78,1.24);
    u.pitch=clamp(basePitch+exc*.08+wob*.03,.65,1.35);
    if(pi===parts.length-1){
@@ -24069,7 +24237,7 @@ function speakHuman(text,who,opts){
  function fallback(){
   if(fell||seq!==_neuralSeq)return;fell=true;
   googleSpeak(text,who,opts,seq,function(){
-   _voiceNetDown=Date.now()+10*60000;
+   _voiceNetDown=Date.now()+2*60000;
    if(seq===_neuralSeq)speakDevice(text,who,opts);
   });
  }
@@ -27168,8 +27336,17 @@ window.__rdqCornerSentadoTest=async function(){
    text:(G._cornerVoice.text||"").slice(0,80)}:null,
   recTxt:($("cornerRecTxt").textContent||"").slice(0,160),
   sheetVisible:$("cornerChoice").style.display};
+ /* quadril pousado no assento e tronco ereto nos dois bancos */
+ out.corner1.pose=[P,E].map(function(f){
+  var b=f.model.bones||{},v=new THREE.Vector3(),o={};
+  if(b.Hips){b.Hips.getWorldPosition(v);o.hipsY=+v.y.toFixed(2);
+   o.hipsOff=+Math.hypot(v.x-f.pos.x,v.z-f.pos.z).toFixed(2);}
+  if(b.Head){b.Head.getWorldPosition(v);o.headY=+v.y.toFixed(2);}
+  return o;});
  chk("sentaEntreRounds",out.corner1.sitP>.8&&out.corner1.sitE>.8);
  chk("banquinhoVisivel",out.corner1.stoolP&&out.corner1.stoolE&&out.corner1.bucket);
+ chk("quadrilNoAssentoEreto",out.corner1.pose.every(function(o){
+  return o.hipsY>.5&&o.hipsY<.68&&o.hipsOff<.22&&o.headY>o.hipsY+.42;}));
  chk("aguaJogada",out.corner1.throws>=1);
  chk("treinadorPertoSemColar",out.corner1.coachVisible&&
   out.corner1.coachDistP>.75&&out.corner1.coachDistP<1.6);
@@ -28490,7 +28667,7 @@ function renderMenu(){
 /* vestiário: o jogador monta o próprio visual */
 var LOOK_COLORS=[0xe01b24,0xc21835,0x2e6ff2,0x37e08b,0xffd23e,0xb78cff,0x14141c,0xf2f2f2,0xff8a1f];
 var LOOK_HAIR_COLORS=[0x120b06,0x3a2410,0x8a6d2f,0xb8b0a4,0x5c0e0e,0x2e6ff2];
-var LOOK_SKINS=[0xe8b08a,0xd99a63,0xa0662c,0x7a4a21,0x54331d];
+var LOOK_SKINS=[0xf2c9a4,0xe8b08a,0xd99a63,0xa0662c,0x7a4a21,0x54331d,0x3a2113,0x211105];
 var LOOK_HAIR=[["fade","Fade"],["mohawk","Moicano"],["curly","Cacheado"],["bun","Coque"],["spiky","Espetado"],["bald","Careca"]];
 var LOOK_BEARD=[["trimmed","Barba aparada"],["full","Barba cheia"],["goatee","Cavanhaque"],["mustache","Bigode"],["none","Sem barba"]];
 var LOOK_TATTOO=[["none","Sem tatuagem"],["arm","Braço"],["chest","Peito"],["sleeve","Manga fechada"]];
