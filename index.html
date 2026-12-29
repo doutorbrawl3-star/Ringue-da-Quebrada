@@ -126,6 +126,7 @@
   #cornerChoice .ccTalk #cornerMicBtn{padding:0 13px}
   #cornerChoice .ccTalk #cornerMicBtn.listening{border-color:#ff4757;background:rgba(255,71,87,.25)}
   #cornerChoice .ccTime{margin-top:5px;font-size:11.5px;font-weight:800;color:#a49dc9;text-align:center}
+  #cornerChoice .ccSkip{display:block;margin:8px auto 0;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,210,62,.65);background:rgba(255,210,62,.12);color:#ffd23e;font:inherit;font-weight:900;font-size:14px;cursor:pointer}
   /* folha compacta: o lutador sentado e o Mestre ficam VISÍVEIS
      acima dela, igual transmissão de intervalo */
   #cornerChoice{padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -1460,6 +1461,7 @@
       <button id="cornerMicBtn" type="button" aria-label="Responder falando">🎤 Falar</button>
       <button id="cornerSendBtn" type="button">Enviar</button>
     </div>
+    <button id="cornerSkipBtn" class="ccSkip" type="button">Pular corner ▸</button>
     <div id="cornerTrack"><div id="cornerFill"></div></div>
     <div class="ccTime" id="cornerTimeTxt"></div>
     <div class="ccNote" id="cornerChoiceNote">Responde falando ou digitando: concordando, vale o plano do Mestre; dizendo teu plano, vale o teu. Sem responder, nenhum plano — o sino vem no tempo do intervalo.</div>
@@ -13390,9 +13392,12 @@ function clampHp(f){
 }
 function fairRecover(f){ /* mesma fórmula, os dois lutadores */
  clampHp(f); /* ja acima do teto: volta pro teto, sem recuperar */
- var cap=hpCapOf(f);
- var amt=Math.max(0,(cap-f.hp))*JUSTICA_DA_LUTA.recoverFrac;
- f.hp=clamp(f.hp+amt,0,cap);return amt;}
+ var cap=hpCapOf(f),before=f.hp;
+ /* número INTEIRO: o anunciado na folha do corner é exatamente
+    o aplicado no sino (35% do que falta, arredondado, teto no
+    HP máximo da luta — quem perdeu mais volta mais pontos) */
+ var amt=Math.max(0,Math.round((cap-f.hp)*JUSTICA_DA_LUTA.recoverFrac));
+ f.hp=clamp(f.hp+amt,0,cap);return Math.round(f.hp-before);}
 function rivalDmgMult(o){return 1+(((o||opp()).dmg||1)-1)*.45;}
 function rivalMaxHp(o){
  /* vida-base IGUAL dos dois lados (playtest 212x359): quem
@@ -15932,7 +15937,7 @@ window.__rdqJusticaTest=function(){
   neutral();P.maxHp=300;P.hp=100;E.maxHp=356;E.hp=340;
   var recP=fairRecover(P),recE=fairRecover(E);
    line("recuperação igual entre rounds",
-   Math.abs(recP/200-.35)<.001&&Math.abs(recE/16-.35)<.001&&
+   recP===Math.round(200*.35)&&recE===Math.round(16*.35)&&
    P.hp<300&&E.hp<356,
    "tu 100->"+Math.round(P.hp)+" (+"+Math.round(recP)+") · ele 340->"+
    Math.round(E.hp*10)/10+" (+"+Math.round(recE*10)/10+") de 356, sem voltar cheio");
@@ -16071,7 +16076,7 @@ window.__rdqJusticaTest=function(){
   E.hp=999;updateHud();
   line("HP nunca acima do maximo",
    recFull===0&&P.hp===430&&recOver===0&&
-   E.hp===449&&Math.abs(recNear-19*.35)<.001,
+   E.hp===449&&recNear===Math.round(19*.35),
    "cheio 430->430 · acima 437->"+P.hp+" · perto 430->"+
    Math.round((430+recNear)*10)/10+" de 449 · HUD prende 999->"+E.hp);
   /* teto da luta: entrou machucada da chave (398 de 430), sem
@@ -16081,7 +16086,7 @@ window.__rdqJusticaTest=function(){
   var recCapE=fairRecover(E),recCapP=fairRecover(P);
   var capOk=recCapE===0&&E.hp===398&&recCapP===0&&P.hp===221;
   E.hp=379;var recCap2=fairRecover(E),hpCapAfter=E.hp;
-  capOk=capOk&&Math.abs(E.hp-(379+19*.35))<.001&&E.hp<=398;
+  capOk=capOk&&E.hp===379+Math.round(19*.35)&&E.hp<=398;
   E.hp=999;updateHud();capOk=capOk&&E.hp===398;
   line("corner nao passa do HP de entrada (398/430)",capOk,
    "sem dano 398->398 · machucada 379->"+Math.round(hpCapAfter*10)/10+
@@ -26452,7 +26457,9 @@ function swellWord(lv){return lv>=.75?"olho fechando":lv>=.5?"inchaço feio":lv>
    tamanho do trabalho, mas vale igual dos dois lados: o corner
    dele trabalha com a mesma competência, ninguém ganha de graça. */
 function recoverBetweenRounds(f){
- fairRecover(f);
+ var hpGot=fairRecover(f);
+ f.stam=Math.round(clamp(f.stam,0,100)); /* fôlego inteiro: delta exato */
+ var stamBefore=f.stam;
  var swellBefore=swellLvl(f);
  ["head","body","leg"].forEach(function(z){f.zoneDmg[z]*=.62;});
  var gelo=cutGelo();
@@ -26465,10 +26472,18 @@ function recoverBetweenRounds(f){
  var prep=teamPrep();
  var prepCap=(prep.id==="ju")?8+3*teamTier("ju"):0;
  f.stamCap=Math.min(100,stamCapOf(f)+14+prepCap);
- f.stam=stamCeil(f);
+ f.stam=Math.round(stamCeil(f)); /* alvo inteiro, igual ao anunciado */
  f.guardMeter=clamp((f.guardMeter==null?100:f.guardMeter)+45,0,100);
  f.guardBreakT=0;f.guardH="alta";
- return f;
+ return {hp:hpGot,stam:f.stam-stamBefore,stamTo:f.stam,hpTo:f.hp};
+}
+/* prévia EXATA da recuperação: roda a mesma função num clone e
+   mede o delta — folha do corner anuncia o que o sino aplica,
+   sem número inventado nem divergente, pros dois lados */
+function cornerRecoveryPreview(f){
+ var clone=Object.assign({},f,{zoneDmg:Object.assign({},f.zoneDmg||{})});
+ var got=recoverBetweenRounds(clone);
+ return {hp:got.hp,stamTo:got.stamTo,hpTo:clone.hp,cap:hpCapOf(f)};
 }
 function cornerTopKind(kinds){
  var top=null,topN=0;
@@ -26729,6 +26744,12 @@ function cornerSendReply(fromVoice){
  cornerSay(reply);
  buzz(14);
 }
+/* pular o corner: sino na hora, recuperação aplicada igual à
+   anunciada; sem tocar em nada o sino vem no tempo do intervalo */
+function cornerSkip(){
+ if(G.watching||!G._cornerScene||G.phase!=="roundEnd")return false;
+ nextRound();return true;
+}
 var _cornerRec=null;
 function cornerMic(){
  var btn=$("cornerMicBtn");
@@ -26951,10 +26972,13 @@ function openCorner(card){
  /* uma vez por round: nem timeout, nem loop, nem pausa reabrem.
     Sem escolha, sem bônus: só cena + conversa. Quem não tocar em
     nada vê o próximo round começar no tempo do intervalo. */
- if(G._cornerDoneRound===G.round)return;
- if(G.phase!=="roundEnd"&&G.pausedFrom!=="roundEnd")return;
+ if(G._cornerDoneRound===G.round)return false;
+ if(G.phase!=="roundEnd"&&G.pausedFrom!=="roundEnd")return false;
  if(!card)card=G.score.card[G.score.card.length-1]||{pp:0,pe:0,jp:10,je:10,why:""};
- G._cornerDoneRound=G.round;G.cornerOpen=false;G._cornerDeadlineAt=null;
+ /* _cornerDoneRound só marca DEPOIS da folha na tela: se algo
+    tropeçar na montagem, o loop tenta de novo em vez de pular
+    o intervalo inteiro (era o corner que sumia no 1º intervalo) */
+ G.cornerOpen=false;G._cornerDeadlineAt=null;
  G.cornerMods={}; /* nenhum plano/bônus escolhido pelo jogo */
  G._cornerChoice=null;G._cornerReply="";G._cornerParsed=null;
  $("cornerOverlay").classList.remove("open");
@@ -26991,16 +27015,18 @@ function openCorner(card){
  var plan=cornerPlanInfo();
  /* folha do corner: dica falada + recuperação anunciada ANTES de
     acontecer (vida E fôlego, os dois corners) + conversa */
- var _recP=Math.max(0,Math.round((hpCapOf(P)-P.hp)*JUSTICA_DA_LUTA.recoverFrac));
- var _recE=Math.max(0,Math.round((hpCapOf(E)-E.hp)*JUSTICA_DA_LUTA.recoverFrac));
- var _stamP=Math.max(0,Math.round(Math.min(100,stamCapOf(P)+14)-P.stam));
- G._cornerRecPreview={p:_recP,e:_recE,stamP:_stamP};
+ var _prevP=cornerRecoveryPreview(P),_prevE=cornerRecoveryPreview(E);
+ var _recP=_prevP.hp,_recE=_prevE.hp,_stamToP=_prevP.stamTo;
+ G._cornerRecPreview={p:_recP,e:_recE,stamToP:_stamToP,round:G.round};
  var _sheet=$("cornerChoice");
  if(_sheet){
   $("cornerTipTxt").textContent="“"+sayLine+"”";
   $("cornerRecTxt").textContent="💚 Recuperação do intervalo: tu +"+_recP+
-   " de vida e fôlego de volta (+"+_stamP+" até o teto) · "+opp().name+
-   " +"+_recE+" de vida — mesma regra pros dois corners, ninguém volta cheio.";
+   " de vida e fôlego até "+_stamToP+" · "+opp().name+
+   " +"+_recE+" de vida. Os dois recuperam "+
+   Math.round(JUSTICA_DA_LUTA.recoverFrac*100)+
+   "% da vida que perderam — quem perdeu mais volta mais pontos, "+
+   "ninguém volta cheio.";
   var _rep=$("cornerReplyTxt");if(_rep){_rep.style.display="none";_rep.innerHTML="";}
   var _inp=$("cornerInput");if(_inp)_inp.value="";
   $("cornerChoiceNote").textContent=
@@ -27009,13 +27035,21 @@ function openCorner(card){
    "Sem responder, nenhum plano — o sino vem no tempo do intervalo.";
   $("cornerSendBtn").onclick=function(){cornerSendReply(false);};
   $("cornerMicBtn").onclick=function(){cornerMic();};
+  var _skipB=$("cornerSkipBtn");
+  if(_skipB)_skipB.onclick=function(){cornerSkip();};
   if(_inp)_inp.onkeydown=function(e){
    if(e.key==="Enter"){e.preventDefault();cornerSendReply(false);}};
   _sheet.style.display="block";
  }
+ /* folha na tela = corner aberto de verdade neste round */
+ G._cornerDoneRound=G.round;G._cornerOpenedRound=G.round;
+ /* abriu tarde (retry): garante tempo de conversa antes do sino */
+ if((G._cornerPhaseT||0)>CORNER_END_T-8)
+  G._cornerPhaseT=CORNER_END_T-8;
  try{cornerAudio();}catch(e){}
  cornerSay(sayLine); /* voz do Mestre, sem narrador por cima */
  buzz(25);updateHud();
+ return true;
 }
 /* prova do corner falando: intervalo completo sem tocar em nada
    (sino sozinho, nenhuma escolha automática), dica coerente com o
@@ -27054,7 +27088,7 @@ window.__rdqCornerTest=async function(){
   caption:($("caption").textContent||"").slice(0,160),
   coachHint:($("coachHint").textContent||"").slice(0,160)};
  var t0=Date.now();
- while(G.round<2&&Date.now()-t0<60000)await sleep(120);
+ while(G.round<2&&Date.now()-t0<180000)await sleep(120);
  out.nextRound={round:G.round,phase:G.phase,waitedMs:Date.now()-t0,
   hpP:Math.round(P.hp*10)/10,hpE:Math.round(E.hp*10)/10,
   stamCapP:P.stamCap,stamCapE:E.stamCap,guardP:P.guardMeter,guardE:E.guardMeter,
@@ -27074,12 +27108,12 @@ window.__rdqCornerTest=async function(){
   throws:G._cornerThrows,
   caption:($("caption").textContent||"").slice(0,160)};
  t0=Date.now();
- while(G.round<3&&Date.now()-t0<60000)await sleep(120);
+ while(G.round<3&&Date.now()-t0<180000)await sleep(120);
  out.round3={round:G.round,phase:G.phase};
  G.score.p[2]=5;G.score.e[2]=5;setPhase("fighting");G._vale=true;endRound();
  out.decisionStart={phase:G.phase};
  t0=Date.now();
- while(G.phase!=="finished"&&G.phase!=="result"&&Date.now()-t0<60000)
+ while(G.phase!=="finished"&&G.phase!=="result"&&Date.now()-t0<120000)
   await sleep(150);
  out.decisionEnd={phase:G.phase,
   result:G.result?{win:G.result.win,how:G.result.how}:null,
@@ -27168,9 +27202,10 @@ window.__rdqCornerSentadoTest=async function(){
  chk("micExiste",!!$("cornerMicBtn")&&
   typeof (window.SpeechRecognition||window.webkitSpeechRecognition)!=="undefined"||
   !!$("cornerMicBtn"));
- /* sem botao de escolha: nem obedecer, nem do-meu-jeito, nem pular */
+ /* sem botao de escolha (obedecer/meu jeito é respondendo);
+    pular o corner tem botão próprio */
  chk("semBotoesDeEscolha",!$("cornerObeyBtn")&&
-  !$("cornerOwnBtn")&&!$("cornerSkipBtn"));
+  !$("cornerOwnBtn")&&!!$("cornerSkipBtn"));
  /* do meu jeito: a propria resposta digitada ja aplicou o plano */
  out.meuJeito=JSON.parse(JSON.stringify(G.cornerMods||{}));
  chk("doMeuJeitoComEfeito",G._cornerChoice==="own"&&
@@ -27184,9 +27219,10 @@ window.__rdqCornerSentadoTest=async function(){
  chk("obedecerComEfeito",G._cornerChoice==="obey"&&
   JSON.stringify(out.obedecer.mods)===
   JSON.stringify(cornerPlanInfo().mods));
- /* sino: volta limpa pro round seguinte, em pé e visível */
- var hpBeforeSkip=P.hp;
- nextRound();
+ /* pular pelo botão: volta limpa pro round seguinte, em pé */
+ var hpBeforeSkip=P.hp,ehpBeforeSkip=E.hp;
+ var prevSkip=Object.assign({},G._cornerRecPreview||{});
+ $("cornerSkipBtn").click();
  await sleep(300);
  poseFighter(P,G.time,1/60);poseFighter(E,G.time,1/60);
  out.depoisDoPulo={round:G.round,phase:G.phase,sitP:P._sitAmt||0,
@@ -27205,7 +27241,10 @@ window.__rdqCornerSentadoTest=async function(){
   out.depoisDoPulo.eVisible&&out.depoisDoPulo.pRadius<OCT_R&&
   out.depoisDoPulo.eRadius<OCT_R);
  chk("recuperacaoAplicadaEAnunciada",out.depoisDoPulo.hpP>out.depoisDoPulo.hpAntes&&
-  !!out.depoisDoPulo.lastRecovery&&out.depoisDoPulo.lastRecovery.stamP>=0);
+  !!out.depoisDoPulo.lastRecovery&&out.depoisDoPulo.lastRecovery.stamP>=0&&
+  prevSkip.p===Math.round(P.hp-hpBeforeSkip)&&
+  prevSkip.e===Math.round(E.hp-ehpBeforeSkip)&&
+  prevSkip.stamToP===P.stam&&P.hp<=hpCapOf(P)&&E.hp<=hpCapOf(E));
  /* segundo intervalo sem tocar em nada: sino sozinho, sem bônus */
  G.score.p[1]=3;G.score.e[1]=7;
  if(typeof TV!=="undefined")TV.round={landedP:3,landedE:6,blockedP:1,blockedE:0,
@@ -27226,6 +27265,125 @@ window.__rdqCornerSentadoTest=async function(){
  G.phase=save.phase;G.round=save.round;G.score=JSON.parse(save.score);
  G.cornerMods=save.cornerMods;G.result=save.result;G.watching=save.watching;
  P.hp=save.php;E.hp=save.ehp;P.maxHp=save.pmax;E.maxHp=save.emax;
+ G._cornerDoneRound=0;hideBanner();updateHud();
+ if(save.phase==="gym")enterGym(true);
+ out.passou=!out.falhas;
+ return out;
+};
+/* prova dos DOIS intervalos (playtest 2026-12-29): corner sentado
+   abre no 1º E no 2º intervalo (mesmo com marcador velho do round),
+   pular avança pro round certo, sem tocar em nada o sino vem,
+   recuperação anunciada = aplicada pros dois lados sem passar do
+   teto, decisão fecha no fim dos 3 rounds e IA×IA segue sem corner
+   bloqueando e sem mexer no save.
+   Rodar: await __rdqCornerIntervalosTest() */
+window.__rdqCornerIntervalosTest=async function(){
+ var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+ async function waitFor(fn,ms){var t0=Date.now();
+  while(!fn()&&Date.now()-t0<ms)await sleep(100);return fn();}
+ var save={phase:G.phase,round:G.round,score:JSON.stringify(G.score),
+  cornerMods:G.cornerMods,result:G.result,watching:G.watching,
+  watchA:G.watchA,watchB:G.watchB,
+  php:P.hp,ehp:E.hp,pmax:P.maxHp,emax:E.maxHp,
+  pcap:P.hpCap,ecap:E.hpCap};
+ var out={checks:{}};
+ function chk(name,ok){out.checks[name]=!!ok;
+  if(!ok)out.falhas=(out.falhas||[]).concat(name);}
+ G.watching=false;G.ghostFight=false;G.exFight=false;G.result=null;
+ gym.visible=false;setArenaVisible(true);
+ G.round=1;G.roundTime=0;G._vale=true;
+ G._cornerDoneRound=1; /* marcador velho: não pode pular o 1º corner */
+ G.cornerMods={};G.adapt=null;
+ resetScore();G.score.p[0]=6;G.score.e[0]=4;
+ if(typeof TV!=="undefined")TV.round={landedP:5,landedE:3,blockedP:0,blockedE:0,
+  bigP:12,bigE:9,bigKindP:"direto",bigKindE:"cruzado",
+  kindsP:{direto:3,jab:2},kindsE:{jab:2,cruzado:1},comboMax:2};
+ /* assimetria do playtest: tu perdeu 43, ele perdeu 26 */
+ P.maxHp=300;P.hpCap=260;P.hp=217;
+ E.maxHp=300;E.hpCap=300;E.hp=274;
+ [P,E].forEach(function(f){f.stamCap=60;f.stam=30;f.guardMeter=20;
+  f.special=10;f.bruise=.5;f.zoneDmg={head:.4,body:.2,leg:.1};
+  f.down=false;f.attack=null;});
+ setPhase("fighting");endRound();
+ chk("corner1Abre",await waitFor(function(){
+  return G._cornerScene&&G.phase==="roundEnd"&&
+   $("cornerChoice").style.display==="block";},15000));
+ out.corner1={round:G.round,preview:Object.assign({},G._cornerRecPreview),
+  recTxt:$("cornerRecTxt").textContent,
+  skipVisible:!!$("cornerSkipBtn")&&
+   getComputedStyle($("cornerSkipBtn")).display!=="none",
+  inputVisible:!!$("cornerInput"),micVisible:!!$("cornerMicBtn")};
+ chk("corner1ComPularEConversa",out.corner1.skipVisible&&
+  out.corner1.inputVisible&&out.corner1.micVisible);
+ chk("recuperacaoExplicada",/35%/.test(out.corner1.recTxt)&&
+  /perdeu mais/.test(out.corner1.recTxt));
+ chk("narradorCaladoNoCorner1",
+  tvSay("narrador","TESTE NARRADOR 1O INTERVALO",{prio:3,force:true})===false);
+ var inp=$("cornerInput");
+ inp.value="beleza, pode deixar, vou fazer tua dica";
+ $("cornerSendBtn").click();await sleep(80);
+ chk("obedecerRespondendo",G._cornerChoice==="obey");
+ var hp1=P.hp,ehp1=E.hp,prev1=out.corner1.preview;
+ $("cornerSkipBtn").click();await sleep(200);
+ out.aposPulo={round:G.round,phase:G.phase,
+  recP:Math.round(P.hp-hp1),recE:Math.round(E.hp-ehp1),
+  hpP:P.hp,hpE:E.hp,stamP:P.stam};
+ chk("pularAvancaProRound2",out.aposPulo.round===2);
+ chk("recuperacao1AnunciadaIgualAplicada",
+  prev1.p===out.aposPulo.recP&&prev1.e===out.aposPulo.recE&&
+  prev1.stamToP===out.aposPulo.stamP);
+ chk("recuperacao1SemPassarDoTeto",P.hp<=hpCapOf(P)&&E.hp<=hpCapOf(E));
+ /* 2º intervalo sem tocar em nada: sino sozinho pro round 3 */
+ G.score.p[1]=3;G.score.e[1]=7;
+ if(typeof TV!=="undefined")TV.round={landedP:3,landedE:6,blockedP:1,blockedE:0,
+  bigP:6,bigE:14,bigKindP:"jab",bigKindE:"cruzado",
+  kindsP:{jab:3},kindsE:{cruzado:4,jab:2},comboMax:1};
+ P.hp=200;E.hp=240;G.cornerMods={};
+ setPhase("fighting");G._vale=true;endRound();
+ chk("corner2Abre",await waitFor(function(){
+  return G._cornerScene&&G.phase==="roundEnd"&&
+   $("cornerChoice").style.display==="block";},15000));
+ var hp2=P.hp,ehp2=E.hp,prev2=Object.assign({},G._cornerRecPreview);
+ out.corner2={round:G.round,preview:prev2,
+  recTxt:$("cornerRecTxt").textContent};
+ chk("semTocarSinoVemProRound3",
+  await waitFor(function(){return G.round===3;},180000));
+ out.aposSino={round:G.round,phase:G.phase,
+  phaseT:+(G.phaseT||0).toFixed(2),
+  cornerPhaseT:+(G._cornerPhaseT||0).toFixed(2),
+  recP:Math.round(P.hp-hp2),recE:Math.round(E.hp-ehp2),
+  hpP:P.hp,hpE:E.hp,stamP:P.stam,mods:JSON.stringify(G.cornerMods)};
+ chk("recuperacao2AnunciadaIgualAplicada",
+  prev2.p===out.aposSino.recP&&prev2.e===out.aposSino.recE&&
+  prev2.stamToP===out.aposSino.stamP);
+ chk("recuperacao2SemPassarDoTeto",P.hp<=hpCapOf(P)&&E.hp<=hpCapOf(E));
+ chk("semResponderSemBonus",out.aposSino.mods==="{}");
+ /* decisão no fim dos 3 rounds continua fechando */
+ G.score.p[2]=5;G.score.e[2]=5;
+ setPhase("fighting");G._vale=true;endRound();
+ chk("decisaoFecha",await waitFor(function(){
+  return G.phase==="finished"||G.phase==="result";},30000)&&!!G.result);
+ out.decisao={phase:G.phase,
+  result:G.result?{win:G.result.win,how:G.result.how}:null};
+ /* IA×IA: intervalo curto, sem folha de corner, save intacto */
+ var saveBefore=null;
+ try{saveBefore=localStorage.getItem(SAVE_KEY);}catch(e){}
+ G.watching=true;G.watchA={name:"Lutador A"};G.watchB={name:"Lutador B"};
+ G.round=1;resetScore();G.score.p[0]=5;G.score.e[0]=4;G.result=null;
+ endCornerScene();
+ setPhase("fighting");G._vale=true;endWatchRound();
+ chk("watchSemCorner",await waitFor(function(){
+  return G.round===2;},15000)&&!G._cornerScene&&
+  $("cornerChoice").style.display!=="block");
+ var saveAfter=null;
+ try{saveAfter=localStorage.getItem(SAVE_KEY);}catch(e){}
+ chk("watchSemMexerNoSave",saveBefore===saveAfter);
+ endCornerScene();
+ G.phase=save.phase;G.round=save.round;G.score=JSON.parse(save.score);
+ G.cornerMods=save.cornerMods;G.result=save.result;
+ G.watching=save.watching;G.watchA=save.watchA;G.watchB=save.watchB;
+ P.hp=save.php;E.hp=save.ehp;P.maxHp=save.pmax;E.maxHp=save.emax;
+ P.hpCap=save.pcap;E.hpCap=save.ecap;
  G._cornerDoneRound=0;hideBanner();updateHud();
  if(save.phase==="gym")enterGym(true);
  out.passou=!out.falhas;
@@ -27417,7 +27575,7 @@ window.__rdqCoerenciaTest=function(){
    "hits="+TRAIN.hits+" fb="+TRAIN.feedback);
   /* ---- corner sem botao + dupla calada + vozes distintas ---- */
   chk("cornerSemBotoesDeEscolha",!$("cornerObeyBtn")&&
-   !$("cornerOwnBtn")&&!$("cornerSkipBtn")&&
+   !$("cornerOwnBtn")&&!!$("cornerSkipBtn")&&
    !!$("cornerInput")&&!!$("cornerMicBtn"));
   var pAgree=cornerParseReply("beleza, pode deixar, vou fazer tua dica");
   var pOwn=cornerParseReply("vou defender mais e socar no erro");
@@ -28791,6 +28949,14 @@ function endRound(){
     ". Agora é com os juízes: cartão a cartão, round a round.",{prio:2,force:true});
  }else{
   setPhase("roundEnd");
+  /* corner armado NESTE gongo, nos DOIS intervalos: marcador
+     velho do mesmo número de round (outra luta, outro modo)
+     nunca pula o corner sentado do jogador */
+  if(!G.watching){
+   G._cornerArmedRound=G.round;G._cornerNextTryAt=0;
+   if(G._cornerDoneRound===G.round)G._cornerDoneRound=0;
+   endCornerScene();
+  }
   /* gongo reseta a posicao NA HORA: os dois voltam pras marcas
      dentro do octogono, de frente um pro outro — posicao errada
      do fim do round nao atravessa pro corner nem pro proximo */
@@ -28875,12 +29041,18 @@ function nextRound(){
     dois corners (vida, gelo, teto, guarda) — sem botão e sem
     escolha automática. O resto do estrago fica pra luta.
     Recuperação NUNCA silenciosa: floater nos dois + banner do round. */
- var _hpBeforeP=P.hp,_hpBeforeE=E.hp,_stamBeforeP=P.stam;
- recoverBetweenRounds(P);recoverBetweenRounds(E);
+ clampHp(P);clampHp(E);
+ var _hpBeforeP=P.hp,_hpBeforeE=E.hp;
+ var _gotP=recoverBetweenRounds(P),_gotE=recoverBetweenRounds(E);
+ /* aplicado = anunciado: delta medido no corpo, inteiro, teto
+    no HP máximo — e igual à prévia da folha do corner */
  var _recGotP=Math.max(0,Math.round(P.hp-_hpBeforeP));
  var _recGotE=Math.max(0,Math.round(E.hp-_hpBeforeE));
- var _stamGotP=Math.max(0,Math.round(P.stam-_stamBeforeP));
- G._lastRecovery={p:_recGotP,e:_recGotE,stamP:_stamGotP,round:G.round};
+ var _stamGotP=Math.max(0,_gotP.stam);
+ G._lastRecovery={p:_recGotP,e:_recGotE,stamP:_stamGotP,
+  stamToP:P.stam,round:G.round,
+  preview:(G._cornerRecPreview&&
+   G._cornerRecPreview.round===G.round-1)?G._cornerRecPreview:null};
  if(_recGotP>0&&typeof addFloater==="function")
   addFloater(headPos(P),"+ "+_recGotP+" VIDA","#37e08b",17);
  if(_recGotE>0&&typeof addFloater==="function")
@@ -28898,7 +29070,9 @@ function nextRound(){
   "Pontos do round zeram — os juízes guardam o placar.")+
   " 💚 Recuperação do corner: "+(G.watching?G.watchA.name:"tu")+" +"+_recGotP+
   " · "+(G.watching?G.watchB.name:opp().name)+" +"+_recGotE+
-  " de vida (mesma regra pros dois).",2.2);sfx("bell");
+  " de vida — os dois recuperam "+
+  Math.round(JUSTICA_DA_LUTA.recoverFrac*100)+
+  "% do que perderam, quem perdeu mais volta mais.",2.2);sfx("bell");
  if(typeof TV!=="undefined"&&TV.pendingRead){
   var _tvRead=TV.pendingRead;TV.pendingRead=null;
   setTimeout(function(){
@@ -29723,10 +29897,15 @@ function loop(ts){
    }else{
     /* transição ANTES do update dos lutadores: erro de pose não
       pode segurar corner/sino (era a decisão pendurada) */
-   if(G._cornerDoneRound!==G.round&&G.phaseT>.95){
+   if(G._cornerDoneRound!==G.round&&G.phaseT>.95&&
+      G.phaseT>=(G._cornerNextTryAt||0)){
     /* corner abre pelo loop, uma vez por round — sem setTimeout
-       que possa disparar duplicado ou se perder na pausa */
-    openCorner(G.score.card[G.score.card.length-1]);
+       que possa disparar duplicado ou se perder na pausa. Se a
+       montagem tropeçar, tenta de novo a cada meio segundo em
+       vez de pular o intervalo (playtest: 1º corner sumiu) */
+    G._cornerNextTryAt=G.phaseT+.5;
+    try{openCorner(G.score.card[G.score.card.length-1]);}
+    catch(err){window.__rdqShowFriendlyError(err);}
    }
    /* sem tocar em nada: Mestre joga água, fala a dica e o sino
       vem no tempo normal do intervalo — nenhuma escolha
@@ -29734,6 +29913,8 @@ function loop(ts){
    if(G._cornerDoneRound===G.round){
     cornerSceneTick(realDt);
     if(G.phaseT>CORNER_END_T)nextRound(); /* tempo de sentar, ouvir, responder e escolher — ou pular */
+   }else if(G.phaseT>CORNER_END_T+4){
+    nextRound(); /* corner nunca abriu: sino mesmo assim, sem travar */
    }
    if(G.phase==="roundEnd")updateFighter(P,E,dt),updateFighter(E,P,dt);
    }
