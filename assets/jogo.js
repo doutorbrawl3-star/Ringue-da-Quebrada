@@ -587,25 +587,118 @@ function renderShop(){
 function openShop(){renderShop();$("shopOverlay").classList.add("open");sfx("good");}
 function closeShop(){$("shopOverlay").classList.remove("open");refreshGymControls();}
 
-/* ===== progressão de campeonatos: ganhou um, entra em outro ===== */
+/* ===== campeonatos em sequência: ganhou um, o próximo abre =====
+   Seis campeonatos em fila, cada um mais difícil e pagando mais
+   que o anterior, sem repetir o mesmo: Local (fácil) -> Nacional
+   -> Mundial -> Continental -> Liga dos Campeões -> Torneio das
+   Lendas (máximo). Dificuldade é ritmo/leitura/elenco (aiRate,
+   readBonus com teto, power mínimo da chave) — nunca dano ou
+   vida escondidos, nunca rival imune. */
+var LEAGUE_ORDER=["quebrada","nacional","mundial","continental","campeoes","lenda"];
+function leagueIndex(id){var i=LEAGUE_ORDER.indexOf(id||G.league);return i<0?0:i;}
 function leagueTitlesState(){
- if(!G.leagueTitles||typeof G.leagueTitles!=="object")
-  G.leagueTitles={quebrada:0,nacional:0,mundial:0};
+ if(!G.leagueTitles||typeof G.leagueTitles!=="object")G.leagueTitles={};
+ LEAGUE_ORDER.forEach(function(id){
+  if(typeof G.leagueTitles[id]!=="number")G.leagueTitles[id]=0;});
  return G.leagueTitles;}
 function leagueUnlocked(id){
- var lt=leagueTitlesState();
- if(id==="quebrada")return true;
- if(id==="nacional")return G.fame>=30||lt.quebrada>0||G.titles>0;
- if(id==="mundial")return (G.fame>=80&&G.champion)||lt.nacional>0||(G.titles>0&&G.fame>=55);
+ var lt=leagueTitlesState(),ix=leagueIndex(id);
+ if(ix===0)return true;
+ if(lt[LEAGUE_ORDER[ix-1]]>0)return true; /* ganhou o anterior: o próximo abre */
+ if(id==="nacional")return G.fame>=30||G.titles>0;
+ if(id==="mundial")return (G.fame>=80&&G.champion)||(G.titles>0&&G.fame>=55);
  return false;}
 function leagueNeedText(id){
- return id==="nacional"?"ganha o campeonato local ou chega a fama 30":
-  "ganha o Campeonato Nacional ou fama 80 com cinturão";}
+ var ix=leagueIndex(id);
+ if(id==="nacional")return "ganha a Liga Local ou chega a fama 30";
+ if(id==="mundial")return "ganha a Liga Nacional ou fama 80 com cinturão";
+ return "ganha "+(ix>0?LEAGUES[LEAGUE_ORDER[ix-1]].label:"o campeonato anterior");}
 function nextLeagueId(){
- if(G.league==="quebrada"&&leagueUnlocked("nacional"))return "nacional";
- if(G.league==="nacional"&&leagueUnlocked("mundial"))return "mundial";
- if(G.league==="quebrada"&&leagueUnlocked("mundial"))return "mundial";
- return null;}
+ var ix=leagueIndex(G.league);
+ if(ix>=LEAGUE_ORDER.length-1)return null;
+ var nxt=LEAGUE_ORDER[ix+1];
+ return leagueUnlocked(nxt)?nxt:null;}
+function lockedLeagueId(){
+ var ix=leagueIndex(G.league);
+ return ix<LEAGUE_ORDER.length-1?LEAGUE_ORDER[ix+1]:null;}
+
+/* ===== lutas em países diferentes =====
+   Conforme o campeonato sobe, a luta viaja: ringue e cores,
+   torcida (camisa nas cores do país + grito), nome do evento e
+   bolsa mudam por país — tudo anunciado no vestiário/Contratos
+   antes de assinar. País é sorteio determinístico da fase e da
+   edição: a mesma luta mostra o mesmo país em toda tela. */
+var COUNTRIES={
+ brasil:{id:"brasil",name:"Brasil",flag:"🇧🇷",city:"Belo Horizonte",
+  event:"Noite de Luta Brasil",purse:1,chant:"a torcida canta junto do primeiro ao último round",
+  pads:[0x1e9e5a,0xffd23e],matBg:"#17301f",bg:0x08140d,shirts:[0xffd23e,0x1e9e5a,0x2456c8,0xf2f2f2]},
+ japao:{id:"japao",name:"Japão",flag:"🇯🇵",city:"Tóquio",
+  event:"Ringue de Tóquio",purse:1.25,chant:"a torcida respeita em silêncio e explode no golpe limpo",
+  pads:[0xd7263d,0xf2f2f2],matBg:"#2b0f1c",bg:0x12060e,shirts:[0xd7263d,0xf2f2f2,0x141c33,0xff8fa3]},
+ eua:{id:"eua",name:"Estados Unidos",flag:"🇺🇸",city:"Las Vegas",
+  event:"Noite de Las Vegas",purse:1.4,chant:"a torcida grita o nome de quem tá vencendo, sem parar",
+  pads:[0x2e6ff2,0xd7263d],matBg:"#101d3d",bg:0x060a1c,shirts:[0x2e6ff2,0xd7263d,0xf2f2f2,0xffd23e]},
+ inglaterra:{id:"inglaterra",name:"Inglaterra",flag:"🇬🇧",city:"Londres",
+  event:"Noite de Londres",purse:1.3,chant:"a torcida canta em coro, igual arquibancada de estádio",
+  pads:[0x8a1538,0x2e6ff2],matBg:"#1d1030",bg:0x0a0618,shirts:[0x8a1538,0xf2f2f2,0x2e6ff2,0x141414]},
+ alemanha:{id:"alemanha",name:"Alemanha",flag:"🇩🇪",city:"Berlim",
+  event:"Ringue de Berlim",purse:1.2,chant:"a torcida bate palma no ritmo e cobra quem foge",
+  pads:[0xffd23e,0x141414],matBg:"#26200c",bg:0x100c04,shirts:[0xffd23e,0x141414,0xd7263d,0xf2f2f2]},
+ mexico:{id:"mexico",name:"México",flag:"🇲🇽",city:"Cidade do México",
+  event:"Noite do México",purse:1.2,chant:"a torcida faz festa o tempo todo, com música na entrada",
+  pads:[0x0c6b3a,0xd7263d],matBg:"#0e2a1a",bg:0x06140c,shirts:[0x0c6b3a,0xf2f2f2,0xd7263d,0xff8a1f]},
+ argentina:{id:"argentina",name:"Argentina",flag:"🇦🇷",city:"Buenos Aires",
+  event:"Noite de Buenos Aires",purse:1.15,chant:"a torcida pula e canta sem sentar um minuto",
+  pads:[0x38b6e3,0xf2f2f2],matBg:"#0e2438",bg:0x050e18,shirts:[0x38b6e3,0xf2f2f2,0xffd23e,0x141c33]},
+ espanha:{id:"espanha",name:"Espanha",flag:"🇪🇸",city:"Madri",
+  event:"Ringue de Madri",purse:1.2,chant:"a torcida aplaude a técnica e vaia a enrolação",
+  pads:[0xd7263d,0xffd23e],matBg:"#33100c",bg:0x160604,shirts:[0xd7263d,0xffd23e,0xf2f2f2,0x8a1538]},
+ franca:{id:"franca",name:"França",flag:"🇫🇷",city:"Paris",
+  event:"Noite de Paris",purse:1.25,chant:"a torcida vibra com golpe bonito e cobra postura",
+  pads:[0x2456c8,0xd7263d],matBg:"#121a38",bg:0x060818,shirts:[0x2456c8,0xf2f2f2,0xd7263d,0x141414]},
+ emirados:{id:"emirados",name:"Emirados Árabes",flag:"🇦🇪",city:"Abu Dhabi",
+  event:"Noite de Abu Dhabi",purse:1.5,chant:"a torcida de gala aplaude de pé nos momentos grandes",
+  pads:[0x0c6b3a,0xd4a017],matBg:"#14260f",bg:0x081006,shirts:[0xf2f2f2,0xd4a017,0x0c6b3a,0x141414]},
+ tailandia:{id:"tailandia",name:"Tailândia",flag:"🇹🇭",city:"Bangkok",
+  event:"Ringue de Bangkok",purse:1.3,chant:"a torcida conhece cada chute e grita junto no impacto",
+  pads:[0x2e2a8a,0xd7263d],matBg:"#181238",bg:0x08061c,shirts:[0x2e2a8a,0xd7263d,0xf2f2f2,0xff8a1f]},
+ coreia:{id:"coreia",name:"Coreia do Sul",flag:"🇰🇷",city:"Seul",
+  event:"Noite de Seul",purse:1.3,chant:"a torcida acompanha com luzinha acesa e coro organizado",
+  pads:[0xd7263d,0x2456c8],matBg:"#1c1030",bg:0x0a0616,shirts:[0xd7263d,0x2456c8,0xf2f2f2,0x141414]},
+ australia:{id:"australia",name:"Austrália",flag:"🇦🇺",city:"Sydney",
+  event:"Ringue de Sydney",purse:1.35,chant:"a torcida é barulhenta e abraça quem luta pra frente",
+  pads:[0x0c7a5c,0xffd23e],matBg:"#0c2a20",bg:0x04120c,shirts:[0xffd23e,0x0c7a5c,0x2456c8,0xf2f2f2]},
+ canada:{id:"canada",name:"Canadá",flag:"🇨🇦",city:"Toronto",
+  event:"Noite de Toronto",purse:1.3,chant:"a torcida respeita os dois e levanta no nocaute",
+  pads:[0xd7263d,0xf2f2f2],matBg:"#2b0f14",bg:0x120408,shirts:[0xd7263d,0xf2f2f2,0x141414,0x8a1538]}};
+var LEAGUE_COUNTRIES={
+ quebrada:["brasil"],nacional:["brasil"],
+ mundial:["japao","eua","inglaterra","alemanha"],
+ continental:["mexico","argentina","espanha","franca"],
+ campeoes:["emirados","japao","eua","inglaterra"],
+ lenda:["tailandia","coreia","australia","canada"]};
+var CONTRACT_COUNTRIES=["brasil","mexico","japao","eua","espanha","tailandia","inglaterra","emirados"];
+function fightStageIndex(){
+ if(G.gp&&G.gp.active)return G.gp.round;
+ if(G.champion)return 3+(G.defenses||0);
+ return G.tourney?G.tourney.round:0;}
+function countryForContract(oppId,meetings){
+ var ci=Math.abs((oppId*3+(meetings||0)*5+(G.edition||1)))%CONTRACT_COUNTRIES.length;
+ return COUNTRIES[CONTRACT_COUNTRIES[ci]];}
+function countryForFight(){
+ /* luta de contrato em andamento manda no país dela; a prévia
+    da chave continua sendo do torneio, mesmo com contrato aberto */
+ if(G.exMode&&G.exMode.type==="contrato"&&G.exMode.oppId!=null)
+  return countryForContract(G.exMode.oppId,G.exMode.meetings);
+ var pool=LEAGUE_COUNTRIES[G.league]||["brasil"];
+ var ix=Math.abs(fightStageIndex()+(G.edition||1)-1)%pool.length;
+ return COUNTRIES[pool[ix]];}
+function countryLine(c){
+ c=c||countryForFight();
+ return c.flag+" "+c.event+" · "+c.city+", "+c.name;}
+function countryPurseNote(c){
+ c=c||countryForFight();
+ return c.purse>1?"bolsa do país +"+Math.round((c.purse-1)*100)+"%":"bolsa do país normal";}
 function enterChampionship(id){
  if(!LEAGUES[id])id=G.league;
  if(!leagueUnlocked(id)){
@@ -621,7 +714,7 @@ function enterChampionship(id){
  if(typeof setupMenuScene==="function")try{setupMenuScene();}catch(e){}
  renderMenu();refreshGymControls();
  showBanner("🏆 NOVO CAMPEONATO · "+LEAGUES[id].label.toUpperCase(),
-  "Edição "+G.edition+" · 16 na chave, gente nova · bolsa "+LEAGUES[id].prize+"x. Primeiro rival: "+entrantName(currentOppId())+".",3);
+  "Edição "+G.edition+" · 16 na chave, gente nova · bolsa "+LEAGUES[id].prize+"x · "+countryLine()+". Primeiro rival: "+entrantName(currentOppId())+".",3);
  sfx("bell");buzz([30,40,30]);
  return true;}
 function renderChampBox(){
@@ -629,8 +722,9 @@ function renderChampBox(){
  var lt=leagueTitlesState(),nl=nextLeagueId();
  if(!G.champion&&!G.titles){box.innerHTML="";box.style.display="none";return;}
  box.style.display="";
- var title=G.champion?"🏆 CAMPEÃO · PRÓXIMO CAMPEONATO":"🏆 CAMPEONATOS";
- var body="Títulos: <b>Local "+lt.quebrada+"</b> · <b>Nacional "+lt.nacional+"</b> · <b>Mundial "+lt.mundial+"</b>"+
+ var title=G.champion?"🏆 CAMPEÃO · PRÓXIMO CAMPEONATO":"🏆 CAMPEONATOS EM SEQUÊNCIA";
+ var body="Títulos: "+LEAGUE_ORDER.map(function(id){
+   return "<b>"+LEAGUES[id].label.replace("Liga ","")+" "+(lt[id]||0)+"</b>";}).join(" · ")+
   " · liga atual: <b>"+LEAGUES[G.league].label+"</b> (bolsa "+LEAGUES[G.league].prize+"x)"+
   (G.champion?" · defesas: <b>"+G.defenses+"</b>. Defende o cinturão ou entra em <b>outro campeonato</b> com gente nova — tu escolhe.":
    ". Entra em outro campeonato quando quiser: chave nova, gente nova.");
@@ -638,8 +732,8 @@ function renderChampBox(){
  if(G.champion)btns+="<button type='button' class='campBtn on' data-champ='defesa'>🚗 Defender o cinturão<small>vs "+escHtml(entrantName(G.challengerId))+"</small></button>";
  btns+="<button type='button' class='campBtn' data-champ='edicao'>🏆 Nova edição · "+LEAGUES[G.league].label+"<small>chave nova, gente nova</small></button>";
  if(nl)btns+="<button type='button' class='campBtn' data-champ='"+nl+"'>⬆️ "+LEAGUES[nl].label+"<small>bolsa "+LEAGUES[nl].prize+"x · elite nova</small></button>";
- else if(G.league!=="mundial"){
-  var locked=G.league==="quebrada"?"nacional":"mundial";
+ else if(lockedLeagueId()){
+  var locked=lockedLeagueId();
   btns+="<button type='button' class='campBtn' data-champ='"+locked+"' disabled style='opacity:.45'>🔒 "+LEAGUES[locked].label+"<small>"+leagueNeedText(locked)+"</small></button>";}
  btns+="<button type='button' class='campBtn' data-champ='gp'>🥊 GP de uma noite<small>8 lutadores, 3 lutas hoje</small></button>";
  box.innerHTML="<div class='nTitle'>"+title+"</div><div class='nItem'>"+body+"</div>"+
@@ -684,7 +778,7 @@ var G={money:200,wins:0,losses:0,champion:false,defenses:0,titles:0,challengerId
  heavy:{stage:0,defenses:0,champ:false,invited:false},
  team:{cut:"neide",prep:"rafa",mgr:null,
   aff:{jorge:20,neide:10,beto:0,marlene:0,rafa:10,ju:0,carlao:0,valdir:0,dudu:0,lili:0}},
- exFight:false,exOpp:null,exMode:null,contract:null,shop:{owned:{},car:"hatch"},leagueTitles:{quebrada:0,nacional:0,mundial:0},
+ exFight:false,exOpp:null,exMode:null,contract:null,contractAnswer:null,camMode:"terceira",shop:{owned:{},car:"hatch"},leagueTitles:{quebrada:0,nacional:0,mundial:0,continental:0,campeoes:0,lenda:0},
  /* vida fora da grade: corpo (condicao), bico (identidade) e a
     semana de 3 escolhas entre uma luta e outra */
  life:{body:82,job:null,slots:[null,null,null],closed:false,weekN:1,jobWeeks:0,quitN:0}};
@@ -1103,14 +1197,14 @@ function bracketPool(){
  var all=OPPONENTS.map(function(o,i){return i;}).filter(function(i){return i!==PROTEGE_ID;}); /* o aluno não entra na chave: ele desafia pelo cinturão */
  var fem=isFemaleFighter();
  if(fem)all=all.filter(function(i){return OPPONENTS[i].gender==="f";}); /* chave feminina: so lutadoras */
- var minP=G.league==="mundial"?68:(G.league==="nacional"?55:0);
+ var minP=[0,55,68,74,80,84][leagueIndex(G.league)]||0; /* elenco sobe com o campeonato */
  var pool=all.filter(function(i){return OPPONENTS[i].power>=minP;});
  if(pool.length<15){ /* liga forte sem gente bastante: completa com os mais fortes que sobraram, chave nunca fica curta */
   var rest=all.filter(function(i){return pool.indexOf(i)<0;})
    .sort(function(a,b){return OPPONENTS[b].power-OPPONENTS[a].power;});
   pool=pool.concat(rest.slice(0,15-pool.length));}
  /* embaralha determinístico por edição/liga; 1ª edição do Bairro começa no Diego */
- var seed=G.edition*31+G.league.length*7;
+ var seed=G.edition*31+leagueIndex(G.league)*137+7; /* chave nova a cada campeonato, sem repetir a mesma */
  pool.sort(function(a,b){return ((a*2654435761+seed*97)%1000)-((b*2654435761+seed*97)%1000);});
  if(G.league==="quebrada"&&G.edition===1&&!fem){pool=pool.filter(function(i){return i!==0;});pool.unshift(0);}
  if(!fem){
@@ -1206,8 +1300,35 @@ function contractPurseFor(oppId){
  var b=(G.rivalBook&&G.rivalBook[oppId])||{w:0,l:0};
  var trilogy=(b.w===1&&b.l===1);
  var leagueMult=Math.sqrt(LEAGUES[G.league].prize);
- var purse=o.prize*(trilogy?2:1.35)*(1+G.fame/220)*leagueMult;
+ var country=countryForContract(oppId,(b.w||0)+(b.l||0));
+ var purse=o.prize*(trilogy?2:1.35)*(1+G.fame/220)*leagueMult*country.purse;
  return Math.max(400,Math.round(purse/10)*10);}
+/* o rival RESPONDE ao pedido de contrato/revanche, no contexto:
+   aceita com motivo ou recusa com motivo — nunca silêncio.
+   Recusa não é trava pra sempre: ela diz o que falta (fama ou
+   uma luta de camp) e, cumprido isso, o próximo pedido aceita.
+   Oferta que ELE fez (torneio/trilogia) nunca é recusada aqui. */
+function rivalContractAnswer(oppId){
+ var o=OPPONENTS[oppId],b=(G.rivalBook&&G.rivalBook[oppId])||{w:0,l:0};
+ var met=(b.w||0)+(b.l||0),temper=(typeof temperOf==="function")?temperOf(o).id:"frio";
+ var fem=o.gender==="f";
+ if(b.w===1&&b.l===1)
+  return {ok:true,text:"Trilogia não se recusa. Série 1×1, bolsa dobrada: assina que eu apareço."};
+ if(met===0&&(o.power||0)>=85&&G.fame<40)
+  return {ok:false,text:"Ainda não. Não assino contrato com quem a torcida nem conhece — sobe tua fama pra 40 ou ganha um campeonato e me chama de novo."};
+ if((b.w||0)>=2&&(b.l||0)===0&&G.contractAnswer&&G.contractAnswer.oppId===oppId&&
+    !G.contractAnswer.ok&&G.contractAnswer.seq===(G.fightSeq||0))
+  return {ok:false,text:"Falei que preciso de camp inteiro depois de perder duas pra ti. Faz outra luta, volta e a gente assina."};
+ if((b.w||0)>=2&&(b.l||0)===0&&(temper==="orgulhoso"||temper==="frio")&&
+    !(G.contractAnswer&&G.contractAnswer.oppId===oppId&&!G.contractAnswer.ok))
+  return {ok:false,text:"Tu já me venceu duas vezes. Não entro de novo sem camp completo — faz outra luta e me chama, que eu assino a revanche."};
+ if(met>0&&!b.lastWin&&!b.lastDraw)
+  return {ok:true,text:"Aceito. Ganhei a última e não corro de revanche: assina e tenta mudar a história."};
+ if(met>0&&b.lastWin)
+  return {ok:true,text:"Aceito — e com gosto. Perdi a última pra ti e meu camp já tá ajustado pro teu golpe. Assina."};
+ if(met>0&&b.lastDraw)
+  return {ok:true,text:"Empate não resolve nada. Aceito a revanche: assina e a gente fecha isso na grade."};
+ return {ok:true,text:(fem?"Aceito o contrato.":"Aceito o contrato.")+" Bolsa fechada, lugar marcado: assina e a gente se vê na grade."};}
 /* TU chama o contrato: contra qualquer lutador ou lutadora do
    elenco, com ou sem histórico, mesmo depois da série fechada.
    Luta fora da chave — o torneio nunca muda. Série 1x1 vira
@@ -1216,9 +1337,18 @@ function callContract(oppId,from){
  oppId=entrantId(oppId);
  if(oppId==null||oppId<0||oppId===PROTEGE_ID||!OPPONENTS[oppId])return null;
  var b=(G.rivalBook&&G.rivalBook[oppId])||{w:0,l:0};
+ /* pedido TEU (celular/mensagem/resultado): o rival responde.
+    Oferta dele (torneio/contrato) já nasceu aceita. */
+ var playerAsk=from==="celular"||from==="mensagem"||from==="resultado";
+ if(playerAsk){
+  var ans=rivalContractAnswer(oppId);
+  G.contractAnswer={oppId:oppId,ok:ans.ok,text:ans.text,seq:G.fightSeq||0};
+  if(!ans.ok){saveGame();return {refused:true,oppId:oppId,answer:ans.text};}
+ }
  G.contract={oppId:oppId,from:from||"celular",edition:G.edition,
   meetings:(b.w||0)+(b.l||0),trilogy:(b.w===1&&b.l===1),
   purse:contractPurseFor(oppId)};
+ if(playerAsk&&G.contractAnswer)G.contractAnswer.purse=G.contract.purse;
  saveGame();
  return G.contract;}
 function contractOffer(oppId,from,meetingsDone){
@@ -1428,9 +1558,12 @@ function currentOppId(){
 }
 function opp(){if(G.watching&&G.watchB)return G.watchB;if(G.ghostFight&&G.ghostOpp)return G.ghostOpp;if(G.exFight&&G.exOpp)return G.exOpp;return OPPONENTS[currentOppId()]||OPPONENTS[0];}
 var LEAGUES={
- quebrada:{label:"Liga Local",prize:1,rival:1,diff:"fácil",aiRate:.92,readBonus:-.04,clause:"nível fácil: bolsa 1x, rivais aprendendo e ritmo mais lento"},
- nacional:{label:"Liga Nacional",prize:3,rival:1,diff:"médio",aiRate:1.08,readBonus:.03,clause:"nível médio: bolsa 3x, rivais melhores atacando no ritmo e multa de 20% na derrota"},
- mundial:{label:"Liga Mundial",prize:5,rival:1,diff:"difícil",aiRate:1.22,readBonus:.07,clause:"nível difícil: bolsa 5x, elite com golpes melhores, ritmo alto e multa de 30% na derrota"}};
+ quebrada:{label:"Liga Local",prize:1,rival:1,diff:"fácil",aiRate:.92,readBonus:-.04,multa:0,clause:"nível fácil: bolsa 1x, rivais aprendendo, ritmo mais lento e lutas no Brasil"},
+ nacional:{label:"Liga Nacional",prize:3,rival:1,diff:"médio",aiRate:1.08,readBonus:.03,multa:.2,clause:"nível médio: bolsa 3x, rivais melhores atacando no ritmo, multa de 20% na derrota e ginásio pra cima"},
+ mundial:{label:"Liga Mundial",prize:5,rival:1,diff:"difícil",aiRate:1.22,readBonus:.07,multa:.3,clause:"nível difícil: bolsa 5x, elite com golpes melhores, ritmo alto, multa de 30% e lutas no Japão, Estados Unidos, Inglaterra e Alemanha"},
+ continental:{label:"Campeonato Continental",prize:7,rival:1,diff:"muito difícil",aiRate:1.3,readBonus:.1,multa:.35,clause:"nível muito difícil: bolsa 7x, elite continental lendo teu jogo, multa de 35% e lutas no México, Argentina, Espanha e França"},
+ campeoes:{label:"Liga dos Campeões",prize:10,rival:1,diff:"elite",aiRate:1.38,readBonus:.13,multa:.4,clause:"nível elite: bolsa 10x, só campeão e ex-campeão na chave, multa de 40% e noites nos Emirados Árabes, Japão, Estados Unidos e Inglaterra"},
+ lenda:{label:"Torneio das Lendas",prize:14,rival:1,diff:"máximo",aiRate:1.46,readBonus:.16,multa:.45,clause:"nível máximo: bolsa 14x, as lendas mais fortes do elenco, multa de 45% e lutas na Tailândia, Coreia do Sul, Austrália e Canadá"}};
 function leagueDiff(){return LEAGUES[G.league]||LEAGUES.quebrada;}
 /* justica-da-luta: liga muda bolsa e elenco, nunca multiplica
    dano nem vida do rival por baixo dos panos (ver atkDamage) */
@@ -1469,7 +1602,7 @@ function venueForCareer(){
  if(G.gp&&G.gp.active)idx=G.gp.round; /* GP: quartas quadra, semi ginásio, final arena */
  else if(G.champion)idx=2;
  else{var r=G.tourney?G.tourney.round:0;idx=r>=3?2:(r===2?1:0);}
- var floor=G.league==="mundial"?2:(G.league==="nacional"?1:0);
+ var floor=leagueIndex(G.league)>=2?2:(G.league==="nacional"?1:0); /* Mundial pra cima: só arena, em outro país */
  return VENUES[Math.max(idx,floor)];
 }
 function isBigFight(){return venueForCareer().id==="arena";}
@@ -1497,15 +1630,18 @@ function cageDealFor(cageId,o){
 function currentCageDeal(){
  var v=venueForCareer(),cageId=chosenCageId();
  if(v.id!=="arena"||G.ghostFight||G.exFight||G.watching)
-  return {venue:v,cage:v.cage,big:false,mult:1,fame:0,wants:v.cage,dist:0};
+  return {venue:v,cage:v.cage,big:false,mult:1,fame:0,wants:v.cage,dist:0,
+   country:countryForFight()};
  var d=cageDealFor(cageId,opp());
  return {venue:v,cage:cageId,big:true,mult:d.mult,fame:d.fame,
-  wants:d.wants,dist:d.dist};
+  wants:d.wants,dist:d.dist,country:countryForFight()};
 }
 function venueLine(deal){
  deal=deal||currentCageDeal();
+ var c=deal.country||countryForFight();
  return "🏟️ "+deal.venue.label+" · "+CAGES[deal.cage].label.toLowerCase()+
-  (deal.big&&deal.cage!==deal.venue.cage?" negociada":"");
+  (deal.big&&deal.cage!==deal.venue.cage?" negociada":"")+
+  " · "+countryLine(c);
 }
 /* bolsa do TORNEIO: sempre do próximo rival da chave
    (currentOppId), nunca do rival de modo extra/fantasma que
@@ -1513,10 +1649,10 @@ function venueLine(deal){
    negociação, cartaz, carro e pagamento */
 function tourneyOpp(){return OPPONENTS[currentOppId()]||OPPONENTS[0];}
 function basePrize(){
- var o=tourneyOpp();
- if(G.gp&&G.gp.active)return Math.round((GP_PRIZE[G.gp.round]+o.prize*.4)*LEAGUES[G.league].prize/10)*10;
+ var o=tourneyOpp(),country=countryForFight();
+ if(G.gp&&G.gp.active)return Math.round((GP_PRIZE[G.gp.round]+o.prize*.4)*LEAGUES[G.league].prize*country.purse/10)*10;
  var mult=G.champion?2.4:PHASE_PRIZE[G.tourney?G.tourney.round:0];
- return Math.round(o.prize*mult*LEAGUES[G.league].prize/10)*10;
+ return Math.round(o.prize*mult*LEAGUES[G.league].prize*country.purse/10)*10;
 }
 /* bolsa final com uma grade negociada qualquer: base × grade ×
    audiência do RingueTok. Negociação, vestiário e pagamento
@@ -1847,7 +1983,7 @@ function succession(){
  G.body=bodyBlank();G._bodySnap=null;G._bodyStageUp=null; /* corpo novo da nova geração */
  G.fame=Math.floor(G.fame*.4)+10;G.respect=Math.floor(G.respect*.6);
  G.scouted=-1;G.phone={mood:null,oppId:-1,log:[],threads:{},contactId:null};
- G.planKey=null;G.planOpp=-1;G.rivalBook={};G.contract=null;G.leagueTitles={quebrada:0,nacional:0,mundial:0};G.league="quebrada"; /* dossiê era do lutador anterior; academia e carro ficam de herança */
+ G.planKey=null;G.planOpp=-1;G.rivalBook={};G.contract=null;G.leagueTitles={quebrada:0,nacional:0,mundial:0,continental:0,campeoes:0,lenda:0};G.league="quebrada"; /* dossiê era do lutador anterior; academia e carro ficam de herança */
  newTourney();
  pushNews("Nova geração na Academia do Bairro: "+(G.fighterName||"um novo cria")+" assume o tatame. O nome no Hall continua na parede.");
  saveGame();
@@ -1874,7 +2010,7 @@ function saveGame(){
   tourney:G.tourney,levels:G.levels,xp:G.xp,equip:G.equip,
   sound:G.sound,tutorialSeen:G.tutorialSeen,camp:G.camp,planKey:G.planKey,planOpp:G.planOpp,rivalBook:G.rivalBook,learned:G.learned,week:G.week,respect:G.respect,fame:G.fame,sponsor:G.sponsor,controlMode:G.controlMode,vibrate:G.vibrate,equipOn:G.equipOn,league:G.league,cageDeal:G.cageDeal,managerDeal:G.managerDeal,preso:G.preso,look:G.look,phone:G.phone,feed:(G.feed||[]).slice(0,20),scouted:G.scouted,postKey:G.postKey,posts:G.posts,points:G.points,gp:G.gp,comfort:G.comfort,
   age:G.age,gen:G.gen,fighterName:G.fighterName,protege:G.protege,hall:G.hall,records:G.records,body:G.body,contract:G.contract,
-  fightSeq:G.fightSeq||0,lastElim:G.lastElim||null,onboard:G.onboard,lastSeen:Date.now(),warmupBoost:G.warmupBoost,ghost:G.ghost,modes:G.modes,heavy:G.heavy,team:G.team,life:G.life,promise:G.promise,shop:shopState(),leagueTitles:leagueTitlesState(),homeRestWeek:G.homeRestWeek||0,tok:(typeof tokSave==='function'?tokSave():G.tok)
+  fightSeq:G.fightSeq||0,lastElim:G.lastElim||null,camMode:G.camMode||"terceira",contractAnswer:G.contractAnswer||null,onboard:G.onboard,lastSeen:Date.now(),warmupBoost:G.warmupBoost,ghost:G.ghost,modes:G.modes,heavy:G.heavy,team:G.team,life:G.life,promise:G.promise,shop:shopState(),leagueTitles:leagueTitlesState(),homeRestWeek:G.homeRestWeek||0,tok:(typeof tokSave==='function'?tokSave():G.tok)
  };
  try{
   localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
@@ -2085,7 +2221,12 @@ function loadGame(){
     volVoice:clamp(+CF.volVoice>=0?+CF.volVoice:100,0,100)};
   }else if(!G.vibrate)G.comfort.vib="off";
   G.equipOn=(s.equipOn&&typeof s.equipOn==="object")?s.equipOn:{};
-  G.league=["quebrada","nacional","mundial"].indexOf(s.league)>=0?s.league:"quebrada";
+  G.league=LEAGUE_ORDER.indexOf(s.league)>=0?s.league:"quebrada";
+  G.camMode=["terceira","livre","primeira"].indexOf(s.camMode)>=0?s.camMode:"terceira";
+  G.contractAnswer=(s.contractAnswer&&typeof s.contractAnswer==="object"&&
+   entrantId(s.contractAnswer.oppId)!=null)?{oppId:entrantId(s.contractAnswer.oppId),
+   ok:!!s.contractAnswer.ok,text:String(s.contractAnswer.text||"").slice(0,300),
+   seq:clamp(+s.contractAnswer.seq||0,0,99999)}:null;
   G.cageDeal=(s.cageDeal&&typeof s.cageDeal.key==="string"&&
    ["curta","media","grande"].indexOf(s.cageDeal.cage)>=0)?
    {key:s.cageDeal.key.slice(0,60),cage:s.cageDeal.cage}:null;
@@ -2182,9 +2323,9 @@ function loadGame(){
    if(CARS[s.shop.car]&&
       (s.shop.car==="hatch"||SHOP.some(function(it){return it.car===s.shop.car&&G.shop.owned[it.id];})))
     G.shop.car=s.shop.car;}
-  G.leagueTitles={quebrada:0,nacional:0,mundial:0};
+  G.leagueTitles={quebrada:0,nacional:0,mundial:0,continental:0,campeoes:0,lenda:0};
   if(s.leagueTitles&&typeof s.leagueTitles==="object")
-   ["quebrada","nacional","mundial"].forEach(function(k){
+   LEAGUE_ORDER.forEach(function(k){
     G.leagueTitles[k]=clamp(Math.round(+s.leagueTitles[k]||0),0,999);});
   else if(G.titles>0)G.leagueTitles[G.league]=G.titles; /* save antigo: título era da liga atual */
   G.tok=(typeof tokSanitize==='function')?tokSanitize(s.tok):null;
@@ -2201,12 +2342,12 @@ function resetCareer(){
  G.onboard={step:0,done:false};G.tutorialSeen=false;G.warmupBoost=false;G._warmupPending=false;
  G.records={kos:0,subs:0,decs:0,streak:0,bestStreak:0,bestCombo:0,fastestKo:0,bestDefenses:0,earned:0};
  G.body=bodyBlank();G._bodySnap=null;G._bodyStageUp=null;
- G.ghost=ghostBlank();G.ghostFight=false;G.ghostOpp=null;G.ghostProfile=null;G.exFight=false;G.exOpp=null;G.exMode=null;G._ghostPending=null;G.contract=null;
+ G.ghost=ghostBlank();G.ghostFight=false;G.ghostOpp=null;G.ghostProfile=null;G.exFight=false;G.exOpp=null;G.exMode=null;G._ghostPending=null;G.contract=null;G.contractAnswer=null;
  G.modes={dailyDone:"",stamps:[],weeks:0,quickW:0,quickL:0,ladderBest:0,ladderWins:0};
  G.heavy={stage:0,defenses:0,champ:false,invited:false};
  G.promise=null;G.postFight=null;G.lastElim=null;G._promiseSel="";G._phonePostFight=false;
  G.phone={mood:null,oppId:-1,log:[],threads:{},contactId:null};
- G.shop={owned:{},car:"hatch"};G.leagueTitles={quebrada:0,nacional:0,mundial:0};applyShopVisuals();
+ G.shop={owned:{},car:"hatch"};G.leagueTitles={quebrada:0,nacional:0,mundial:0,continental:0,campeoes:0,lenda:0};applyShopVisuals();
  G.life=lifeBlank();
  G.tok=null;
  G.team=teamBlank();
@@ -2869,7 +3010,7 @@ var OCT_R=4.55; /* raio jogável até a grade */
   },[4,1]);
   var led=new THREE.Mesh(new THREE.CylinderGeometry(5.62,5.62,.34,8,1,true),
    new THREE.MeshBasicMaterial({map:ledTex,side:THREE.DoubleSide}));
-  led.rotation.y=Math.PI/8;led.position.y=-.24;arena.add(led);window.__ledRing=led;
+  led.rotation.y=Math.PI/8;led.position.y=-.24;arena.add(led);window.__ledRing=led;window.__ledTex=ledTex;
   /* luzinhas de celular na arquibancada */
   var phGeo=new THREE.BufferGeometry(),phPos=[];
   for(var ph=0;ph<170;ph++){
@@ -7416,10 +7557,17 @@ arena:{crowd:1.1,rig:true,screens:1,bg:0x05050f,fog:[12,40],hemi:.62,
    key:2.65,keyColor:0xffffff,exposure:1.18,pads:[0xc21835,0x2e6ff2],
   plat:0x101326,matTint:0xffffff,floor:0x090b18,matBg:"#1b2140"}};
 var _venueMatKey="";
-function applyVenueVisual(venueId,cageId){
+function applyVenueVisual(venueId,cageId,countryId){
  var v=VENUE_BY_ID[venueId]||VENUES[0];
  var c=CAGES[cageId]||CAGES[v.cage];
  var look=VENUE_LOOK[v.id];
+ /* país da luta veste o ringue: cor dos cantos, fundo, tatame
+    com o nome do evento, torcida de camisa nas cores do país
+    e LED do avental com o evento — muda de verdade por país */
+ var country=(countryId&&COUNTRIES[countryId])?COUNTRIES[countryId]:
+  (G.fightVenue&&G.fightVenue.country&&COUNTRIES[G.fightVenue.country])?
+  COUNTRIES[G.fightVenue.country]:countryForFight();
+ var pads=country.pads||look.pads;
  OCT_R=c.r;
  var s=OCT_R/4.55;
  CAGE_CENTER_R=1.6*Math.sqrt(s);
@@ -7457,10 +7605,10 @@ function applyVenueVisual(venueId,cageId){
   screenMesh.position.z=-13.2*ss;screen2.position.z=13.2*ss;
   screenMesh.visible=screen2.visible=!!(arena.visible&&G._venueScreens);
  }
- if(window.__padMats){window.__padMats[0].color.setHex(look.pads[0]);
-  window.__padMats[1].color.setHex(look.pads[1]);}
+ if(window.__padMats){window.__padMats[0].color.setHex(pads[0]);
+  window.__padMats[1].color.setHex(pads[1]);}
  (window.__fenceCaps||[]).forEach(function(cap){
-  cap.material.color.setHex(look.pads[cap.userData.padIndex||0]);});
+  cap.material.color.setHex(pads[cap.userData.padIndex||0]);});
  /* grade menor nao deixa ninguem do lado de fora */
  if(typeof updateWalkoutSet==="function")updateWalkoutSet();
  if(typeof P!=="undefined"&&typeof clampToOctagon==="function"&&
@@ -7470,18 +7618,49 @@ function applyVenueVisual(venueId,cageId){
  if(window.__plat)window.__plat.material.color.setHex(look.plat);
  if(window.__matMesh)window.__matMesh.material.color.setHex(look.matTint);
  if(window.__arenaFloor)window.__arenaFloor.material.color.setHex(look.floor);
- scene.background.setHex(look.bg);
- scene.fog.color.setHex(look.bg);
+ scene.background.setHex(country.bg!=null?country.bg:look.bg);
+ scene.fog.color.setHex(country.bg!=null?country.bg:look.bg);
  scene.fog.near=look.fog[0];scene.fog.far=look.fog[1];
  hemi.intensity=look.hemi;
  keyLight.intensity=look.key;keyLight.color.setHex(look.keyColor);
  renderer.toneMappingExposure=look.exposure;
- if(_venueMatKey!==v.id){
-  _venueMatKey=v.id;
-  drawMatTex(matTex.image.getContext("2d"),1024,1024,v.matTop,v.matBottom,look.matBg);
+ var _matKey=v.id+"|"+country.id;
+ if(_venueMatKey!==_matKey){
+  _venueMatKey=_matKey;
+  drawMatTex(matTex.image.getContext("2d"),1024,1024,
+   country.event.toUpperCase(),
+   (country.city+", "+country.name+" · "+v.label).toUpperCase(),
+   country.matBg||look.matBg);
   matTex.needsUpdate=true;
+  /* torcida do país: boa parte das camisas nas cores dele */
+  try{
+   var bodies=window.__crowdBodies,arms=window.__crowdArms,base=window.__crowdBase;
+   if(bodies&&base){
+    var col=new THREE.Color();
+    base.forEach(function(b,i){
+     var shirt=(i%3!==2)?country.shirts[i%country.shirts.length]:b.shirt;
+     bodies.setColorAt(i,col.setHex(shirt).multiplyScalar(1.3));
+     if(arms){arms.setColorAt(i*2,col.setHex(shirt).multiplyScalar(1.15));
+      arms.setColorAt(i*2+1,col.setHex(shirt).multiplyScalar(1.15));}
+    });
+    if(bodies.instanceColor)bodies.instanceColor.needsUpdate=true;
+    if(arms&&arms.instanceColor)arms.instanceColor.needsUpdate=true;
+   }
+  }catch(e){}
+  /* LED do avental com o nome do evento do país */
+  try{
+   if(window.__ledTex&&window.__ledTex.image){
+    var lx=window.__ledTex.image.getContext("2d");
+    lx.fillStyle="#0a0618";lx.fillRect(0,0,1024,64);
+    lx.fillStyle="#ffd23e";lx.font="italic 900 38px Archivo, Arial";
+    lx.textAlign="center";
+    lx.fillText(country.event.toUpperCase()+"  ★  "+country.city.toUpperCase()+"  ★  ",512,44);
+    lx.fillStyle="rgba(255,71,87,.9)";lx.fillRect(0,0,1024,5);lx.fillRect(0,59,1024,5);
+    window.__ledTex.needsUpdate=true;
+   }
+  }catch(e){}
  }
- G._venueId=v.id;G._cageId=c.id;
+ G._venueId=v.id;G._cageId=c.id;G._countryId=country.id;
  /* grade encolheu com lutador dentro: ninguem fica fora dela */
  if(G.phase==="fighting"||G.phase==="intro"||G.phase==="roundEnd"||
     G.phase==="decision"||G.phase==="finished"||G.phase==="replay"){
@@ -18663,6 +18842,8 @@ function finishTraining(){
   (xpGain?"Mestre: “Bom treino. Atributo sobe no suor, não na carteira. Volta amanhã.”":
    "Mestre: “Zero acerto, zero XP. Treino não é presença: é acerto. De novo, com vontade.”");
  G._koCard=null;$("koShareBtn").style.display="none";$("postPhoneBtn").style.display="none";
+ var _rmT=$("rematchBtn");if(_rmT)_rmT.style.display="none";
+ var _rmTA=$("rematchAnswer");if(_rmTA)_rmTA.style.display="none";
  $("ghostResultShare").style.display="none";$("ghostResultPoster").style.display="none";
  $("exResultNext").style.display="none";
  openResultPanel();refreshGymControls();
@@ -19015,6 +19196,9 @@ window.addEventListener("keydown",function(e){
   else if(k===" "){e.preventDefault();playerAction("especial","tap");}
  }
  if(k==="c"&&(G.phase==="gym"))openPhone();
+ if(k==="f"&&!typing&&!e.repeat&&
+    ["gym","training","fighting","intro","entrance"].indexOf(G.phase)>=0)
+  cycleCamMode();
  if(k==="escape"){
   if($("koCardOverlay").classList.contains("open")){$("koCardOverlay").classList.remove("open");refreshGymControls();}
   else if($("ghostOverlay").classList.contains("open")){$("ghostOverlay").classList.remove("open");refreshGymControls();}
@@ -19129,10 +19313,142 @@ function updateReplay(rawDt){
  var alpha=b.t>a.t?clamp((REPLAY.t-a.t)/(b.t-a.t),0,1):0;
  applySnap(P,a.p,b.p,alpha);applySnap(E,a.e,b.e,alpha);
 }
+/* ===== câmera do jogador: 3ª pessoa, livre e 1ª pessoa =====
+   Botão 🎥 ou tecla F troca na luta e andando. Livre: arrasta
+   na tela pra girar em volta, pinça/rodinha aproxima — sem
+   atravessar parede, teto ou grade (contenção no updateCamera).
+   1ª pessoa: pelos olhos do lutador, campo aberto e cabeça
+   estável (sem balanço, tremida quase zerada); arrasta pra
+   olhar em volta e a vista volta sozinha pro rival/caminho.
+   HUD e botões nunca somem: a câmera é só o olho, não a tela. */
+var CAM_MODES=["terceira","livre","primeira"];
+var CAM_LABELS={terceira:"3ª pessoa",livre:"Câmera livre",primeira:"1ª pessoa"};
+function camMode(){return CAM_MODES.indexOf(G.camMode)>=0?G.camMode:"terceira";}
+function camModeApplies(){
+ return !G._freeCam&&camMode()!=="terceira"&&
+  ["gym","training","fighting","intro"].indexOf(G.phase)>=0;}
+function camFocusPoint(out){
+ if(G.phase==="fighting"||G.phase==="intro")
+  out.set((P.pos.x+E.pos.x)/2,1.2,(P.pos.z+E.pos.z)/2);
+ else out.set(P.pos.x,1.18,P.pos.z);
+ return out;}
+function camBtnRefresh(){
+ var lab=$("camBtnLabel");if(lab)lab.textContent=CAM_LABELS[camMode()];
+ var btn=$("camBtn");if(btn)btn.setAttribute("aria-label",
+  "Câmera atual: "+CAM_LABELS[camMode()]+". Toca pra trocar.");}
+function cycleCamMode(){
+ var next=CAM_MODES[(CAM_MODES.indexOf(camMode())+1)%CAM_MODES.length];
+ G.camMode=next;
+ if(next==="livre"){
+  var f=camFocusPoint(new THREE.Vector3());
+  var dx=camPos.x-f.x,dz=camPos.z-f.z,d=Math.hypot(dx,dz);
+  G._camOrbit={yaw:d>.5?Math.atan2(dx,dz):0,pitch:.42,
+   dist:clamp(d||6.5,3.4,9.5)};
+  showBanner("🎥 CÂMERA LIVRE",
+   "Arrasta na tela pra girar em volta · pinça ou rodinha aproxima. Toca no 🎥 pra trocar.",1.8);
+ }else if(next==="primeira"){
+  G._fpYaw=P.yaw;G._fpLook={yaw:0,pitch:0};
+  showBanner("🎥 1ª PESSOA",
+   "Pelos teus olhos, cabeça estável. Arrasta pra olhar em volta.",1.8);
+ }else{
+  showBanner("🎥 3ª PESSOA","Câmera clássica de transmissão.",1.4);
+ }
+ camBtnRefresh();saveGame();sfx("good");buzz(12);
+}
+(function bindCamControls(){
+ var btn=$("camBtn");
+ if(btn)btn.addEventListener("click",function(){audio();cycleCamMode();});
+ camBtnRefresh();
+ var pointers={},pinchD=0;
+ var el=renderer.domElement;
+ el.addEventListener("pointerdown",function(e){
+  if(!camModeApplies())return;
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(Object.keys(pointers).length===2){
+   var ps=Object.values(pointers);
+   pinchD=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);}
+ });
+ el.addEventListener("pointermove",function(e){
+  if(!camModeApplies()||!pointers[e.pointerId])return;
+  var prev=pointers[e.pointerId];
+  var dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(pointers);
+  if(ids.length===2&&camMode()==="livre"&&G._camOrbit){
+   var ps=Object.values(pointers);
+   var d=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);
+   if(pinchD>0&&d>0)G._camOrbit.dist=clamp(G._camOrbit.dist*pinchD/d,2.6,11);
+   pinchD=d;return;
+  }
+  if(ids.length!==1)return;
+  if(camMode()==="livre"&&G._camOrbit){
+   G._camOrbit.yaw-=dx*.0075;
+   G._camOrbit.pitch=clamp(G._camOrbit.pitch+dy*.005,-.05,1.12);
+  }else if(camMode()==="primeira"){
+   if(!G._fpLook)G._fpLook={yaw:0,pitch:0};
+   G._fpLook.yaw=clamp(G._fpLook.yaw-dx*.005,-1.0,1.0);
+   G._fpLook.pitch=clamp(G._fpLook.pitch-dy*.004,-.5,.55);
+   G._fpLookAt=performance.now();
+  }
+ });
+ function endPointer(e){delete pointers[e.pointerId];pinchD=0;}
+ el.addEventListener("pointerup",endPointer);
+ el.addEventListener("pointercancel",endPointer);
+ el.addEventListener("wheel",function(e){
+  if(!camModeApplies()||camMode()!=="livre"||!G._camOrbit)return;
+  G._camOrbit.dist=clamp(G._camOrbit.dist+(e.deltaY>0?.45:-.45),2.6,11);
+ },{passive:true});
+})();
 function updateCamera(dt){
  var desired=_camDesired,look=_camLook;
  var aspect=window.innerWidth/Math.max(1,window.innerHeight);
- if(G.phase==="gym"&&G._freeCam){
+ if(camModeApplies()){
+  var _mode=camMode();
+  if(_mode==="livre"){
+   if(!G._camOrbit)G._camOrbit={yaw:0,pitch:.42,dist:6.5};
+   var _orb=G._camOrbit,_foc=camFocusPoint(_camFocus);
+   var _inFight=G.phase==="fighting"||G.phase==="intro";
+   _orb.dist=clamp(_orb.dist,_inFight?3.4:2.4,11);
+   desired.set(_foc.x+Math.sin(_orb.yaw)*Math.cos(_orb.pitch)*_orb.dist,
+    _foc.y+Math.sin(_orb.pitch)*_orb.dist,
+    _foc.z+Math.cos(_orb.yaw)*Math.cos(_orb.pitch)*_orb.dist);
+   if(G.phase==="gym"||G.phase==="training"){
+    /* livre andando: dentro da sala ou na rua, nunca na parede */
+    if(P.pos.z<=4.75){
+     desired.x=clamp(desired.x,-8.35,8.35);
+     desired.y=clamp(desired.y,.5,3.5);
+     desired.z=clamp(desired.z,-6.55,4.55);
+    }else{
+     desired.x=clamp(desired.x,-3.8,3.8);
+     desired.y=clamp(desired.y,.5,3.9);
+     desired.z=clamp(desired.z,5.6,13.9);
+    }
+   }else{
+    /* livre na luta: ou fora da grade, ou acima dela — nunca
+       atravessando o painel */
+    var _rad=Math.hypot(desired.x,desired.z);
+    if(_rad<OCT_R+.45&&desired.y<2.05)desired.y=2.05;
+    desired.y=clamp(desired.y,.6,7.5);
+   }
+   look.copy(_foc);
+  }else{ /* primeira pessoa */
+   if(G._fpYaw==null)G._fpYaw=P.yaw;
+   var _dy=((P.yaw-G._fpYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+   G._fpYaw+=_dy*(1-Math.exp(-dt*11)); /* cabeça estável, sem tranco */
+   if(!G._fpLook)G._fpLook={yaw:0,pitch:0};
+   if(!G._fpLookAt||performance.now()-G._fpLookAt>900){
+    var _dk=Math.exp(-dt*2.2);
+    G._fpLook.yaw*=_dk;G._fpLook.pitch*=_dk;}
+   var _yaw=G._fpYaw+G._fpLook.yaw;
+   var _fx=Math.sin(G._fpYaw),_fz=Math.cos(G._fpYaw);
+   var _eyeY=P.down?.55:1.62;
+   desired.set(P.pos.x+_fx*.30,_eyeY+(P.jumpY||0),P.pos.z+_fz*.30);
+   var _pitch=((G.phase==="fighting"||G.phase==="intro")?-.06:-.03)+G._fpLook.pitch;
+   look.set(desired.x+Math.sin(_yaw)*Math.cos(_pitch)*4,
+    desired.y+Math.sin(_pitch)*4,
+    desired.z+Math.cos(_yaw)*Math.cos(_pitch)*4);
+  }
+ }else if(G.phase==="gym"&&G._freeCam){
   var fc=G._freeCam;
   desired.set(P.pos.x+Math.sin(fc.yaw)*Math.cos(fc.pitch)*fc.dist,
    clamp(1.25+Math.sin(fc.pitch)*fc.dist,.45,3.4),
@@ -19251,8 +19567,9 @@ function updateCamera(dt){
    }
   }
  }
- var kPos=1-Math.exp(-dt*(G.phase==="menu"?1.6:(G.phase==="gym"||G.phase==="home")?3.4:G.phase==="car"?2.2:G.phase==="replay"?3.2:2.5));
- var kLook=1-Math.exp(-dt*(G.phase==="menu"?1.6:3.4));
+ var _camRate=camModeApplies()?(camMode()==="primeira"?18:7):0;
+ var kPos=1-Math.exp(-dt*(_camRate||(G.phase==="menu"?1.6:(G.phase==="gym"||G.phase==="home")?3.4:G.phase==="car"?2.2:G.phase==="replay"?3.2:2.5)));
+ var kLook=1-Math.exp(-dt*(camModeApplies()?(camMode()==="primeira"?16:7):(G.phase==="menu"?1.6:3.4)));
  camPos.lerp(desired,kPos);camTarget.lerp(look,kLook);
  /* contenção dura da posição FINAL (depois da suavização):
     a câmera nunca sai pelas paredes (x=±9, norte z=-7, sul
@@ -19272,7 +19589,7 @@ function updateCamera(dt){
       dele, então isto não encolhe enquadramento nenhum) */
    var _hdx=camPos.x-P.pos.x,_hdy=camPos.y-1.35,_hdz=camPos.z-P.pos.z;
    var _hd=Math.hypot(_hdx,_hdy,_hdz);
-   if(_hd<1.1){
+   if(_hd<1.1&&!(camModeApplies()&&camMode()==="primeira")){
     if(_hd<.001){_hdx=0;_hdy=1;_hdz=.35;_hd=Math.hypot(_hdx,_hdy,_hdz);}
     camPos.x=clamp(P.pos.x+_hdx/_hd*1.1,-8.35,8.35);
     camPos.y=clamp(1.35+_hdy/_hd*1.1,1.3,3.55);
@@ -19313,7 +19630,8 @@ function updateCamera(dt){
      transição apontar pra longe dele (>14° da cabeça; no
      enquadramento normal são no máximo ~7°), puxa a mira de
      volta — parede/teto nunca escondem ele fora do quadro */
-  if(!(window.__rdqBoot&&window.__rdqBoot.active)){
+  if(!(window.__rdqBoot&&window.__rdqBoot.active)&&
+     !(camModeApplies()&&camMode()==="primeira")){
    var _lx=camTarget.x-camPos.x,_ly=camTarget.y-camPos.y,
     _lz=camTarget.z-camPos.z;
    var _hx=P.pos.x-camPos.x,_hy=1.35-camPos.y,_hz=P.pos.z-camPos.z;
@@ -19353,6 +19671,7 @@ function updateCamera(dt){
  }
  camera.position.copy(camPos);
  var shk=G.shake*shakeFactor();
+ if(camModeApplies()&&camMode()==="primeira")shk*=.25; /* cabeça estável: impacto não enjoa */
  if(shk>0){
   /* tremida que decai (fase contínua, sem jitter aleatório) */
   camera.position.x+=Math.sin(camShakePhase)*shk*.15;
@@ -19362,7 +19681,10 @@ function updateCamera(dt){
  if(shk>0)camera.rotation.z+=Math.sin(camShakePhase*.9)*shk*.022;
  /* academia: campo mais aberto compensa a câmera contida na
     sala — personagem inteiro e estações no quadro, sem zoom */
- var fov=(window.__rdqBoot&&window.__rdqBoot.active)?(aspect<.8?62:52):(G.phase==="gym"?(aspect<.8?56:50):(aspect<.8?57:46));
+ var fov=(window.__rdqBoot&&window.__rdqBoot.active)?(aspect<.8?62:52):
+  camModeApplies()&&camMode()==="primeira"?(aspect<.8?70:64):
+  camModeApplies()?(aspect<.8?58:52):
+  (G.phase==="gym"?(aspect<.8?56:50):(aspect<.8?57:46));
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
 }
 
@@ -22387,7 +22709,7 @@ function renderWeekSponsorOptions(){
   }).join("")+"</div>";
  html+="<div class='cTitle' style='margin-top:10px'>Liga · "+LEAGUES[G.league].label+"</div>"+
   "<div class='cObj' style='font-size:12px'>Cláusula: "+LEAGUES[G.league].clause+".</div><div class='campRow'>"+
-  ["quebrada","nacional","mundial"].map(function(id){
+  LEAGUE_ORDER.map(function(id){
    var ok=leagueUnlocked(id);
    return "<button type='button' class='campBtn"+(G.league===id?" on":"")+"' data-league='"+id+"'"+(ok?"":" disabled style='opacity:.45'")+">"+LEAGUES[id].label+"<small>bolsa "+LEAGUES[id].prize+"x"+(ok?"":" · "+leagueNeedText(id))+"</small></button>";
   }).join("")+"</div>"+
@@ -22435,7 +22757,7 @@ function bindWeekSponsorOptions(){
   btn.addEventListener("click",function(){
    var id=btn.getAttribute("data-league");
    if(id===G.league)return;
-   var up=["quebrada","nacional","mundial"].indexOf(id)>["quebrada","nacional","mundial"].indexOf(G.league);
+   var up=LEAGUE_ORDER.indexOf(id)>LEAGUE_ORDER.indexOf(G.league);
    G.league=id;
    if(up){ /* subir de liga = nova temporada, rivalidade atravessa */
     G.champion=false;G.defenses=0;G.edition++;newTourney();
@@ -23503,6 +23825,98 @@ window.__rdqCornerIntervalosTest=async function(){
  out.passou=!out.falhas;
  return out;
 };
+/* prova do lote sistemas (2026-12-30): câmera livre/1ª pessoa
+   contida, contrato com resposta do rival, campeonatos em
+   sequência sem repetir e países mudando evento/bolsa.
+   Rodar: __rdqSistemasTest() */
+window.__rdqSistemasTest=function(){
+ var out={checks:{}};
+ function chk(name,ok,det){out.checks[name]=!!ok;
+  if(!ok)out.falhas=(out.falhas||[]).concat(name+(det?": "+det:"")); }
+ var rawSave=null;try{rawSave=localStorage.getItem(SAVE_KEY);}catch(e){}
+ var save={phase:G.phase,league:G.league,edition:G.edition,fame:G.fame,
+  champion:G.champion,defenses:G.defenses,titles:G.titles,
+  leagueTitles:JSON.parse(JSON.stringify(leagueTitlesState())),
+  contract:G.contract,contractAnswer:G.contractAnswer,
+  rivalBook:JSON.parse(JSON.stringify(G.rivalBook||{})),
+  camMode:G.camMode,tourney:G.tourney,gp:G.gp,exMode:G.exMode,
+  px:P.pos.x,pz:P.pos.z,pyaw:P.yaw,ex:E.pos.x,ez:E.pos.z,
+  camX:camPos.x,camY:camPos.y,camZ:camPos.z,
+  tgtX:camTarget.x,tgtY:camTarget.y,tgtZ:camTarget.z,shake:G.shake};
+ try{
+  /* campeonatos em sequência: bolsa e dificuldade só sobem */
+  var prizes=LEAGUE_ORDER.map(function(id){return LEAGUES[id].prize;});
+  var rates=LEAGUE_ORDER.map(function(id){return LEAGUES[id].aiRate;});
+  chk("sequenciaBolsaSobe",prizes.every(function(v,i){return i===0||v>prizes[i-1];}),
+   prizes.join(","));
+  chk("sequenciaDificuldadeSobe",rates.every(function(v,i){return i===0||v>rates[i-1];}),
+   rates.join(","));
+  G.league="quebrada";G.champion=true;
+  leagueTitlesState().quebrada=1;leagueTitlesState().mundial=0;
+  chk("ganhouLocalAbreNacional",nextLeagueId()==="nacional",nextLeagueId());
+  G.league="mundial";leagueTitlesState().mundial=1;
+  chk("ganhouMundialAbreContinental",nextLeagueId()==="continental",nextLeagueId());
+  G.league="lenda";
+  chk("ultimoNaoRepete",nextLeagueId()===null&&lockedLeagueId()===null);
+  /* países por campeonato */
+  G.league="mundial";G.edition=1;G.champion=false;G.gp=null;G.exMode=null;
+  G.tourney={round:0,matches:[[],[],[],[]],news:[],attempts:0,seeds:{},hurt:{}};
+  var c0=countryForFight();
+  G.tourney.round=1;var c1=countryForFight();
+  chk("paisMudaPorFase",c0.id!==c1.id&&c0.event!==c1.event,c0.id+"->"+c1.id);
+  chk("paisMudaBolsa",c0.purse>1&&c1.purse>1&&c0.purse!==c1.purse,
+   c0.id+" "+c0.purse+" / "+c1.id+" "+c1.purse);
+  G.league="quebrada";G.tourney.round=0;
+  chk("localEhBrasil",countryForFight().id==="brasil");
+  /* contrato: elite recusa desconhecido, aceita com fama */
+  var elite=-1;
+  OPPONENTS.forEach(function(o,i){if(elite<0&&(o.power||0)>=88)elite=i;});
+  G.rivalBook={};G.contract=null;G.contractAnswer=null;G.fame=0;
+  var refused=callContract(elite,"celular");
+  chk("eliteRecusaComMotivo",!!(refused&&refused.refused&&refused.answer.length>20),
+   JSON.stringify(refused));
+  G.fame=100;
+  var accepted=callContract(elite,"celular");
+  chk("comFamaAceita",!!(accepted&&accepted.purse>0&&!accepted.refused),
+   JSON.stringify(accepted));
+  chk("contratoTemPais",!!countryForContract(elite,0).event);
+  /* câmera 1ª pessoa encostado na parede: dentro da sala, nos olhos */
+  G.phase="gym";G.camMode="primeira";G._freeCam=null;G.shake=0;
+  P.pos.x=8.0;P.pos.z=-6.0;P.yaw=Math.PI;G._fpYaw=Math.PI;
+  G._fpLook={yaw:0,pitch:0};camPos.set(8,1.62,-6.3);camTarget.set(8,1.5,-10);
+  for(var i=0;i<40;i++)updateCamera(1/60);
+  chk("primeiraPessoaContida",camPos.x<=8.35&&camPos.z>=-6.55&&camPos.y<=3.55,
+   camPos.x.toFixed(2)+","+camPos.y.toFixed(2)+","+camPos.z.toFixed(2));
+  chk("primeiraPessoaNosOlhos",
+   Math.hypot(camPos.x-P.pos.x,camPos.z-P.pos.z)<.8,
+   Math.hypot(camPos.x-P.pos.x,camPos.z-P.pos.z).toFixed(2));
+  /* câmera livre na luta: nunca atravessa a grade */
+  G.phase="fighting";G.camMode="livre";
+  P.pos.x=-1;P.pos.z=0;E.pos.x=1;E.pos.z=0;
+  G._camOrbit={yaw:0,pitch:0,dist:3.4};
+  camPos.set(0,1.2,3.4);camTarget.set(0,1.2,0);
+  for(var j=0;j<60;j++)updateCamera(1/60);
+  var rad=Math.hypot(camPos.x,camPos.z);
+  chk("livreNaoAtravessaGrade",rad>OCT_R||camPos.y>1.95,
+   "r="+rad.toFixed(2)+" y="+camPos.y.toFixed(2)+" oct="+OCT_R);
+  chk("botaoCameraExiste",!!$("camBtn")&&!!$("camBtnLabel"));
+ }catch(err){out.erro=String(err&&err.message||err);}
+ G.phase=save.phase;G.league=save.league;G.edition=save.edition;
+ G.fame=save.fame;G.champion=save.champion;G.defenses=save.defenses;
+ G.titles=save.titles;G.leagueTitles=save.leagueTitles;
+ G.contract=save.contract;G.contractAnswer=save.contractAnswer;
+ G.rivalBook=save.rivalBook;G.camMode=save.camMode;
+ G.tourney=save.tourney;G.gp=save.gp;G.exMode=save.exMode;G.shake=save.shake;
+ P.pos.x=save.px;P.pos.z=save.pz;P.yaw=save.pyaw;
+ E.pos.x=save.ex;E.pos.z=save.ez;
+ camPos.set(save.camX,save.camY,save.camZ);
+ camTarget.set(save.tgtX,save.tgtY,save.tgtZ);
+ camBtnRefresh();
+ try{if(rawSave==null)localStorage.removeItem(SAVE_KEY);
+  else localStorage.setItem(SAVE_KEY,rawSave);}catch(e){}
+ out.passou=!out.falhas&&!out.erro;
+ return out;
+};
 /* prova da fatia P1 + veredito do corner (2026-12-29): estado do
    torneio coerente em banner/chave/vestiario/Contratos/Mensagens
    (vivo, eliminado e queda antiga com edicao nova viva),
@@ -24519,8 +24933,11 @@ function renderVenueBox(o){
  var box=$("venueBox");if(!box)return;
  var deal=currentCageDeal(),v=deal.venue,cage=CAGES[deal.cage];
  applyVenueVisual(v.id,deal.cage); /* previa: a arena ja nasce do tamanho fechado */
+ var _cty=deal.country||countryForFight();
  var html="<div class='cTitle'>🏟️ Lugar da luta · "+v.label+" · "+cage.label+"</div>"+
-  "<div class='cObj'>"+cage.desc.charAt(0).toUpperCase()+cage.desc.slice(1)+".";
+  "<div class='cObj'><b>"+countryLine(_cty)+"</b> · "+countryPurseNote(_cty)+
+  " · torcida: "+_cty.chant+".<br>"+
+  cage.desc.charAt(0).toUpperCase()+cage.desc.slice(1)+".";
  if(deal.big){
   var feet=feetStyleOf(o);
   html+=" <b>Luta grande: negocia a grade.</b> "+pronCap(o)+" é <b>"+feetLabel(o).toLowerCase()+
@@ -24553,7 +24970,7 @@ function renderVenueBox(o){
  });
  var ps=$("prizeSub");
  var _aud=(typeof tokTier==="function")?tokTier().bolsaBonus:0;
- if(ps)ps.textContent=(deal.big&&deal.mult>1?
+ if(ps)ps.textContent=(_cty.purse>1?countryLine(_cty)+": bolsa +"+Math.round((_cty.purse-1)*100)+"% · ":"")+(deal.big&&deal.mult>1?
   "grade negociada: bolsa +"+Math.round((deal.mult-1)*100)+"% · fama +"+deal.fame+" · ":"")+
   (_aud>0?"audiência RingueTok: bolsa +"+Math.round(_aud*100)+"% · ":"")+
   "KO paga +50% · derrota paga 15% da bolsa";
@@ -25019,8 +25436,9 @@ function startFight(){
  var o=opp();
  var deal=currentCageDeal();
  G.fightVenue={venue:deal.venue.id,cage:deal.cage,big:deal.big,
-  mult:deal.mult,fame:deal.fame,base:basePrize(),prize:currentPrize()};
- applyVenueVisual(deal.venue.id,deal.cage);
+  mult:deal.mult,fame:deal.fame,base:basePrize(),prize:currentPrize(),
+  country:(deal.country||countryForFight()).id};
+ applyVenueVisual(deal.venue.id,deal.cage,G.fightVenue.country);
  ensureFighterModel(P,playerCfg());
  setEnemyModel(o);
  gym.visible=false;setArenaVisible(true);PHONE3D.target=0;clearSceneProps();
@@ -25127,7 +25545,7 @@ function startFight(){
  $("enemyNameHud").textContent=o.name+(o.nick?" “"+o.nick+"”":"");
  var beltFight=G.champion||(G.tourney&&G.tourney.round===3);
  drawScreen((G.fighterName?tvShortName("p"):"VOCÊ").toUpperCase()+"  ×  "+o.name.toUpperCase(),
-  beltFight?"VALENDO O CINTURÃO":(G.sponsor?SPONSORS.filter(function(x){return x.id===G.sponsor;})[0].label.toUpperCase()+" APRESENTA":phaseLabel().toUpperCase()+" · TORNEIO"),"#ff5d8f");
+  beltFight?"VALENDO O CINTURÃO · "+COUNTRIES[G.fightVenue.country].city.toUpperCase():(G.sponsor?SPONSORS.filter(function(x){return x.id===G.sponsor;})[0].label.toUpperCase()+" APRESENTA":COUNTRIES[G.fightVenue.country].event.toUpperCase()),"#ff5d8f");
  applyControlMode();tamborzao();announcer(o);snapEntranceCam();
  if(G.fightMods&&G.fightMods.faceLine){var _faceLine=G.fightMods.faceLine;
   setTimeout(function(){
@@ -25366,7 +25784,7 @@ function finishFight(){
   dq=G.result&&G.result.how==="DQ";
  var rows="",total=0,coachMsg="",bolsaLuta=0;
  var wasChampion=G.champion,roundBefore=G.tourney?G.tourney.round:0;
- var _koVenue=G.fightVenue?{venue:G.fightVenue.venue,cage:G.fightVenue.cage}:null;
+ var _koVenue=G.fightVenue?{venue:G.fightVenue.venue,cage:G.fightVenue.cage,country:G.fightVenue.country}:null;
  var _koCtx=(G.gp&&G.gp.active)?GP_PHASES[G.gp.round]+" · GP de uma noite":
   wasChampion?"Defesa de cinturão":
   PHASE_NAMES[roundBefore]+" do torneio"+(G.league!=="quebrada"?" · "+LEAGUES[G.league].label:"");
@@ -25403,7 +25821,8 @@ function finishFight(){
     escHtml(refName())+" · "+escHtml(curRef().style)+"</span></div>";
    if(G.fightVenue)rows+="<div class='earnRow'><span>Lugar da luta</span><span class='amt'>"+
     VENUE_BY_ID[G.fightVenue.venue].label+" · "+CAGES[G.fightVenue.cage].label.toLowerCase()+
-    (G.fightVenue.big&&G.fightVenue.cage!=="grande"?" negociada":"")+"</span></div>";
+    (G.fightVenue.big&&G.fightVenue.cage!=="grande"?" negociada":"")+
+    (G.fightVenue.country&&COUNTRIES[G.fightVenue.country]?" · "+countryLine(COUNTRIES[G.fightVenue.country]):"")+"</span></div>";
   if(REF.warn.p||REF.warn.e||REF.deduct.p||REF.deduct.e)
    rows+="<div class='earnRow'><span>Faltas (avisos · pontos tirados)</span><span class='amt'>tu "+
     REF.warn.p+" · −"+REF.deduct.p+" × "+pron(o)+" "+REF.warn.e+" · −"+REF.deduct.e+"</span></div>";
@@ -25599,7 +26018,7 @@ function finishFight(){
  }else{G.respect=clamp(G.respect-1,0,100);G.fame+=2;}
  if(G.week.vespera==="foco")G.respect=clamp(G.respect+2,0,100);
  if(G.week.vespera==="festa")G.fame+=6;
-  if(!win&&!draw&&G.league!=="quebrada"){var multa=Math.round(fightPrize()*(G.league==="mundial"?.3:.2));
+  if(!win&&!draw&&(leagueDiff().multa||0)>0){var multa=Math.round(fightPrize()*leagueDiff().multa);
   multa=Math.min(multa,G.money);G.money-=multa;
   rows+="<div class='earnRow'><span>Multa da cláusula ("+LEAGUES[G.league].label+")</span><span class='amt'>−"+fmt(multa)+"</span></div>";}
   var _mgrCut=teamManagerCut(bolsaLuta);
@@ -25641,6 +26060,26 @@ function finishFight(){
   " contra "+o.name+(o.nick?" “"+o.nick+"”":"")+" · cartel "+G.wins+"V · "+G.losses+"D";
  $("earnRows").innerHTML=rows;paintAmts("earnRows");
  $("coachSay").innerHTML=richText(coachMsg);
+ /* pedir revanche chamável já no resultado: contrato fora da
+    chave, rival responde aceitando ou recusando com motivo */
+ var _rmBtn=$("rematchBtn"),_rmAns=$("rematchAnswer");
+ if(_rmBtn&&!(G.gp&&G.gp.active)){
+  _rmBtn.style.display="block";_rmBtn.disabled=false;
+  _rmBtn.textContent="📝 Pedir revanche por contrato · vs "+o.name+
+   " · bolsa "+fmt(contractPurseFor(oppIdBefore))+" · "+countryLine(countryForContract(oppIdBefore,(_bk.w||0)+(_bk.l||0)));
+  if(_rmAns)_rmAns.style.display="none";
+  _rmBtn.onclick=function(){
+   audio();
+   var ct=callContract(oppIdBefore,"resultado");
+   if(_rmAns){_rmAns.style.display="block";
+    _rmAns.innerHTML=richText("<b>"+escHtml(o.name)+":</b> “"+escHtml(G.contractAnswer?G.contractAnswer.text:"")+"”");}
+   if(ct&&ct.refused){_rmBtn.disabled=true;
+    _rmBtn.textContent="📝 "+o.name+" recusou por agora — motivo acima";sfx("bad");}
+   else if(ct){_rmBtn.disabled=true;
+    _rmBtn.textContent="✓ Revanche aceita · contrato aberto no celular (Contratos) · bolsa "+fmt(ct.purse);
+    sfx("cash");buzz([20,30,20]);}
+   saveGame();};
+ }else if(_rmBtn)_rmBtn.style.display="none";
  compactResult();
  $("resultBtn").textContent=G.gpNext?"🥊 Próxima luta do GP · hoje ainda":"Continuar";
  saveGame();
@@ -26370,6 +26809,13 @@ function loop(ts){
   var inFight=shownPhase==="fighting"||shownPhase==="entrance"||shownPhase==="intro"||shownPhase==="roundEnd";
   if(loop._inFight!==inFight){loop._inFight=inFight;
    document.body.classList.toggle("inFight",inFight);}
+  var _camShow=["gym","training","fighting","intro","entrance"].indexOf(shownPhase)>=0&&
+   !["menuOverlay","bracketOverlay","phoneOverlay","shopOverlay","resultOverlay",
+     "pauseOverlay","comfortOverlay","ghostOverlay","koCardOverlay","tutorialOverlay",
+     "weighOverlay","legacyOverlay"].some(function(id){
+      var el=$(id);return el&&el.classList.contains("open");});
+  if(loop._camShow!==_camShow){loop._camShow=_camShow;
+   var _cb=$("camBtn");if(_cb)_cb.style.display=_camShow?"flex":"none";}
   var phaseLock=shownPhase==="entrance"||shownPhase==="intro"||shownPhase==="roundEnd"||shownPhase==="decision";
   if(loop._phaseLock!==phaseLock){loop._phaseLock=phaseLock;
    document.body.classList.toggle("phaseLock",phaseLock);}
@@ -30985,9 +31431,11 @@ function sendChat(text){
     verdade, com bolsa — assina em Contratos pra lutar */
  if(c.kind==="opp"&&chatTone(text).rematch){
   var _called=callContract(c.oppId,"mensagem");
-  if(_called)thread.log.push({who:"sys",
-   text:"📝 Contrato aberto vs "+OPPONENTS[c.oppId].name+" · bolsa "+fmt(_called.purse)+
-    (_called.trilogy?" · TRILOGIA (série 1×1)":"")+
+  if(_called&&_called.refused)thread.log.push({who:"him",
+   text:_called.answer});
+  else if(_called)thread.log.push({who:"sys",
+   text:"📝 "+OPPONENTS[c.oppId].name+" aceitou: contrato aberto · bolsa "+fmt(_called.purse)+
+    (_called.trilogy?" · TRILOGIA (série 1×1)":"")+" · "+countryLine(countryForContract(c.oppId,_called.meetings))+
     " — assina no app Contratos pra lutar. Fora da chave: o torneio não muda."});}
  thread.log=thread.log.slice(-30);
  if(c.next)phoneSyncMirror();
@@ -31205,6 +31653,10 @@ function renderPhoneDeal(){
    "🏆 <b>"+escHtml(_stD.nextLabel)+"</b> — tu tá vivo na chave. Contrato é luta <b>fora da chave</b> e não mexe nela.")+
   " Contrato se aceita aqui no celular — mas lê a cláusula, que ela morde.</p>";
  html+="<div class='cTitle' style='color:#ffd23e;font-weight:900;font-size:11px;letter-spacing:.2em'>LUTA DE CONTRATO · REVANCHE</div>";
+ if(G.contractAnswer&&OPPONENTS[G.contractAnswer.oppId])
+  html+="<p style='color:#ffe9a8;font-weight:700;font-size:12.5px;line-height:1.5'>💬 <b>"+
+   escHtml(OPPONENTS[G.contractAnswer.oppId].name)+" respondeu:</b> “"+
+   escHtml(G.contractAnswer.text)+"”</p>";
  if(G.contract&&OPPONENTS[G.contract.oppId]){
   var _co=OPPONENTS[G.contract.oppId],_cb=(G.rivalBook&&G.rivalBook[G.contract.oppId])||{w:0,l:0};
   html+="<p style='color:#cfc9f2;font-weight:700;font-size:12.5px;line-height:1.5'>"+
@@ -31218,10 +31670,13 @@ function renderPhoneDeal(){
    "Série: <b>"+contractSeriesText(G.contract.oppId)+"</b>. "+pronCap(_co)+" volta "+
    (_cb.lastWin?"<b>ajustad"+adjG(_co,"o","a")+"</b> ao teu golpe que mais entrou — defesa treinada desde o 1º round, mas não é imunidade: varia distância, ritmo e finta.":
     "<b>confiante</b>, repetindo a assinatura ("+escHtml(_co.sig)+") — lê ela e contra-ataca.")+"</p>";
+  var _cc=countryForContract(G.contract.oppId,G.contract.meetings);
   html+="<button class='postBtn' type='button' id='pContractGo'><b>📝 Assinar e lutar · vs "+
    escHtml(_co.name)+(_co.nick?" “"+escHtml(_co.nick)+"”":"")+"</b><small>"+
    (G.contract.trilogy?"Trilogia":"Contrato de revanche")+" · bolsa fechada "+fmt(G.contract.purse)+
-   " · KO +50% · derrota paga 15% · arena de TV · não mexe na chave</small></button>";
+   " · "+countryLine(_cc)+" ("+countryPurseNote(_cc)+")"+
+   " · 3 rounds de 40s · KO/finalização +50% · empate metade · derrota paga 15%"+
+   " · arena de TV, grade grande · fora da chave: o torneio não muda</small></button>";
  }else{
   html+="<p style='color:#cfc9f2;font-weight:700;font-size:12.5px;line-height:1.5'>Sem contrato aberto — <b>chama um aqui embaixo</b>, contra qualquer lutadora ou lutador do elenco. "+
    (_stD.eliminated?
@@ -31244,7 +31699,8 @@ function renderPhoneDeal(){
    html+="<button class='postBtn' type='button' data-call='"+i+"'"+(open?" disabled":"")+"><b>"+
     escHtml(f.name)+(f.nick?" “"+escHtml(f.nick)+"”":"")+" <span class='stars'>"+stars(f.stars)+"</span></b><small>"+
     escHtml(f.rank)+" · "+escHtml(f.style)+"<br>Série: tu "+(b.w||0)+" × "+(b.l||0)+
-    " · "+(open?"bolsa fechada ":"bolsa ")+fmt(open?G.contract.purse:contractPurseFor(i))+" · <b>"+act+"</b></small></button>";});});
+    " · "+(open?"bolsa fechada ":"bolsa ")+fmt(open?G.contract.purse:contractPurseFor(i))+
+    " · "+countryLine(countryForContract(i,met))+" · <b>"+act+"</b></small></button>";});});
  html+="<div class='cTitle' style='color:#ffd23e;font-weight:900;font-size:11px;letter-spacing:.2em'>PATROCÍNIO</div>";
  SPONSORS.forEach(function(sp){
   var ok=sp.need(),on=G.sponsor===sp.id;
@@ -31252,7 +31708,7 @@ function renderPhoneDeal(){
  });
  html+="<div class='cTitle' style='color:#ffd23e;font-weight:900;font-size:11px;letter-spacing:.2em;margin-top:14px'>LIGA · "+LEAGUES[G.league].label.toUpperCase()+"</div>"+
   "<p style='color:#cfc9f2;font-weight:700;font-size:12.5px;line-height:1.5'>Cláusula atual: "+LEAGUES[G.league].clause+".</p>";
- ["quebrada","nacional","mundial"].forEach(function(id){
+ LEAGUE_ORDER.forEach(function(id){
   var ok=leagueUnlocked(id);
   html+="<button class='postBtn' type='button' data-pleague='"+id+"'"+(ok?"":" disabled")+"><b>"+(G.league===id?"✓ ":"")+LEAGUES[id].label+" · bolsa "+LEAGUES[id].prize+"x</b><small>"+LEAGUES[id].clause+(ok?"":" · "+leagueNeedText(id))+"</small></button>";
  });
@@ -31273,7 +31729,7 @@ function renderPhoneDeal(){
  Array.prototype.forEach.call(box.querySelectorAll("[data-pleague]"),function(b){
   b.addEventListener("click",function(){
    var id=b.getAttribute("data-pleague");if(id===G.league)return;
-   var up=["quebrada","nacional","mundial"].indexOf(id)>["quebrada","nacional","mundial"].indexOf(G.league);
+   var up=LEAGUE_ORDER.indexOf(id)>LEAGUE_ORDER.indexOf(G.league);
    G.league=id;
    if(up){G.champion=false;G.defenses=0;G.edition++;newTourney();
     pushNews("Nova temporada na "+LEAGUES[id].label+"! A rivalidade atravessa: "+entrantName(currentOppId())+" já te espera.");
@@ -31288,9 +31744,15 @@ function renderPhoneDeal(){
   b.addEventListener("click",function(){
    var id=+b.getAttribute("data-call"),ct=callContract(id,"celular");
    if(!ct)return;
-   audio();sfx("cash");buzz([20,30,20]);
-   showCoachHint("📝 <b>Contrato aberto vs "+escHtml(OPPONENTS[id].name)+"</b> · bolsa "+fmt(ct.purse)+
-    (ct.trilogy?" · trilogia!":"")+" — toca em <b>Assinar e lutar</b> aqui em cima.",3.2);
+   audio();
+   if(ct.refused){sfx("bad");buzz(60);
+    showCoachHint("📝 <b>"+escHtml(OPPONENTS[id].name)+" recusou:</b> “"+escHtml(ct.answer)+"”",4);
+    renderPhone();return;}
+   sfx("cash");buzz([20,30,20]);
+   showCoachHint("📝 <b>"+escHtml(OPPONENTS[id].name)+" aceitou!</b> “"+escHtml(G.contractAnswer?G.contractAnswer.text:"")+
+    "” Contrato aberto · bolsa "+fmt(ct.purse)+
+    (ct.trilogy?" · trilogia!":"")+" · "+countryLine(countryForContract(id,ct.meetings))+
+    " — toca em <b>Assinar e lutar</b> aqui em cima.",3.6);
    renderPhone();
    var ph=document.querySelector(".phone");if(ph)ph.scrollTop=0;});});
 }
@@ -31686,6 +32148,8 @@ function finishGhostFight(){
   badge:win&&!own?"👻 FANTASMA DERRUBADO":null,venue:{venue:"ginasio",cage:"media"}});
  koCardShowButton();
  $("postPhoneBtn").style.display="none";
+ var _rmG=$("rematchBtn");if(_rmG)_rmG.style.display="none";
+ var _rmGA=$("rematchAnswer");if(_rmGA)_rmGA.style.display="none";
  $("resultTitle").textContent=draw?"Empate com o fantasma! 🤝":win?"Fantasma vencido! 👻":"O fantasma venceu";
  $("resultTitle").className=win?"win":draw?"":"lose";
  $("resultHow").textContent=method+" contra "+o.name+" “Fantasma” · "+st.label+
@@ -31860,8 +32324,9 @@ function startExtraFight(type,step){
  }
  G.exFight=true;
  var _ev=type==="daily"?VENUES[0]:(type==="heavy"||type==="contrato")?VENUES[2]:type==="ladder"?(step>=9?VENUES[2]:(step>=5?VENUES[1]:VENUES[0])):VENUES[1];
- G.fightVenue={venue:_ev.id,cage:_ev.cage,big:false,mult:1,fame:0,base:0,prize:0};
- applyVenueVisual(_ev.id,_ev.cage);
+ G.fightVenue={venue:_ev.id,cage:_ev.cage,big:false,mult:1,fame:0,base:0,prize:0,
+  country:type==="contrato"?countryForContract(G.exMode.oppId,G.exMode.meetings).id:"brasil"};
+ applyVenueVisual(_ev.id,_ev.cage,G.fightVenue.country);
  var o=G.exOpp;
  ["ghostOverlay","phoneOverlay","menuOverlay","resultOverlay","bracketOverlay"]
   .forEach(function(id){$(id).classList.remove("open");});
@@ -31918,6 +32383,7 @@ function startExtraFight(type,step){
   type==="heavy"?(o.height+" · envergadura "+o.reachCm+" cm. Teu jab fica curto: perna, finta e mão curta. "+o.quote):
   type==="contrato"?((G.exMode.trilogy?"Trilogia valendo a série, bolsa dobrada de ":(G.exMode.meetings?"Revanche por contrato, bolsa de ":"Luta de contrato que tu chamou, bolsa de "))+
    fmt(G.exMode.purse)+" · série "+contractSeriesText(G.exMode.oppId)+
+   " · "+countryLine(COUNTRIES[G.fightVenue.country])+
    ". Fora da chave: o torneio não muda. Assinatura: "+o.sig+". "+o.quote):
   ("Assinatura: "+o.sig+" · treinador "+o.coach+". "+o.quote),1.75);
  if(type==="heavy")setTimeout(function(){showCoachHint("Mestre: “Olha o tamanho "+poss(o)+"! <b>Teu jab não alcança</b> da distância de sempre e o "+poss(o)+" chega de longe. Chuta a <b>perna</b>, finta pra entrar e trabalha <b>mão curta e clinch</b>.”",3.6);},9200);
@@ -31950,7 +32416,8 @@ function finishExtraFight(){
    totalPts("p")+" × "+totalPts("e")+"</span></div>";
  }
   if(_fv2)rows+="<div class='earnRow'><span>Lugar da luta</span><span class='amt'>"+
-   VENUE_BY_ID[_fv2.venue].label+" · "+CAGES[_fv2.cage].label.toLowerCase()+"</span></div>";
+   VENUE_BY_ID[_fv2.venue].label+" · "+CAGES[_fv2.cage].label.toLowerCase()+
+   (_fv2.country&&COUNTRIES[_fv2.country]?" · "+countryLine(COUNTRIES[_fv2.country]):"")+"</span></div>";
   G.ghost.fights++;ghostDecay(); /* teu fantasma também aprende fora da carreira */
  if(m.type==="heavy"){
   var hh2=heavyState();
@@ -32064,7 +32531,11 @@ function finishExtraFight(){
    rows+="<div class='earnRow'><span>Quer de novo?</span><span class='amt'>chama outro contrato no celular 📝</span></div>";
    coachMsg+=" Quer lutar de novo com "+artName(o)+" ou com qualquer outro do elenco? <b>Chama o contrato no celular</b>, em Contratos — tu manda no calendário.";
    nextLabel="📝 Chamar de novo · vs "+o.name;
-   nextAction=function(){callContract(m.oppId,"celular");startExtraFight("contrato");};
+   nextAction=function(){
+    var ct2=callContract(m.oppId,"resultado");
+    if(ct2&&ct2.refused){showBanner("📝 "+o.name.toUpperCase()+" RECUSOU A REVANCHE",
+     ct2.answer+" Chama outro contrato no celular, em Contratos.",3.2);sfx("bad");return;}
+    startExtraFight("contrato");};
   }
  }else if(m.type==="daily"){
   var ruleOk=dailyRuleMet(m.rule,win,ko||tko,sub);
@@ -32176,9 +32647,11 @@ function finishExtraFight(){
   badge:m.type==="heavy"&&win&&m.stage>=2&&!m.defense?"👑👑 "+adjW(meG(),"campeão").toUpperCase()+" DE DUAS CATEGORIAS":
    m.type==="heavy"&&win&&m.defense?"👑👑 SEGUNDO CINTURÃO DEFENDIDO":
    m.type==="ladder"&&win&&m.step>=5?"🪜 DEGRAU "+m.step+" VENCIDO":null,
-  venue:_fv2?{venue:_fv2.venue,cage:_fv2.cage}:null});
+  venue:_fv2?{venue:_fv2.venue,cage:_fv2.cage,country:_fv2.country}:null});
  koCardShowButton();
  $("postPhoneBtn").style.display="none";
+ var _rmB2=$("rematchBtn");if(_rmB2)_rmB2.style.display="none";
+ var _rmA2=$("rematchAnswer");if(_rmA2)_rmA2.style.display="none";
  $("resultTitle").textContent=title;
  $("resultTitle").className=win?"win":draw?"":"lose";
  $("resultHow").textContent=method+" contra "+o.name+(o.nick?" “"+o.nick+"”":"")+
@@ -32488,7 +32961,8 @@ function koCardCapture(o,opts){
   player:(G.fighterName||"Cria do Ringue"),
   opp:o.name,oppNick:o.nick||"",oppCoach:o.coach||"",oppGender:genderOf(o),
   context:opts.context||"",badge:opts.badge||null,
-  venue:venue&&VENUE_BY_ID[venue.venue]?VENUE_BY_ID[venue.venue].label:"",
+  venue:venue&&VENUE_BY_ID[venue.venue]?(VENUE_BY_ID[venue.venue].label+
+   (venue.country&&COUNTRIES[venue.country]?" · "+COUNTRIES[venue.country].city+", "+COUNTRIES[venue.country].name:"")):"",
   cage:venue&&CAGES[venue.cage]?CAGES[venue.cage].label.toLowerCase():"",
   pts:[totalPts("p"),totalPts("e")],
   cards:r.cards||null,pCards:r.pCards,eCards:r.eCards,
