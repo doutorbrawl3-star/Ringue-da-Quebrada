@@ -130,8 +130,25 @@ function cleanWords(s){
 function compactResult(){
  var box=$("earnRows");if(!box)return;
  var rows=Array.prototype.slice.call(box.children);
- var extra=rows.filter(function(r,i){
-  return i>=3&&r.className.indexOf("total")<0;});
+ /* essencial na frente: bolsa, fama e o total — no máximo 3
+    linhas; todo o resto fica atrás de "Ver detalhes" */
+ var keep=[];
+ rows.forEach(function(r){
+  var t=r.textContent||"";
+  if(keep.length<3&&/bolsa/i.test(t))keep.push(r);});
+ rows.forEach(function(r){
+  var t=r.textContent||"";
+  if(keep.length<3&&keep.indexOf(r)<0&&/fama/i.test(t))keep.push(r);});
+ var totals=rows.filter(function(r){
+  return r.className.indexOf("total")>=0;});
+ if(totals.length)keep.push(totals[totals.length-1]);
+ if(keep.length<2)keep=rows.slice(0,Math.min(2,rows.length));
+ var extra=rows.filter(function(r){return keep.indexOf(r)<0;});
+ /* botões secundários também saem da frente: só postar,
+    celular pós-luta e Continuar ficam visíveis de cara */
+ var sideBtns=["ghostResultShare","ghostResultPoster","exResultNext"]
+  .map(function(id){return $(id);})
+  .filter(function(b){return b&&b.style.display!=="none";});
  var say=$("coachSay");
  var btn=$("earnMoreBtn");
  if(!btn){
@@ -139,13 +156,17 @@ function compactResult(){
   btn.id="earnMoreBtn";btn.type="button";btn.className="ghostBtn";
   box.parentNode.insertBefore(btn,say);
  }
- if(extra.length<2){btn.style.display="none";
+ if(extra.length<1&&!sideBtns.length){btn.style.display="none";
   if(say)say.classList.remove("clampSay");return;}
  var aberto=false;
  function aplica(){
   extra.forEach(function(r){r.style.display=aberto?"":"none";});
+  sideBtns.forEach(function(b){b.style.display=aberto?"block":"none";});
   if(say)say.classList.toggle("clampSay",!aberto);
-  btn.textContent=aberto?"Esconder detalhes":"Ver detalhes ("+extra.length+")";
+  btn.textContent=aberto?"Esconder detalhes":
+   "Ver detalhes ("+(extra.length+sideBtns.length)+")";
+  var panel=box.closest?box.closest(".centerPanel"):null;
+  if(panel)panel.classList.toggle("detailsOpen",aberto);
  }
  btn.style.display="block";
  btn.onclick=function(){aberto=!aberto;aplica();};
@@ -14972,11 +14993,12 @@ var GYM_CIRCLES=[
  [7.0,-2.05,.95],                   /* pneu da zona de físico */
  [-8.0,2.2,.5],[-8.0,3.0,.5],[-8.0,3.8,.5], /* cones encostados na parede oeste */
  [-7.35,-.55,.55],                   /* barril das varas: encostado na parede oeste, longe do Mestre — passagem livre na zona da vara */
- [-3.6,8,.5]                         /* poste da rua */
+ [-3.6,10.6,.5]                      /* poste da rua */
 ];
 var GYM_RECTS=[
  [-9,-.78,4.62,5.42],[.78,9,4.62,5.42], /* parede sul, vão da porta no meio */
  [.92,3.58,5.42,10.42],   /* o carro inteiro: lateral + corpo encostando */
+ [-4.85,-.3,6.3,8.42],    /* carro-modelo estacionado na vaga da esquerda */
  [5.19,6.01,-7.2,-4.5],   /* divisória oeste do vestiário (porta z -4,5..-3,4) */
  [5.19,9.2,-3.75,-3.05],  /* divisória sul do vestiário */
  [7.55,9.2,-6.6,-4.0],    /* armários + banco do vestiário */
@@ -15080,7 +15102,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
   x.fillStyle="#ffd23e";x.fillRect(0,h-30,w,5);
   x.fillStyle="#c21835";x.fillRect(0,h-25,w,25);
  },[5,1]);
- var wallM=new THREE.MeshStandardMaterial({map:brickTex,roughness:.88,envMapIntensity:.25});
+ var wallM=new THREE.MeshStandardMaterial({map:brickTex,roughness:.88,envMapIntensity:.25,side:THREE.DoubleSide});
  function wall(w,h,x,y,z,ry){
   var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),wallM);
   m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;gym.add(m);return m;
@@ -15094,6 +15116,39 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
  wall(7.85,3.9,-5.08,1.95,5.05,Math.PI);
  wall(7.85,3.9,5.08,1.95,5.05,Math.PI);
  wall(2.3,1.15,0,3.32,5.05,Math.PI); /* verga da porta */
+ /* porta de vidro de verdade, aberta encostada na parede por
+    dentro: batente, folha com vidro e maçaneta dos dois lados,
+    vão do meio livre pra passar andando */
+ (function gymDoor(){
+  var frameM=clothMat(0x1b1e33,.45);
+  var glassM=new THREE.MeshPhysicalMaterial({color:0x9fd0f5,roughness:.08,
+   metalness:.2,transparent:true,opacity:.38,envMapIntensity:1.4});
+  [-1.18,1.18].forEach(function(px){
+   var post=new THREE.Mesh(new THREE.BoxGeometry(.12,2.78,.16),frameM);
+   post.position.set(px,1.39,5.05);post.castShadow=true;gym.add(post);});
+  var lintel=new THREE.Mesh(new THREE.BoxGeometry(2.48,.14,.16),frameM);
+  lintel.position.set(0,2.8,5.05);gym.add(lintel);
+  [-1,1].forEach(function(sd){
+   var hinge=new THREE.Group();
+   hinge.position.set(sd*1.12,0,4.88);
+   hinge.rotation.y=sd>0?-Math.PI*.92:Math.PI*.92;
+   var leaf=new THREE.Mesh(new THREE.BoxGeometry(1.06,2.62,.05),frameM);
+   leaf.position.set(sd*-.53,1.33,0);leaf.castShadow=true;hinge.add(leaf);
+   var glass=new THREE.Mesh(new THREE.PlaneGeometry(.86,1.9),glassM);
+   glass.position.set(sd*-.53,1.62,.032);hinge.add(glass);
+   var glass2=glass.clone();glass2.position.z=-.032;
+   glass2.rotation.y=Math.PI;hinge.add(glass2);
+   var handle=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.5,10),
+    new THREE.MeshStandardMaterial({color:0xdfe8f5,roughness:.25,metalness:.85}));
+   handle.position.set(sd*-.96,1.15,.09);hinge.add(handle);
+   gym.add(hinge);});
+  /* rodapé fechando parede x piso por dentro */
+  var skirtM=clothMat(0x14141c,.6);
+  [[18,.06,0,-6.96],[.06,12.1,-8.96,-.98],[.06,12.1,8.96,-.98],
+   [7.85,.06,-5.08,5.01],[7.85,.06,5.08,5.01]].forEach(function(sk){
+   var skirt=new THREE.Mesh(new THREE.BoxGeometry(sk[0],.16,sk[1]),skirtM);
+   skirt.position.set(sk[2],.08,sk[3]);gym.add(skirt);});
+ })();
  /* tatame da academia */
  var floorTex=canvasTex(1024,1024,function(x,w,h){
   x.fillStyle="#16233f";x.fillRect(0,0,w,h);
@@ -15132,7 +15187,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
     sem faixa nenhuma — placa no chão só na entrada de cada zona */
  function zone(w,d,x,z,color,label,sub){
   var tint=new THREE.Mesh(new THREE.PlaneGeometry(w,d),
-   new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.08,depthWrite:false}));
+   new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.045,depthWrite:false}));
   tint.rotation.x=-Math.PI/2;tint.position.set(x,.02,z);gym.add(tint);
   var edge=new THREE.Mesh(new THREE.PlaneGeometry(.09,d),
    new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.85,depthWrite:false}));
@@ -15187,9 +15242,9 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
   for(var i=0;i<8;i++){x.fillStyle=i%2?"#1e1830":"#171221";x.fillRect(0,i*64,w,62);}
   x.fillStyle="rgba(255,210,62,.07)";x.fillRect(0,0,w,10);
  },[4,4]);
- var ceil=new THREE.Mesh(new THREE.PlaneGeometry(18.4,14.4),
+ var ceil=new THREE.Mesh(new THREE.PlaneGeometry(18.4,12.4),
   new THREE.MeshStandardMaterial({map:ceilTex,roughness:.95,side:THREE.DoubleSide}));
- ceil.rotation.x=Math.PI/2;ceil.position.set(0,3.94,-.4);gym.add(ceil);
+ ceil.rotation.x=Math.PI/2;ceil.position.set(0,3.94,-.98);gym.add(ceil);
  /* vigas e lâmpadas penduradas */
  [-4.6,-.6,3.2].forEach(function(z){
   var beam=new THREE.Mesh(new THREE.BoxGeometry(17.8,.16,.22),clothMat(0x1b1e33,.6));
@@ -15231,7 +15286,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
    var plate=new THREE.Mesh(new THREE.CylinderGeometry(.17+di*.02,.17+di*.02,.09,18),clothMat(0x17181f,.7));
    plate.rotation.z=Math.PI/2;plate.position.x=off;plate.castShadow=true;db.add(plate);
   });
-  db.position.set(5.25,.82,-5.95+di*.42);gym.add(db); /* sobre o suporte, encostado na divisória */
+  db.position.set(5.25,.78,-5.95+di*.42);gym.add(db); /* sobre o suporte, encostado na divisória */
  }
  /* quadro da chave */
  var boardTex2=canvasTex(384,448,function(x,w,h){
@@ -15258,10 +15313,14 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
   var grip2=new THREE.Mesh(new THREE.CapsuleGeometry(.028,.13,5,10),clothMat(0x1c2033,.6));
   grip2.rotation.z=Math.PI/2;grip2.position.set(GYM_ROPE.x+sd*.38,.04,GYM_ROPE.z+.12);gym.add(grip2);});
  /* rua lá fora + casas + postes */
- var apron=new THREE.Mesh(new THREE.PlaneGeometry(19,4.6),clothMat(0x27304f,.95));
- apron.rotation.x=-Math.PI/2;apron.position.set(0,.005,7.2);apron.receiveShadow=true;gym.add(apron);
- var curb=new THREE.Mesh(new THREE.PlaneGeometry(19,.22),clothMat(0xffd23e,.8));
- curb.rotation.x=-Math.PI/2;curb.position.set(0,.012,9.35);gym.add(curb);
+ var apron=new THREE.Mesh(new THREE.PlaneGeometry(19,1.35),clothMat(0x3a4266,.95));
+ apron.rotation.x=-Math.PI/2;apron.position.set(0,.008,5.72);apron.receiveShadow=true;gym.add(apron);
+ var curb=new THREE.Mesh(new THREE.PlaneGeometry(19,.18),clothMat(0xffd23e,.8));
+ curb.rotation.x=-Math.PI/2;curb.position.set(0,.012,6.45);gym.add(curb);
+ /* vaga pintada do carro-modelo, na rua em frente à academia */
+ [[-4.85,7.36,.09,2.1],[-.3,7.36,.09,2.1],[-2.57,8.42,4.64,.09]].forEach(function(vl){
+  var vline=new THREE.Mesh(new THREE.PlaneGeometry(vl[2],vl[3]),clothMat(0xf2ead8,.8));
+  vline.rotation.x=-Math.PI/2;vline.position.set(vl[0],.016,vl[1]);gym.add(vline);});
  var street=new THREE.Mesh(new THREE.PlaneGeometry(9,34),clothMat(0x1d2238,.95));
  street.rotation.x=-Math.PI/2;street.position.set(0,0,22);street.receiveShadow=true;gym.add(street);
  var lineM=clothMat(0xffd23e,.8);
@@ -15522,10 +15581,10 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
  applyHouseVisuals();
  for(var pi2=0;pi2<5;pi2++){
   var pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.6,8),clothMat(0x2a2e48,.5));
-  pole.position.set(-3.6,1.8,8+pi2*6.5);gym.add(pole);
+  pole.position.set(-3.6,1.8,10.6+pi2*6.5);gym.add(pole);
   var lamp=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),
    new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffd98a,emissiveIntensity:2.4}));
-  lamp.position.set(-3.6,3.65,8+pi2*6.5);gym.add(lamp);
+  lamp.position.set(-3.6,3.65,10.6+pi2*6.5);gym.add(lamp);
  }
  /* carro do bairro: hatch esportivo de verdade — carroceria
     extrudada com curva (capô, teto, traseira), vidro escuro,
@@ -15733,8 +15792,15 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
       var size=box.getSize(new THREE.Vector3());
       var sc=4.35/Math.max(size.z,.001);
       car.scale.setScalar(sc);
-      car.rotation.y=Math.PI;
-      car.position.set(-2.55,-box.min.y*sc,12.6);
+      car.rotation.y=Math.PI/2; /* estacionado paralelo à fachada */
+      car.updateMatrixWorld(true);
+      var box2=new THREE.Box3().setFromObject(car);
+      var c2=box2.getCenter(new THREE.Vector3());
+      /* vaga na rua, à esquerda da porta: centro (-2.57, 7.36),
+         rodas encostando no asfalto, corredor da porta livre */
+      car.position.x+=-2.57-c2.x;
+      car.position.z+=7.36-c2.z;
+      car.position.y+=-box2.min.y;
       car.name="carro-modelo";
       gym.add(car);window.__carModel=car;
      }catch(e){if(window.console)console.warn("carro modelo falhou",e);}
@@ -15827,7 +15893,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
   }
  });
  /* ===== academia profissional: luz, equipamento e detalhe ===== */
- var ledMat=new THREE.MeshStandardMaterial({color:0xfff6e0,emissive:0xffe9a8,emissiveIntensity:1.1,roughness:.3});
+ var ledMat=new THREE.MeshStandardMaterial({color:0xfff6e0,emissive:0xffe9a8,emissiveIntensity:1.6,roughness:.3});
  window.__gymVis.ledMat=ledMat;
  [-4.6,-.6,3.2].forEach(function(z){
   var led=new THREE.Mesh(new THREE.BoxGeometry(16.8,.045,.09),ledMat);
@@ -15835,7 +15901,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
   var housing=new THREE.Mesh(new THREE.BoxGeometry(16.9,.05,.16),clothMat(0x1b1e33,.5));
   housing.position.set(0,3.84,z);gym.add(housing);
  });
- var gymLight=new THREE.PointLight(0xffe2b8,26,19,1.6);
+ var gymLight=new THREE.PointLight(0xffe2b8,34,19,1.6);
  gymLight.position.set(0,3.2,-.6);gym.add(gymLight);
  window.__gymVis.gymLight=gymLight;
  var gymLight2=new THREE.PointLight(0xbfd4ff,13,13,1.7);
@@ -15864,7 +15930,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
  });
  /* speed bag na parede oeste */
  var sbBoard=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,24),clothMat(0x8a5a33,.7));
- sbBoard.position.set(-8.55,2.35,-5.9);gym.add(sbBoard);
+ sbBoard.rotation.z=Math.PI/2;sbBoard.position.set(-8.55,2.35,-5.9);gym.add(sbBoard);
  var sbArm=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.08),rackM);
  sbArm.position.set(-8.75,2.42,-5.9);gym.add(sbArm);
  var sbBag=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),
@@ -31273,6 +31339,7 @@ $("chatBackContacts").addEventListener("click",function(){
  var ph=document.querySelector(".phone");if(ph)ph.scrollTop=0;});
 $("phoneClose").addEventListener("click",closePhone);
 $("phoneCloseTop").addEventListener("click",closePhone);
+ var _pcb=$("phoneCloseBar");if(_pcb)_pcb.addEventListener("click",closePhone);
 $("chatSend").addEventListener("click",function(){sendChat($("chatInput").value);$("chatInput").value="";});
 $("chatInput").addEventListener("focus",function(){setTimeout(function(){$("chatRow").scrollIntoView({block:"nearest"});},320);});
 $("chatInput").addEventListener("keydown",function(e){
