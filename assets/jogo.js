@@ -1058,7 +1058,7 @@ var G={money:200,wins:0,losses:0,champion:false,defenses:0,titles:0,challengerId
  age:19,gen:1,fighterName:"",protege:null,hall:[],
  body:{hits:0,dmg:0,kd:0,kos:0,blocked:0}, /* odômetro do corpo */
  /* primeiros 60s: passo do ensino na luta + última visita (reaquecimento) */
- onboard:{step:0,done:false},lastSeen:0,warmupBoost:false,
+ onboard:{step:0,done:false},tutorial:{v:2,step:0,done:false,skipped:false,replay:false,cornerPending:false,cornerDone:false,pauseDone:false,specialDone:false,postDone:false,pendingStep:null},lastSeen:0,warmupBoost:false,
  records:{kos:0,subs:0,decs:0,streak:0,bestStreak:0,bestCombo:0,fastestKo:0,bestDefenses:0,earned:0},
  ghost:ghostBlank(),ghostFight:false,ghostOpp:null,ghostProfile:null,ghostOwn:true,
  /* fora da carreira: desafio do dia, semana do bairro, luta rápida, escada */
@@ -2299,7 +2299,7 @@ function saveGame(){
   tourney:G.tourney,levels:G.levels,xp:G.xp,equip:G.equip,
   sound:G.sound,tutorialSeen:G.tutorialSeen,camp:G.camp,planKey:G.planKey,planOpp:G.planOpp,rivalBook:G.rivalBook,learned:G.learned,week:G.week,respect:G.respect,fame:G.fame,sponsor:G.sponsor,controlMode:G.controlMode,vibrate:G.vibrate,equipOn:G.equipOn,league:G.league,cageDeal:G.cageDeal,managerDeal:G.managerDeal,preso:G.preso,look:G.look,phone:G.phone,feed:(G.feed||[]).slice(0,20),scouted:G.scouted,postKey:G.postKey,posts:G.posts,points:G.points,gp:G.gp,comfort:G.comfort,
   age:G.age,gen:G.gen,fighterName:G.fighterName,protege:G.protege,hall:G.hall,records:G.records,body:G.body,contract:G.contract,
-  fightSeq:G.fightSeq||0,lastElim:G.lastElim||null,camMode:G.camMode||"terceira",contractAnswer:G.contractAnswer||null,onboard:G.onboard,lastSeen:Date.now(),warmupBoost:G.warmupBoost,ghost:G.ghost,modes:G.modes,heavy:G.heavy,team:G.team,life:G.life,promise:G.promise,shop:shopState(),leagueTitles:leagueTitlesState(),homeRestWeek:G.homeRestWeek||0,food:G.food||{},wealth:wealthState(),tok:(typeof tokSave==='function'?tokSave():G.tok)
+  fightSeq:G.fightSeq||0,lastElim:G.lastElim||null,camMode:G.camMode||"terceira",contractAnswer:G.contractAnswer||null,onboard:G.onboard,tutorial:G.tutorial,lastSeen:Date.now(),warmupBoost:G.warmupBoost,ghost:G.ghost,modes:G.modes,heavy:G.heavy,team:G.team,life:G.life,promise:G.promise,shop:shopState(),leagueTitles:leagueTitlesState(),homeRestWeek:G.homeRestWeek||0,food:G.food||{},wealth:wealthState(),tok:(typeof tokSave==='function'?tokSave():G.tok)
  };
  try{
   localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
@@ -2453,6 +2453,19 @@ function loadGame(){
    G.onboard={step:clamp(+s.onboard.step||0,0,5),done:!!s.onboard.done};
   }else G.onboard={step:0,done:(G.wins+G.losses)>0||G.tutorialSeen};
   if((G.wins+G.losses)>0)G.onboard.done=true;
+  if(s.tutorial&&typeof s.tutorial==="object"){
+   G.tutorial={v:2,step:clamp(Math.round(+s.tutorial.step||0),0,20),
+    done:!!s.tutorial.done,skipped:!!s.tutorial.skipped,
+    replay:!!s.tutorial.replay,cornerPending:!!s.tutorial.cornerPending,
+    cornerDone:!!s.tutorial.cornerDone,pauseDone:!!s.tutorial.pauseDone,
+    specialDone:!!s.tutorial.specialDone,postDone:!!s.tutorial.postDone,
+    pendingStep:(s.tutorial.pendingStep==null?null:clamp(Math.round(+s.tutorial.pendingStep),8,15))};
+  }else{
+   /* save de antes do tutorial jogando: quem ja lutou ou ja viu o
+      ensino antigo nao repete; quem nunca lutou comeca guiado */
+   var _tutDone=(G.wins+G.losses)>0||G.tutorialSeen||G.onboard.done;
+   G.tutorial={v:2,step:0,done:_tutDone,skipped:false,replay:false,cornerPending:false,cornerDone:false,pauseDone:false,specialDone:false,postDone:false,pendingStep:null};
+  }
   if(s.ghost&&typeof s.ghost==="object"){
    var GH=s.ghost,gb=ghostBlank();
    GHOST_KINDS.forEach(function(k){gb.k[k]=clamp(Math.round(+(GH.k&&GH.k[k])||0),0,100000);});
@@ -2644,7 +2657,7 @@ function resetCareer(){
  G.xp={forca:0,pernas:0,folego:0,guarda:0};
  G.equip={};G.postKey='';G.posts=0;G.feed=[];G.points={};G.gp=null;G.gpNext=false;G.camp=null;G.planKey=null;G.planOpp=-1;G.rivalBook={};G.learned=[];G.week={};G.respect=0;G.fame=0;G.sponsor=null;G.equipOn={};G.league='quebrada';G.cageDeal=null;G.fightVenue=null;G.managerDeal=false;G.preso=0;
  G.age=19;G.gen=1;G.fighterName="";G.protege=null; /* o Hall fica: lenda não se apaga */
- G.onboard={step:0,done:false};G.tutorialSeen=false;G.warmupBoost=false;G._warmupPending=false;
+ G.onboard={step:0,done:false};G.tutorial={v:2,step:0,done:false,skipped:false,replay:false,cornerPending:false,cornerDone:false,pauseDone:false,specialDone:false,postDone:false,pendingStep:null};G.tutorialSeen=false;G.warmupBoost=false;G._warmupPending=false;
  G.records={kos:0,subs:0,decs:0,streak:0,bestStreak:0,bestCombo:0,fastestKo:0,bestDefenses:0,earned:0};
  G.body=bodyBlank();G._bodySnap=null;G._bodyStageUp=null;
  G.ghost=ghostBlank();G.ghostFight=false;G.ghostOpp=null;G.ghostProfile=null;G.exFight=false;G.exOpp=null;G.exMode=null;G._ghostPending=null;G.contract=null;G.contractAnswer=null;
@@ -2697,7 +2710,7 @@ var TEACH_STEPS=[
 ];
 var TEACH={stepT:0,shownT:-9,moveT:0,guardT:0,lastInput:0,lastHint:-99,
  whiffs:[],hitsTaken:[],fightStart:0};
-function teachActive(){return !G.ghostFight&&!G.exFight&&!!(G.onboard&&!G.onboard.done&&G.onboard.step<TEACH_STEPS.length);}
+function teachActive(){return !tutorialGuideActive()&&!G.ghostFight&&!G.exFight&&!!(G.onboard&&!G.onboard.done&&G.onboard.step<TEACH_STEPS.length);}
 function teachStep(){return TEACH_STEPS[G.onboard.step];}
 function teachPulse(){
  Array.prototype.forEach.call(document.querySelectorAll(".teachPulse"),
@@ -2727,6 +2740,7 @@ function teachAdvance(id){
  }else{saveGame();teachShow(false);teachPulse();}
 }
 function teachSkip(){
+ if(tutorialGuideActive()){tutorialGuideSkip();return;}
  G.onboard.done=true;G.tutorialSeen=true;saveGame();
  $("onboardSkip").style.display="none";teachPulse();
  showCoachHint("Mestre: “Beleza. <b>Como lutar</b> tá no vestiário.”",2);
@@ -2796,6 +2810,13 @@ function teachTick(dt){
 /* save novo: direto pra estreia; retorno após dias: reaquecimento de 20s */
 function maybeFirst60(){
  if(G._ghostPending)return false; /* chegou por link de desafio: fantasma primeiro */
+ if(tutorialGuideActive()&&G.phase==="gym"){
+  var _fresh=G._freshSave;G._freshSave=false;G._warmupPending=false;
+  showBanner(_fresh?"BEM-VINDO À ACADEMIA!":"TUTORIAL CONTINUA",
+   "O Mestre te guia jogando, um passo curto por vez. Dá pra pular no cartão.",2.4);
+  tutorialGuideTick();
+  return true;
+ }
  if(G._freshSave&&teachActive()&&(G.wins+G.losses)===0&&G.phase==="gym"){
   G._freshSave=false;
   showBanner("SUA ESTREIA!","Sem menu, sem parede de texto: aprende lutando. O Mestre tá no corner.",2.2);
@@ -2828,6 +2849,390 @@ function finishWarmup(){
  showBanner("DE VOLTA!","Mestre: “"+hits+" acertos, reflexo voltou. Próxima luta tu começa com o especial em 25.”",2.6);
  sfx("bell");sfx("cheer");
 }
+/* ================= tutorial jogando =================
+   O jogo pronto ensina fazendo: academia, celular, saco, aceitar a
+   luta, vestir a luva, lutar, pausar, especial, corner, bolsa,
+   celular, loja na rua e casa. Um passo curto do Mestre por vez,
+   sem travar a luta e sem parede de texto. Pular fica sempre no
+   cartão; refazer fica no vestiário (Tutorial jogando). Quem já
+   jogou antes deste tutorial não repete: o save marca feito. */
+var TUTG_STEPS=["andar","celularAbrir","celularFechar","sacoIr","sacoBater",
+ "lutaAceitar","pesagem","luvaVale","lutaAndar","soco","chute","guarda",
+ "pausaAbrir","pausaFechar","especial","corner","resultado","celularPos",
+ "lojaRua","casaRua","fim"];
+var TUTG={seenStep:-1,startX:0,startZ:0,moveAcc:0,guardAcc:0,maxHits:0,
+ phoneSeen:false,shopSeen:false,homeSeen:false,casaTouched:false,
+ specialGiven:false,wasPaused:false,resultHandled:false,fightResultSeen:false,lastText:"",lastTarget:""};
+function tutorialGuideActive(){
+ return !!(G.tutorial&&!G.tutorial.done&&G.tutorial.step<TUTG_STEPS.length);
+}
+function tutgId(){return TUTG_STEPS[clamp(G.tutorial?G.tutorial.step:0,0,TUTG_STEPS.length-1)];}
+function tutgOpen(id){var el=$(id);return !!(el&&el.classList.contains("open"));}
+function tutgNearId(){
+ try{return (typeof nearStation!=="undefined"&&nearStation)?nearStation.id:null;}
+ catch(e){return null;}
+}
+function tutgDist(x,z){
+ if(typeof P==="undefined"||!P.pos)return null;
+ return Math.hypot(P.pos.x-x,P.pos.z-z);
+}
+function tutgDistTxt(x,z){
+ var d=tutgDist(x,z);
+ return d==null?"":" <b>("+Math.max(1,Math.round(d))+" m)</b>";
+}
+function tutgResetRuntime(){
+ TUTG.seenStep=G.tutorial.step;TUTG.moveAcc=0;TUTG.guardAcc=0;TUTG.maxHits=0;
+ TUTG.phoneSeen=tutgOpen("phoneOverlay");
+ TUTG.shopSeen=G.phase==="home"&&typeof CUR_INT!=="undefined"&&!!CUR_INT;
+ TUTG.homeSeen=G.phase==="home"&&!(typeof CUR_INT!=="undefined"&&CUR_INT);
+ TUTG.casaTouched=false;TUTG.specialGiven=false;TUTG.wasPaused=G.phase==="paused";
+ if(typeof P!=="undefined"&&P.pos){TUTG.startX=P.pos.x;TUTG.startZ=P.pos.z;}
+}
+function tutgSetStep(n){
+ if(!G.tutorial)return;
+ n=clamp(Math.round(n),0,TUTG_STEPS.length-1);
+ if(n===G.tutorial.step){saveGame();tutgRender();return;}
+ G.tutorial.step=n;
+ tutgResetRuntime();saveGame();tutorialGuideTick();
+}
+function tutgAdvance(){
+ if(!tutorialGuideActive())return;
+ try{sfx("good");buzz(18);}catch(e){}
+ tutgSetStep(G.tutorial.step+1);
+}
+function tutorialGuideFinish(skipped){
+ if(!G.tutorial)G.tutorial={v:2,step:0,done:false};
+ G.tutorial.done=true;G.tutorial.skipped=!!skipped;G.tutorial.replay=false;
+ G.tutorial.cornerPending=false;
+ G.tutorialSeen=true;G.onboard={step:TEACH_STEPS.length,done:true};
+ saveGame();tutorialGuideTick();
+ if(skipped)showCoachHint("Mestre: “Beleza, tutorial pulado. Pra refazer, <b>Tutorial jogando</b> no vestiário.”",3);
+ else showBanner("TUTORIAL FEITO! 🥊",
+  "Academia, luta, corner, bolsa, rua e casa: agora a carreira é tua. Refaz quando quiser no vestiário.",3);
+ try{sfx("bell");buzz([20,30,20]);}catch(e){}
+}
+function tutorialGuideSkip(){if(tutorialGuideActive())tutorialGuideFinish(true);}
+function tutorialGuideStart(replay){
+ G.tutorial={v:2,step:0,done:false,skipped:false,replay:!!replay,
+  cornerPending:false,cornerDone:false,pauseDone:false,specialDone:false,postDone:false,pendingStep:null};
+ ["tutorialOverlay","menuOverlay","phoneOverlay","bracketOverlay","shopOverlay"]
+  .forEach(function(id){var el=$(id);if(el)el.classList.remove("open");});
+ if(typeof PHONE3D!=="undefined")PHONE3D.target=0;
+ if(G.phase!=="gym"&&typeof enterGym==="function")enterGym(true);
+ if(typeof renderMenu==="function")renderMenu();
+ saveGame();tutgResetRuntime();
+ showBanner("TUTORIAL JOGANDO","O Mestre guia um passo por vez. Pular fica no cartão.",2.2);
+ tutorialGuideTick();
+}
+function tutgText(){
+ var id=tutgId(),near=tutgNearId();
+ var sep=G.controlMode==="botoes";
+ if(id==="andar")return "Bem-vindo! Empurra o <b>joystick</b> (ou WASD) e anda pela academia.";
+ if(id==="celularAbrir")return "Agora toca no <b>📱 CELULAR</b>, no canto da tela. Sem luva, ele fica na mão.";
+ if(id==="celularFechar")return tutgOpen("phoneOverlay")?
+  "Esse é teu celular: feed, mensagens e contratos. Toca <b>✕ Fechar</b> pra voltar.":
+  "Abre o <b>📱 CELULAR</b> de novo pra eu te mostrar o fechar.";
+ if(id==="sacoIr"){
+  if(G.phase==="training")return "Treino errado pra agora: toca <b>Encerrar treino</b> e vem pro saco.";
+  if(near==="forca")return "Isso! Toca no aviso do <b>Saco de pancada</b> pra treinar.";
+  return "Vai até o <b>Saco de pancada</b>, no fundo esquerdo da academia."+tutgDistTxt(-5.4,-4.15);
+ }
+ if(id==="sacoBater"){
+  if(G.phase==="training"&&typeof TRAIN!=="undefined"&&TRAIN&&TRAIN.id==="forca"){
+   if(TUTG.maxHits>=3)return "Boa! <b>3 acertos</b> no saco. Toca <b>Encerrar treino</b> pra seguir.";
+   return "Bate no saco com <b>SOCO</b> quando o anel fechar. Acertos: <b>"+TUTG.maxHits+" de 3</b>.";
+  }
+  return "Chega no saco e começa o treino de novo pra bater <b>3 vezes</b>.";
+ }
+ if(id==="lutaAceitar"){
+  if(tutgOpen("resultOverlay"))return "Treino registrado. Toca <b>Continuar</b> pra voltar pra academia.";
+  if(tutgOpen("menuOverlay"))return "Aqui é o vestiário. Toca <b>Ir pra luta de carro</b> pra aceitar a luta.";
+  if(near==="vestiario")return "Toca no aviso do <b>Vestiário</b> pra abrir a próxima luta.";
+  if(near==="carro")return "Toca no aviso do <b>carro</b> pra ir pra luta.";
+  return "Vai ao <b>Vestiário</b>, no fundo direito, pra aceitar a primeira luta."+tutgDistTxt(7,-5.3);
+ }
+ if(id==="pesagem"){
+  if(G.phase==="car")return "Indo de carro pra pesagem. A luta já tá aceita.";
+  if(tutgOpen("weighOverlay"))return "Pesagem: responde a entrevista ou toca <b>Pular entrevista</b>, depois <b>Ir pra luta</b>.";
+  return "Segue pra pesagem e entra na luta quando aparecer.";
+ }
+ if(id==="luvaVale"){
+  if(G.phase==="entrance")return "<b>Luva vestida!</b> Essa é tua entrada. Pode tocar <b>Pular entrada</b> se quiser.";
+  if(G.phase==="intro")return "Encarada feita e luva na mão. Toca <b>VALE!</b> pra começar o round.";
+  return "Veste a luva na entrada e toca <b>VALE!</b> quando aparecer.";
+ }
+ if(G.tutorial.step>=8&&G.tutorial.step<=15&&
+    (G.phase==="gym"||G.phase==="home"||G.phase==="result")&&id!=="corner")
+  return "Faltou um passo da luta: volta pra academia, aceita a <b>próxima luta</b> no vestiário e a gente continua de onde parou.";
+ if(id==="lutaAndar")return "No octógono, anda com o <b>joystick</b> e chega perto do rival.";
+ if(id==="soco")return sep?"Toca <b>JAB</b> ou <b>DIRETO</b>: soco só pontua quando encosta.":
+  "Toca <b>SOCO</b> de perto: jab rápido. Segurar é direto forte.";
+ if(id==="chute")return "Agora <b>CHUTE</b> na perna dele pra quebrar a base.";
+ if(id==="guarda")return sep?"Segura <b>GUARDA</b> um instante: vermelho é cabeça, laranja/dourado é corpo e perna.":
+  "Segura <b>DEFESA</b> um instante. Deslizar pra baixo segurando cobre corpo e perna.";
+ if(id==="pausaAbrir")return "Toca <b>⏸ PAUSAR</b> no topo. Pausar congela a luta inteira.";
+ if(id==="pausaFechar")return G.phase==="paused"?
+  "Pausado, sem pressa. Toca <b>▶ Continuar</b> pra voltar pra luta.":
+  "Toca <b>⏸ PAUSAR</b> e depois <b>Continuar</b>, pra aprender o caminho.";
+ if(id==="especial")return "Especial cheio pra aprender: chega perto e toca no <b>★</b>.";
+ if(id==="corner"){
+  if(G.tutorial.cornerPending&&G.phase==="gym")
+   return "Faltou o <b>corner</b>: aceita a próxima luta no vestiário e responde o Mestre no intervalo.";
+  if(G.phase==="roundEnd")return "Corner: responde o Mestre <b>digitando ou falando</b>. Concordar vale o plano dele.";
+  return "No intervalo entre rounds, responde o Mestre no <b>corner</b>. Segue lutando até lá.";
+ }
+ if(id==="resultado"){
+  if(G.phase==="result"||tutgOpen("resultOverlay")){
+   var win=G.result&&G.result.win,draw=G.result&&G.result.draw;
+   return (draw?"<b>Empate!</b> ":win?"<b>Vitória!</b> ":"<b>Derrota</b> dessa vez. ")+
+    "Olha a <b>bolsa e o contracheque</b> aí embaixo. Depois toca <b>Continuar</b> ou abre o celular pós-luta.";
+  }
+  return "Luta até o fim: no resultado eu te mostro <b>vitória/derrota e a bolsa</b>.";
+ }
+ if(id==="celularPos"){
+  if(tutgOpen("phoneOverlay"))return "Celular pós-luta: feed, mensagens e contratos moram aqui. Toca <b>✕ Fechar</b>.";
+  if(tutgOpen("resultOverlay"))return "Abre o <b>📱 Celular pós-luta</b> aí no resultado pra ver a reação.";
+  return "Abre o <b>📱 CELULAR</b> pra ver feed, mensagens e contratos depois da luta.";
+ }
+ if(id==="lojaRua"){
+  if(tutgOpen("resultOverlay"))return "Toca <b>Continuar</b> pra voltar pra academia e sair pra rua.";
+  if(TUTG.shopSeen&&G.phase==="home")return "Loja de verdade, comprando andando. Sai pela porta pra voltar pra rua.";
+  if(near==="lojaRoupa"||near==="lojaMercado")return "Toca no aviso da loja pra <b>entrar</b>.";
+  if(G.phase==="gym"&&typeof P!=="undefined"&&P.pos&&P.pos.z<5.2)
+   return "Sai pela <b>porta da academia</b> e segue a rua até a <b>Loja de roupa</b>."+tutgDistTxt(4,18.2);
+  return "Segue a rua até a <b>Loja de roupa</b> ou o <b>Mercadinho</b> e entra."+tutgDistTxt(4,18.2);
+ }
+ if(id==="casaRua"){
+  var owned=typeof houseTier==="function"&&houseTier()>0;
+  if(TUTG.homeSeen&&G.phase==="home")return "Tua casa: descansa e come aqui. Sai pra rua pra fechar o tutorial.";
+  if(near==="casa")return owned?"Toca no aviso da <b>casa</b> pra entrar.":
+   "Toca no aviso da <b>casa</b>: as placas mostram preço e benefício. Comprar é depois, com bolsa maior.";
+  if(near&&near.indexOf("casaSign:")===0)return "Essa é uma placa de casa à venda. Toca no aviso pra ver preço e benefício.";
+  return "Volta pela rua até a <b>casa</b>, do lado esquerdo, perto da academia."+tutgDistTxt(-4.15,9);
+ }
+ return "Pronto! Tu já sabe andar, treinar, lutar, pausar, usar especial, responder o corner, ver a bolsa, usar o celular, entrar na loja e achar a casa.";
+}
+function tutgTarget(){
+ var id=tutgId(),near=tutgNearId(),sep=G.controlMode==="botoes";
+ if(G.tutorial.step>=8&&G.tutorial.step<=15&&
+    (G.phase==="gym"||G.phase==="home"))
+  return near==="vestiario"?"interactBtn":"joyBase";
+ if(id==="andar"||id==="lutaAndar")return "joyBase";
+ if(id==="celularAbrir")return "phoneFab";
+ if(id==="celularFechar"||id==="celularPos")return tutgOpen("phoneOverlay")?"phoneCloseBar":
+  (tutgOpen("resultOverlay")?"postPhoneBtn":"phoneFab");
+ if(id==="sacoIr")return near==="forca"?"interactBtn":"joyBase";
+ if(id==="sacoBater")return TUTG.maxHits>=3?"warmupSkip":"btnPunch";
+ if(id==="lutaAceitar")return tutgOpen("resultOverlay")?"resultBtn":
+  tutgOpen("menuOverlay")?"fightBtn":(near==="vestiario"||near==="carro")?"interactBtn":"joyBase";
+ if(id==="pesagem")return tutgOpen("weighOverlay")?"faceSkip":null;
+ if(id==="luvaVale")return "replaySkip";
+ if(id==="soco")return sep?null:"btnPunch";
+ if(id==="chute")return sep?null:"btnKick";
+ if(id==="guarda")return sep?null:"btnGuard";
+ if(id==="pausaAbrir")return "pauseBtn";
+ if(id==="pausaFechar")return G.phase==="paused"?"resumeBtn":"pauseBtn";
+ if(id==="especial")return "btnSpecial";
+ if(id==="corner")return G.phase==="roundEnd"?"cornerSendBtn":
+  (G.tutorial.cornerPending&&G.phase==="gym"?(near==="vestiario"?"interactBtn":"joyBase"):null);
+ if(id==="resultado")return tutgOpen("resultOverlay")?"resultBtn":null;
+ if(id==="lojaRua")return tutgOpen("resultOverlay")?"resultBtn":
+  (near==="lojaRoupa"||near==="lojaMercado"||near==="sairLoja")?"interactBtn":"joyBase";
+ if(id==="casaRua")return (near==="casa"||near==="sairCasa"||(near&&near.indexOf("casaSign:")===0))?
+  "interactBtn":"joyBase";
+ if(id==="fim")return "tutorialDoneBtn";
+ return null;
+}
+function tutgRender(){
+ var card=$("tutorialGuide");if(!card)return;
+ var active=tutorialGuideActive()&&!G.ghostFight&&!G.exFight&&!G.watching;
+ document.body.classList.toggle("tutorialGuide",active);
+ if(!active){
+  card.style.display="none";
+  Array.prototype.forEach.call(document.querySelectorAll(".guidePulse"),
+   function(el){el.classList.remove("guidePulse");});
+  TUTG.lastText="";TUTG.lastTarget="";
+  return;
+ }
+ card.style.display="block";
+ card.classList.toggle("fight",["entrance","intro","fighting","roundEnd","paused","decision"]
+  .indexOf(G.phase)>=0);
+ var prog=$("tutorialProgress");
+ if(prog)prog.textContent="Passo "+(G.tutorial.step+1)+" de "+TUTG_STEPS.length;
+ var txt=tutgText(),box=$("tutorialText");
+ if(box&&txt!==TUTG.lastText){box.innerHTML=txt;TUTG.lastText=txt;}
+ var done=$("tutorialDoneBtn");
+ if(done)done.style.display=tutgId()==="fim"?"":"none";
+ var target=tutgTarget();
+ if(target!==TUTG.lastTarget){
+  Array.prototype.forEach.call(document.querySelectorAll(".guidePulse"),
+   function(el){el.classList.remove("guidePulse");});
+  TUTG.lastTarget=target;
+ }
+ if(target){
+  var el=$(target);
+  if(el&&!el.classList.contains("guidePulse")){
+   var r=el.getBoundingClientRect();
+   if(r.width>0&&r.height>0)el.classList.add("guidePulse");
+  }
+ }
+ var skip=$("onboardSkip");if(skip)skip.style.display="none";
+}
+function tutgCheck(){
+ if(!tutorialGuideActive()||G.ghostFight||G.exFight||G.watching)return;
+ var t=G.tutorial,id=tutgId();
+ if(TUTG.seenStep!==t.step)tutgResetRuntime();
+ /* feitos fora de ordem contam: pausar, especial e corner nao repetem */
+ if(G.phase==="paused")TUTG.wasPaused=true;
+ if(TUTG.wasPaused&&G.phase!=="paused"&&!t.pauseDone){t.pauseDone=true;saveGame();}
+ if(typeof P!=="undefined"&&P.attack==="especial"&&!t.specialDone){t.specialDone=true;saveGame();}
+ if(G._cornerReply&&!t.cornerDone){t.cornerDone=true;t.cornerPending=false;saveGame();}
+ /* entrou na luta por conta propria: o guia acompanha, nao prende */
+ if(G.phase!=="result")TUTG.resultHandled=false;
+ if(id!=="resultado"&&G.phase==="result"&&!TUTG.resultHandled){
+  TUTG.resultHandled=true;
+  /* luta acabou antes de algum passo: ele fica pendente pra
+     proxima, depois do pos-luta, em vez de sumir do tutorial */
+  if(t.step<15)t.pendingStep=t.step;
+  else if(t.step===15&&!t.cornerDone)t.pendingStep=15;
+  if(t.pendingStep===15)t.cornerPending=true;
+  tutgSetStep(t.postDone?(t.pendingStep==null?20:t.pendingStep):16);return;
+ }
+ if(t.step<6&&G.phase==="car"){tutgSetStep(6);return;}
+ if(t.step<6&&tutgOpen("weighOverlay")){tutgSetStep(6);return;}
+ if(t.step<7&&(G.phase==="entrance"||G.phase==="intro")){tutgSetStep(7);return;}
+ if(t.step<8&&G.phase==="fighting"){tutgSetStep(8);return;}
+
+ if(id==="andar"){
+  var joyMag0=(typeof joy!=="undefined")?Math.hypot(joy.x,joy.y):0;
+  var keyMove0=(typeof keys!=="undefined")&&(keys["w"]||keys["a"]||keys["s"]||keys["d"]||
+   keys["arrowup"]||keys["arrowdown"]||keys["arrowleft"]||keys["arrowright"]);
+  if(G.phase==="gym"&&(joyMag0>.3||keyMove0))TUTG.moveAcc+=.18;
+  if(TUTG.moveAcc>=.54||(typeof P!=="undefined"&&P.pos&&
+     Math.hypot(P.pos.x-TUTG.startX,P.pos.z-TUTG.startZ)>1.05))tutgAdvance();
+ }else if(id==="celularAbrir"){
+  if(tutgOpen("phoneOverlay"))tutgAdvance();
+ }else if(id==="celularFechar"){
+  if(TUTG.phoneSeen&&!tutgOpen("phoneOverlay"))tutgAdvance();
+  else if(tutgOpen("phoneOverlay"))TUTG.phoneSeen=true;
+ }else if(id==="sacoIr"){
+  if(G.phase==="training"&&typeof TRAIN!=="undefined"&&TRAIN&&TRAIN.id==="forca")tutgAdvance();
+ }else if(id==="sacoBater"){
+  if(typeof TRAIN!=="undefined"&&TRAIN&&TRAIN.id==="forca")
+   TUTG.maxHits=Math.max(TUTG.maxHits,TRAIN.hits||0);
+  if(G.phase!=="training"&&TUTG.maxHits>=3)tutgAdvance();
+  else if(G.phase==="gym"&&TUTG.maxHits<3)tutgSetStep(3);
+ }else if(id==="lutaAceitar"){
+  if(G.phase==="car"||tutgOpen("weighOverlay")||G.phase==="entrance")tutgAdvance();
+ }else if(id==="pesagem"){
+  if(G.phase==="entrance"||G.phase==="intro"||G.phase==="fighting")tutgAdvance();
+ }else if(id==="luvaVale"){
+  if(G.phase==="fighting")tutgAdvance();
+ }else if(id==="lutaAndar"){
+  var joyMag=(typeof joy!=="undefined")?Math.hypot(joy.x,joy.y):0;
+  var keyMove=(typeof keys!=="undefined")&&(keys["w"]||keys["a"]||keys["s"]||keys["d"]||
+   keys["arrowup"]||keys["arrowdown"]||keys["arrowleft"]||keys["arrowright"]);
+  if(G.phase==="fighting"&&(joyMag>.3||keyMove))TUTG.moveAcc+=.18;
+  if(TUTG.moveAcc>=.45)tutgAdvance();
+ }else if(id==="soco"||id==="chute"){
+  var kinds=id==="soco"?["jab","direto","cruzado","gancho","cotovelada"]:
+   ["chutePerna","chuteCabeca","joelhada"];
+  if(typeof P!=="undefined"&&kinds.indexOf(P.attack)>=0)tutgAdvance();
+ }else if(id==="guarda"){
+  if(typeof P!=="undefined"&&P.guard)TUTG.guardAcc+=.18;else TUTG.guardAcc=0;
+  if(TUTG.guardAcc>=.36)tutgAdvance();
+ }else if(id==="pausaAbrir"){
+  if(t.pauseDone)tutgSetStep(14);
+  else if(G.phase==="paused")tutgAdvance();
+ }else if(id==="pausaFechar"){
+  if(t.pauseDone)tutgAdvance();
+ }else if(id==="especial"){
+  if(t.specialDone)tutgAdvance();
+  else if(G.phase==="fighting"&&typeof P!=="undefined"&&!TUTG.specialGiven){
+   /* barra cheia so pra aprender o botao na estreia/refazer */
+   P.special=100;TUTG.specialGiven=true;
+  }
+ }else if(id==="corner"){
+  if(t.cornerDone)tutgAdvance();
+ }else if(id==="resultado"){
+  if(G.phase==="result")TUTG.fightResultSeen=true;
+  if(tutgOpen("phoneOverlay"))tutgAdvance();
+  else if((G.phase==="gym"||G.phase==="home")&&
+    (TUTG.fightResultSeen||!tutgOpen("resultOverlay")))tutgAdvance();
+ }else if(id==="celularPos"){
+  if(tutgOpen("phoneOverlay"))TUTG.phoneSeen=true;
+  else if(TUTG.phoneSeen)tutgAdvance();
+ }else if(id==="lojaRua"){
+  if(G.phase==="home"&&typeof CUR_INT!=="undefined"&&CUR_INT&&
+     ["roupa","mercado","carros"].indexOf(CUR_INT.id)>=0)TUTG.shopSeen=true;
+  if(TUTG.shopSeen&&G.phase==="gym")tutgAdvance();
+ }else if(id==="casaRua"){
+  var owned=typeof houseTier==="function"&&houseTier()>0;
+  if(G.phase==="home"&&!(typeof CUR_INT!=="undefined"&&CUR_INT))TUTG.homeSeen=true;
+  var _pend=(t.pendingStep!=null)?t.pendingStep:
+   ((t.cornerPending&&!t.cornerDone)?15:null);
+  if(TUTG.homeSeen&&G.phase==="gym"){
+   if(_pend!=null){t.postDone=true;t.pendingStep=null;tutgSetStep(_pend);}
+   else tutgAdvance();
+  }else if(!owned&&TUTG.casaTouched){
+   if(_pend!=null){t.postDone=true;t.pendingStep=null;tutgSetStep(_pend);}
+   else tutgAdvance();
+  }
+ }
+}
+function tutorialGuideTick(){
+ try{tutgCheck();tutgRender();}
+ catch(e){try{console.error(e);}catch(_e){}}
+}
+var _tutgSched={};
+function tutgScheduleAdvance(stepId,ms){
+ if(_tutgSched[stepId])return;_tutgSched[stepId]=true;
+ setTimeout(function(){_tutgSched[stepId]=false;
+  if(tutorialGuideActive()&&tutgId()===stepId)tutgAdvance();},ms);
+}
+document.addEventListener("pointerdown",function(e){
+ if(!tutorialGuideActive())return;
+ var el=e.target&&e.target.closest?e.target.closest("button"):null;
+ if(!el)return;
+ var id=tutgId(),near=tutgNearId();
+ if(id==="soco"&&el.id==="btnPunch")tutgAdvance();
+ else if(id==="chute"&&el.id==="btnKick")tutgAdvance();
+ else if(id==="guarda"&&el.id==="btnGuard")tutgScheduleAdvance("guarda",450);
+ if((id==="andar"||id==="lutaAndar")&&e.target&&e.target.closest&&
+    e.target.closest("#joyBase"))tutgScheduleAdvance(id,650);
+ else if(id==="casaRua"&&el.id==="interactBtn"&&
+   (near==="casa"||(near&&near.indexOf("casaSign:")===0))){
+  TUTG.casaTouched=true;setTimeout(tutorialGuideTick,60);
+ }
+},true);
+document.addEventListener("keydown",function(e){
+ if(!tutorialGuideActive())return;
+ var id=tutgId(),k=(e.key||"").toLowerCase(),near=tutgNearId();
+ if((id==="andar"||id==="lutaAndar")&&
+    ["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].indexOf(k)>=0)
+  tutgScheduleAdvance(id,650);
+ else if(id==="soco"&&k==="j")tutgAdvance();
+ else if(id==="chute"&&k==="k")tutgAdvance();
+ else if(id==="casaRua"&&k==="e"&&
+   (near==="casa"||(near&&near.indexOf("casaSign:")===0))){
+  TUTG.casaTouched=true;setTimeout(tutorialGuideTick,60);
+ }
+},true);
+(function(){
+ var skip=$("tutorialSkipBtn"),done=$("tutorialDoneBtn");
+ if(skip)skip.addEventListener("click",function(){audio();tutorialGuideSkip();});
+ if(done)done.addEventListener("click",function(){audio();tutorialGuideFinish(false);});
+ setInterval(tutorialGuideTick,180);
+})();
+window.__tutorialGuide={
+ state:function(){return {active:tutorialGuideActive(),
+  step:G.tutorial?G.tutorial.step:null,id:tutorialGuideActive()?tutgId():null,
+  done:!!(G.tutorial&&G.tutorial.done),skipped:!!(G.tutorial&&G.tutorial.skipped),
+  replay:!!(G.tutorial&&G.tutorial.replay),phase:G.phase,
+  text:($("tutorialText")||{}).textContent||"",
+  target:TUTG.lastTarget,pos:(typeof P!=="undefined"&&P.pos)?[+P.pos.x.toFixed(2),+P.pos.z.toFixed(2)]:null};},
+ start:function(){tutorialGuideStart(true);},
+ skip:tutorialGuideSkip,tick:tutorialGuideTick};
 window.__first60={teachActive:teachActive,
  state:function(){return {onboard:G.onboard,fresh:!!G._freshSave,
   awayDays:G._awayDays||0,warmupPending:!!G._warmupPending,phase:G.phase};},
@@ -27158,7 +27563,7 @@ function startFight(){
  if(G.warmupBoost){P.special=clamp(P.special+25,0,100);G.warmupBoost=false;saveGame();
   setTimeout(function(){showCoachHint("Mestre: “Reaquecimento valeu: especial já em <b>25</b>.”",2.4);},9600);}
  /* estreia ensinando: rival pega leve enquanto aprende um golpe por vez */
- if(teachActive()&&(G.wins+G.losses)===0){
+ if((teachActive()||tutorialGuideActive())&&(G.wins+G.losses)===0){
   if(!G.fightMods)G.fightMods={eSpeed:1,eDmg:1,eAggro:1,badCut:false,pDmg:1,specialStart:0,eBlock:1};
   if(!G.fightMods._teachMercy){G.fightMods._teachMercy=true;
    G.fightMods.eAggro*=.55;G.fightMods.eDmg*=.72;G.fightMods.eSpeed*=.92;}
@@ -27919,7 +28324,8 @@ $("resetBtn").addEventListener("click",function(){
  sfx("bell");
 });
 $("howBtn").addEventListener("click",function(){G.tutorialReturn="menu";$("tutorialOverlay").classList.add("open");refreshGymControls();});
-$("tutBtn").addEventListener("click",function(){$("tutorialOverlay").classList.remove("open");audio();refreshGymControls();});
+$("tutBtn").addEventListener("click",function(){audio();tutorialGuideStart(true);});
+$("tutClose").addEventListener("click",function(){$("tutorialOverlay").classList.remove("open");refreshGymControls();});
 $("onboardSkip").addEventListener("click",function(){audio();teachSkip();});
 $("warmupSkip").addEventListener("click",function(){
  var eraReaquece=G._warmup||(TRAIN&&TRAIN.id==="reaquece");
@@ -36023,7 +36429,7 @@ window.__balanceSimGrades=balanceSimGrades;
  try{renderer.setPixelRatio(Math.min(renderer.getPixelRatio(),.65));
   keyLight.castShadow=false;resize();}catch(e){}
  stage(62,"Academia pronta · vestindo os lutadores");
- if(G._freshSave&&teachActive())stage(62,"Sua estreia te espera · vestindo os lutadores");
+ if(G._freshSave&&tutorialGuideActive())stage(62,"A academia te espera · vestindo os lutadores");
  else if(G._warmupPending)stage(62,"O Mestre te espera · vestindo os lutadores");
  if(!window.THREE||!THREE.GLTFLoader){release(false,"Entrando com a academia pronta…");return;}
  var slowTimer=setTimeout(function(){

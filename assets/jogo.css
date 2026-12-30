@@ -1425,3 +1425,45 @@
    overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
    padding-right:2px;overscroll-behavior:contain}
   #phoneClose{position:static;flex:none;box-shadow:none}
+
+  /* ===== tutorial jogando: um passo curto do Mestre por vez =====
+     Cartão grande e legível no celular, sem segurar o jogo: só os
+     botões dele recebem toque, o resto da tela continua jogável. */
+  #tutorialGuide{position:absolute;left:50%;transform:translateX(-50%);
+   top:calc(58px + env(safe-area-inset-top,0px));z-index:24;
+   width:min(560px,calc(100% - 20px));box-sizing:border-box;
+   background:rgba(8,8,24,.92);border:2px solid rgba(255,210,62,.8);
+   border-radius:18px;padding:10px 14px 9px;color:#fff;
+   box-shadow:0 16px 42px rgba(0,0,0,.58);pointer-events:none}
+  #tutorialGuide .tgHead{display:flex;justify-content:space-between;gap:12px;
+   font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#ffd23e}
+  #tutorialProgress{flex:none;color:#cfc9f2;letter-spacing:.02em;text-transform:none}
+  #tutorialText{margin-top:4px;font-size:18px;font-weight:850;line-height:1.32;color:#fff}
+  #tutorialText b{color:#ffd23e}
+  #tutorialGuide .tgBtns{display:flex;justify-content:flex-end;gap:8px;margin-top:7px}
+  #tutorialGuide button{pointer-events:auto;min-height:42px;padding:0 16px;border-radius:999px;
+   border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;
+   font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+  #tutorialDoneBtn{border-color:#ffd23e!important;background:#ffd23e!important;color:#2a1500!important}
+  /* na luta o cartão desce pra baixo do HUD, sem cobrir vida/relógio */
+  #tutorialGuide.fight{top:calc(132px + env(safe-area-inset-top,0px));width:min(520px,calc(100% - 20px))}
+  #tutorialGuide.fight #tutorialText{font-size:17px}
+  body.tutorialGuide #gymHint{display:none!important}
+  body.tutorialGuide #onboardSkip{display:none!important}
+  .guidePulse{animation:teachPulse .8s ease-in-out infinite alternate;
+   outline:4px solid #ffd23e!important;outline-offset:3px;z-index:25!important}
+  @media (max-width:640px){
+   #tutorialGuide{top:calc(54px + env(safe-area-inset-top,0px));padding:9px 12px 8px}
+   #tutorialText{font-size:17.5px}
+   #tutorialGuide.fight{top:calc(126px + env(safe-area-inset-top,0px))}
+   #tutorialGuide.fight #tutorialText{font-size:16.5px}
+   #tutorialGuide button{min-height:40px;font-size:13.5px;padding:0 13px}
+  }
+  @media (orientation:landscape) and (max-height:540px){
+   #tutorialGuide{top:calc(46px + env(safe-area-inset-top,0px));width:min(500px,calc(100% - 20px));padding:7px 12px}
+   #tutorialText{font-size:15.5px}
+   #tutorialGuide.fight{top:calc(92px + env(safe-area-inset-top,0px))}
+   #tutorialGuide .tgBtns{margin-top:4px}
+   #tutorialGuide button{min-height:36px}
+  }
+  @media (prefers-reduced-motion:reduce){.guidePulse{animation:none}}
