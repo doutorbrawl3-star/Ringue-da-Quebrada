@@ -4,10 +4,11 @@
    Ele vive numa função só de propósito (estado compartilhado);
    quebrar por dentro exige refatoração com teste, não corte seco. */
 
-/* inicializacao pesada (cena 3D, texturas, torcida) depois do
-   DOMContentLoaded: a pagina parseia e mostra o carregamento na
-   hora, sem travar o primeiro quadro em aparelho sofrendo */
-window.addEventListener("DOMContentLoaded",function(){
+/* inicializacao pesada (cena 3D, texturas, torcida) depois que a
+   tela de carregamento já pintou: o index só chama este arquivo
+   após o primeiro quadro, então aqui roda na hora se o documento
+   já estiver pronto */
+function __rdqInit(){
 "use strict";
 window.__rdqShowFriendlyError=function(err){
  try{console.error(err);}catch(e){}
@@ -16,7 +17,7 @@ window.__rdqShowFriendlyError=function(err){
  if(b._lastAt&&now-b._lastAt<30000)return; /* nao pisca a cada quadro */
  b._lastAt=now;
  b.style.display="block";
- b.textContent="Deu um tropeço aqui na quebrada — segue o jogo, já me recuperei. 🥊";
+ b.textContent="Deu um tropeço aqui no ringue — segue o jogo, já me recuperei. 🥊";
  clearTimeout(b._hideT);
  b._hideT=setTimeout(function(){b.style.display="none";},5000);
 };
@@ -26,6 +27,9 @@ window.addEventListener("unhandledrejection",function(e){
  window.__rdqShowFriendlyError(e.reason||e);});
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){v=+v;if(!isFinite(v))return a;return Math.max(a,Math.min(b,v));}
+/* palavra do shorts do jogador; a segunda forma é só save antigo
+   sendo reconhecido — na tela o shorts já diz RINGUE */
+function isRingueWord(w){return w==="RINGUE"||w==="QUEBRADA";}
 /* transições em relógio de parede: decisão/corner/resultado duram
    o mesmo em 60fps ou 2fps — acumular dt com teto pendurava a
    decisão por dezenas de segundos em aparelho sofrendo */
@@ -127,7 +131,7 @@ function compactResult(){
  var box=$("earnRows");if(!box)return;
  var rows=Array.prototype.slice.call(box.children);
  var extra=rows.filter(function(r,i){
-  return i>=4&&r.className.indexOf("total")<0;});
+  return i>=3&&r.className.indexOf("total")<0;});
  var say=$("coachSay");
  var btn=$("earnMoreBtn");
  if(!btn){
@@ -320,7 +324,7 @@ function renderHeavyBox(){
    "Dois cinturões, "+adjW(meG(),"campeão")+". Agora defende o de cima contra os grandões — eles já tão na fila.":
    h.stage===0?"Tu defendeu duas vezes. Chegou a hora: <b>sobe de categoria</b>. Lá em cima todo mundo é maior e mais comprido — teu jab alcança menos, então troca de arma: perna, finta e mão curta.":
    h.stage===1?"Passou do porteiro! Falta o desafiante nº 1 e depois o campeão dos grandões.":
-   "É agora: o <b>segundo cinturão</b> tá na cintura da Montanha. Traz ele pra quebrada.")+"”"+
+   "É agora: o <b>segundo cinturão</b> tá na cintura da Montanha. Traz ele pra casa.")+"”"+
    "<br>Próximo grandão: <b>"+o.name+" “"+o.nick+"”</b> · "+o.height+" · envergadura "+o.reachCm+" cm · "+
    o.style+".<br>Assinatura: <b>"+o.sig+"</b> · ponto fraco: <b>"+o.weak+"</b> · bolsa <b>"+fmt(o.prize)+"</b>"+
    (h.champ?" · defesas do segundo cinturão: <b>"+h.defenses+"</b>":" · etapa: <b>"+HEAVY_STAGES[Math.min(h.stage,2)]+"</b>");
@@ -375,7 +379,7 @@ function buyOrToggleEquip(id){
   else G.equipOn[id]=true;
   sfx("cash");buzz([20,30,20]);
   showBanner(eq.name+"!",equipActive(id)?"Comprado e já em uso. "+eq.desc:"Comprado e guardado: já tem 3 em uso, toca nele pra trocar.",2.2);
-  pushNews("Loja da quebrada: você comprou "+eq.name+" por "+fmt(eq.cost)+".");
+  pushNews("Loja do Ringue: você comprou "+eq.name+" por "+fmt(eq.cost)+".");
  }
  /* luva comprada aparece na mão: cor do modelo veste na hora */
  if(eq.group==="luva"&&equipActive(id)&&EQUIP_GLOVE_COLOR[id]!=null){
@@ -384,12 +388,12 @@ function buyOrToggleEquip(id){
  }
  saveGame();updateChips();
 }
-/* ===== LOJA da quebrada: o dinheiro tem onde ir =====
+/* ===== LOJA do bairro: o dinheiro tem onde ir =====
    Carros que aparecem na rua, academia que muda de verdade,
    roupa/status com fama e vida. Preço de gente grande: quem
    juntou R$ 300 mil tem o que gastar — e ainda sobra sonho. */
 var SHOP=[
- {id:"carroSeda",cat:"carros",ico:"🚗",name:"Sedã da quebrada",desc:"Carro novo na rua e na ida pra luta · fama +6",cost:28000,car:"seda",fame:6},
+ {id:"carroSeda",cat:"carros",ico:"🚗",name:"Sedã do bairro",desc:"Carro novo na rua e na ida pra luta · fama +6",cost:28000,car:"seda",fame:6},
  {id:"carroSuv",cat:"carros",ico:"🚙",name:"SUV blindado",desc:"Grandão e imponente na porta da academia · fama +10",cost:65000,car:"suv",fame:10},
  {id:"carroEsportivo",cat:"carros",ico:"🏎",name:"Esportivo amarelo",desc:"Baixo, largo e chamando atenção · fama +16",cost:140000,car:"esportivo",fame:16},
  {id:"carroLimo",cat:"carros",ico:"👑",name:"Limousine do campeão",desc:"Chegar pra lutar igual rei · fama +25",cost:260000,car:"limo",fame:25},
@@ -404,13 +408,13 @@ var SHOP=[
  {id:"robe",cat:"roupa",ico:"🥋",name:"Robe de entrada",desc:"Entrada de estrela · fama +10",cost:25000,fame:10},
  {id:"corrente",cat:"roupa",ico:"⛓",name:"Corrente de ouro",desc:"Ouro no pescoço, respeito na rua · fama +12 · respeito +5",cost:35000,fame:12,respect:5},
  {id:"relogio",cat:"roupa",ico:"⌚",name:"Relógio de luxo",desc:"Brilha mais que o cinturão · fama +14",cost:55000,fame:14},
- {id:"kitnet",cat:"casas",ico:"🏠",name:"Quitinete da quebrada",desc:"Tua primeira casa, na rua da academia: encosta na porta, entra e descansa · +10 de vida · fama +8 · descansar em casa recupera +18 de CORPO 1x por semana",cost:60000,hp:10,fame:8,house:1},
+ {id:"kitnet",cat:"casas",ico:"🏠",name:"Quitinete do bairro",desc:"Tua primeira casa, na rua da academia: encosta na porta, entra e descansa · +10 de vida · fama +8 · descansar em casa recupera +18 de CORPO 1x por semana",cost:60000,hp:10,fame:8,house:1},
  {id:"casa",cat:"casas",ico:"🏡",name:"Casa própria",desc:"Casa de bairro com varanda na rua da academia — saiu do aluguel, entra nela quando quiser · +25 de vida · fama +20 · descanso +30 de CORPO 1x por semana",cost:180000,hp:25,fame:20,house:2},
  {id:"casaGrande",cat:"casas",ico:"🏘",name:"Casa de dois andares",desc:"Sobrado com sacada e saco de pancada em casa, no lugar da casa atual na rua · +35 de vida · fama +28 · descanso +40 de CORPO 1x por semana",cost:300000,hp:35,fame:28,house:3},
- {id:"mansao",cat:"casas",ico:"🏰",name:"Mansão do campeão",desc:"O topo da quebrada: piscina, academia em casa e placa dourada na rua · +45 de vida · fama +35 · descanso +55 de CORPO 1x por semana",cost:450000,hp:45,fame:35,house:4}
+ {id:"mansao",cat:"casas",ico:"🏰",name:"Mansão do campeão",desc:"O topo do bairro: piscina, academia em casa e placa dourada na rua · +45 de vida · fama +35 · descanso +55 de CORPO 1x por semana",cost:450000,hp:45,fame:35,house:4}
 ];
-var SHOP_CATS=[["carros","🚗 Carros"],["academia","🏋 Academia"],["roupa","👑 Roupa e status"],["casas","🏠 Casas da quebrada"]];
-/* ===== casas da quebrada: escada de moradia que APARECE na rua =====
+var SHOP_CATS=[["carros","🚗 Carros"],["academia","🏋 Academia"],["roupa","👑 Roupa e status"],["casas","🏠 Casas do bairro"]];
+/* ===== casas do bairro: escada de moradia que APARECE na rua =====
    Comprar casa nao e so numero: a casa nasce na rua ao lado da
    academia (modelo de bairro com placa), da pra encostar na porta,
    entrar, ver a sala e descansar pra recuperar o CORPO 1x por
@@ -419,7 +423,7 @@ var SHOP_CATS=[["carros","🚗 Carros"],["academia","🏋 Academia"],["roupa","�
    fica com o modelo e placa VENDE-SE: tu ve a casa na rua antes
    de gastar um real. */
 var HOUSES=[
- {id:"kitnet",tier:1,name:"Quitinete da quebrada",hp:10,fame:8,rest:18},
+ {id:"kitnet",tier:1,name:"Quitinete do bairro",hp:10,fame:8,rest:18},
  {id:"casa",tier:2,name:"Casa própria",hp:25,fame:20,rest:30},
  {id:"casaGrande",tier:3,name:"Casa de dois andares",hp:35,fame:28,rest:40},
  {id:"mansao",tier:4,name:"Mansão do campeão",hp:45,fame:35,rest:55}];
@@ -440,8 +444,8 @@ function applyHouseVisuals(){
  }
 }
 var CARS={
- hatch:{label:"Hatch da quebrada",color:0xd7263d,scale:[1,1,1]},
- seda:{label:"Sedã da quebrada",color:0x2e6ff2,scale:[1.02,.96,1.13]},
+ hatch:{label:"Hatch do bairro",color:0xd7263d,scale:[1,1,1]},
+ seda:{label:"Sedã do bairro",color:0x2e6ff2,scale:[1.02,.96,1.13]},
  suv:{label:"SUV blindado",color:0x23252e,scale:[1.1,1.24,1.08]},
  esportivo:{label:"Esportivo amarelo",color:0xffd23e,scale:[1.07,.87,1.06]},
  limo:{label:"Limousine do campeão",color:0x14141c,scale:[1.05,1,1.4]}};
@@ -509,19 +513,19 @@ function buyShop(id){
  if(it.lookShorts!=null||it.lookGloves!=null)
   try{rebuildFighter(P,playerCfg());}catch(e){}
  if(it.car||it.house||id==="academiaCompleta"){
-  try{feedAdd({who:(G.fighterName||"Cria da Quebrada"),me:true,
-   text:(it.car?"🚗 Comprei meu "+it.name.toLowerCase()+"! A quebrada venceu junto.":
-    id==="mansao"?"🏰 Mansão do campeão! Quem diria, cria da quebrada.":
+  try{feedAdd({who:(G.fighterName||"Cria do Ringue"),me:true,
+   text:(it.car?"🚗 Comprei meu "+it.name.toLowerCase()+"! A torcida venceu junto.":
+    id==="mansao"?"🏰 Mansão do campeão! Quem diria, cria do ringue.":
     id==="casaGrande"?"🏘 Sobrado de dois andares! A família subiu de vida.":
     id==="casa"?"🏡 Casa própria! Saí do aluguel, família.":
-    id==="kitnet"?"🏠 Primeira casa minha na quebrada! Pequena, mas é minha.":
+    id==="kitnet"?"🏠 Primeira casa minha na torcida! Pequena, mas é minha.":
     "🏟 Academia reformada! Agora é estrutura de campeão."),
    poster:"",comments:feedComments("quebrada",null,null)});}catch(e){}}
  sfx("cash");buzz([20,30,20]);saveGame();updateChips();
  showBanner(it.ico+" "+it.name+"!",it.house?
   "Comprado por "+fmt(it.cost)+". Ela já tá na rua, do lado da academia — encosta na porta e entra pra ver tua casa.":
   "Comprado por "+fmt(it.cost)+". "+it.desc,it.house?3.4:2.4);
- pushNews("Loja da quebrada: você comprou "+it.name+" por "+fmt(it.cost)+".");
+ pushNews("Loja do Ringue: você comprou "+it.name+" por "+fmt(it.cost)+".");
  renderShop();if($("menuOverlay").classList.contains("open"))renderMenu();
  if($("phoneOverlay").classList.contains("open"))renderPhone();
 }
@@ -574,7 +578,7 @@ function leagueUnlocked(id){
  if(id==="mundial")return (G.fame>=80&&G.champion)||lt.nacional>0||(G.titles>0&&G.fame>=55);
  return false;}
 function leagueNeedText(id){
- return id==="nacional"?"ganha o campeonato da Quebrada ou chega a fama 30":
+ return id==="nacional"?"ganha o campeonato local ou chega a fama 30":
   "ganha o Campeonato Nacional ou fama 80 com cinturão";}
 function nextLeagueId(){
  if(G.league==="quebrada"&&leagueUnlocked("nacional"))return "nacional";
@@ -588,12 +592,13 @@ function enterChampionship(id){
   sfx("bad");return false;}
  G.league=id;G.champion=false;G.defenses=0;G.edition++;
  G.selectedFighter=-2;G.gp=null;G.gpNext=false;
- newTourney();saveGame();updateChips();
+ newTourney();
+ pushNews("Novo campeonato: "+LEAGUES[id].label+", edição "+G.edition+". Gente nova na chave, cinturão em jogo outra vez.");
+ saveGame();updateChips(); /* edição nova salva no ato: recarregar não volta pra chave anterior */
  ["bracketOverlay","menuOverlay","phoneOverlay","shopOverlay"].forEach(function(x){
   var el=$(x);if(el)el.classList.remove("open");});
  if(typeof setupMenuScene==="function")try{setupMenuScene();}catch(e){}
  renderMenu();refreshGymControls();
- pushNews("Novo campeonato: "+LEAGUES[id].label+", edição "+G.edition+". Gente nova na chave, cinturão em jogo outra vez.");
  showBanner("🏆 NOVO CAMPEONATO · "+LEAGUES[id].label.toUpperCase(),
   "Edição "+G.edition+" · 16 na chave, gente nova · bolsa "+LEAGUES[id].prize+"x. Primeiro rival: "+entrantName(currentOppId())+".",3);
  sfx("bell");buzz([30,40,30]);
@@ -604,7 +609,7 @@ function renderChampBox(){
  if(!G.champion&&!G.titles){box.innerHTML="";box.style.display="none";return;}
  box.style.display="";
  var title=G.champion?"🏆 CAMPEÃO · PRÓXIMO CAMPEONATO":"🏆 CAMPEONATOS";
- var body="Títulos: <b>Quebrada "+lt.quebrada+"</b> · <b>Nacional "+lt.nacional+"</b> · <b>Mundial "+lt.mundial+"</b>"+
+ var body="Títulos: <b>Local "+lt.quebrada+"</b> · <b>Nacional "+lt.nacional+"</b> · <b>Mundial "+lt.mundial+"</b>"+
   " · liga atual: <b>"+LEAGUES[G.league].label+"</b> (bolsa "+LEAGUES[G.league].prize+"x)"+
   (G.champion?" · defesas: <b>"+G.defenses+"</b>. Defende o cinturão ou entra em <b>outro campeonato</b> com gente nova — tu escolhe.":
    ". Entra em outro campeonato quando quiser: chave nova, gente nova.");
@@ -653,7 +658,7 @@ var G={money:200,wins:0,losses:0,champion:false,defenses:0,titles:0,challengerId
  onboard:{step:0,done:false},lastSeen:0,warmupBoost:false,
  records:{kos:0,subs:0,decs:0,streak:0,bestStreak:0,bestCombo:0,fastestKo:0,bestDefenses:0,earned:0},
  ghost:ghostBlank(),ghostFight:false,ghostOpp:null,ghostProfile:null,ghostOwn:true,
- /* fora da carreira: desafio do dia, semana da quebrada, luta rápida, escada */
+ /* fora da carreira: desafio do dia, semana do bairro, luta rápida, escada */
  modes:{dailyDone:"",stamps:[],weeks:0,quickW:0,quickL:0,ladderBest:0,ladderWins:0},
  heavy:{stage:0,defenses:0,champ:false,invited:false},
  team:{cut:"neide",prep:"rafa",mgr:null,
@@ -665,7 +670,7 @@ var G={money:200,wins:0,losses:0,champion:false,defenses:0,titles:0,challengerId
 
 /* ================= equipe do corner =================
    Mestre fixo + cutman, preparador e empresário escolhidos pelo
-   jogador, cada um com nome, rosto e jeito da quebrada. Afinidade
+   jogador, cada um com nome, rosto e jeito do bairro. Afinidade
    sobe vencendo junto (derrota conta um pouco: ficaram contigo) e
    fortalece o trabalho de cada um. Empresário fica com uma
    porcentagem da bolsa da carreira e dos grandões. */
@@ -815,7 +820,7 @@ function faceSvg(m){
   "<path d='M26 47 Q32 51 38 47' stroke='#5e2f1a' stroke-width='2.6' fill='none' stroke-linecap='round'/>"+
   hair+acc+"</svg>";}
 
-/* ================= torneio da quebrada: chave de 16 =================
+/* ================= torneio do ringue: chave de 16 =================
    entrante -1 = você; 0..14 = rivais em OPPONENTS. Sua luta é sempre a
    primeira de cada fase; as outras acontecem e viram notícia. */
 var PHASE_NAMES=["Oitavas","Quartas","Semifinal","Final"];
@@ -864,6 +869,50 @@ function seedOf(id){
  var T=G.tourney;
  if(!T||!T.seeds)return null;
  return T.seeds[id]!=null?T.seeds[id]:null;
+}
+/* seeds da chave: um número por lutador, 1..16 sem repetir.
+   Save antigo nasceu com duplicado (rivais 1..15 e você por cima
+   em 5..16: "#5 Você" e "#5 André"): renumera estável pela ordem
+   do seed antigo (empate = ordem na chave, você aparece primeiro
+   e fica com o número), sem tocar em lutas, fase ou adversário.
+   Quem não tem seed válido fica com os números livres, na ordem
+   da chave; seed já certo não muda. */
+function fixTourneySeeds(){
+ var T=G.tourney;
+ if(!T||!T.matches)return;
+ if(!T.seeds||typeof T.seeds!=="object")T.seeds={};
+ var ids=[],seen={},pos={};
+ function addId(raw){
+  var id=entrantId(raw);
+  if(id!=null&&!seen[id]){seen[id]=true;pos[id]=ids.length;ids.push(id);}
+ }
+ var r0=T.matches[0];
+ if(Array.isArray(r0))r0.forEach(function(m){if(m){addId(m.a);addId(m.b);}});
+ if(!ids.length)Object.keys(T.seeds).forEach(addId);
+ if(!ids.length)return;
+ var n=ids.length,cur={},ok=true,used={};
+ ids.forEach(function(id){
+  var s=+T.seeds[id];
+  cur[id]=(isFinite(s)&&s>0)?s:null;
+  if(cur[id]==null||cur[id]!==Math.round(cur[id])||cur[id]>n||used[cur[id]])ok=false;
+  used[cur[id]]=true;
+ });
+ if(ok&&Object.keys(T.seeds).length===n)return; /* já únicos 1..n */
+ var out={};
+ if(ids.every(function(id){return cur[id]!=null;})){
+  ids.slice().sort(function(a,b){
+   return (cur[a]-cur[b])||(pos[a]-pos[b]);
+  }).forEach(function(id,i){out[id]=i+1;});
+ }else{
+  var taken={},livres=[];
+  ids.forEach(function(id){
+   var s=cur[id];
+   if(s!=null&&s===Math.round(s)&&s<=n&&!taken[s]){taken[s]=true;out[id]=s;}
+  });
+  for(var k=1;k<=n;k++)if(!taken[k])livres.push(k);
+  ids.forEach(function(id){if(out[id]==null)out[id]=livres.shift();});
+ }
+ T.seeds=out;
 }
 function hurtOf(id){
  if(G.gp&&G.gp.active)return (G.gp.hurt&&G.gp.hurt[id])||0;
@@ -1039,7 +1088,7 @@ function bracketPool(){
   var rest=all.filter(function(i){return pool.indexOf(i)<0;})
    .sort(function(a,b){return OPPONENTS[b].power-OPPONENTS[a].power;});
   pool=pool.concat(rest.slice(0,15-pool.length));}
- /* embaralha determinístico por edição/liga; 1ª edição da Quebrada começa no Diego */
+ /* embaralha determinístico por edição/liga; 1ª edição do Bairro começa no Diego */
  var seed=G.edition*31+G.league.length*7;
  pool.sort(function(a,b){return ((a*2654435761+seed*97)%1000)-((b*2654435761+seed*97)%1000);});
  if(G.league==="quebrada"&&G.edition===1&&!fem){pool=pool.filter(function(i){return i!==0;});pool.unshift(0);}
@@ -1059,17 +1108,21 @@ function bracketPool(){
 function newTourney(){
  G.tourney={round:0,matches:[[],[],[],[]],news:[],attempts:0,seeds:{},hurt:{}};
  var pool=bracketPool();
- /* seeds 1..15 por forca + pontos da classificacao; voce entra pelo cartel/fama */
+ /* seeds 1..16 sem repetir: rivais ranqueados por forca + pontos
+    da classificacao e voce entra na posicao do cartel/fama,
+    empurrando quem tava nela pra baixo (antes voce caia por cima
+    do numero de um rival e a chave mostrava seed duplicado) */
  var ranked=pool.slice().sort(function(a,b){
   return (entrantPower(b)+((G.points&&G.points[b])||0)*1.5)-(entrantPower(a)+((G.points&&G.points[a])||0)*1.5);});
- ranked.forEach(function(id,i){G.tourney.seeds[id]=i+1;});
- G.tourney.seeds[-1]=clamp(16-Math.floor((G.fame+G.wins*8)/30),5,16);
+ var comVoce=ranked.slice();
+ comVoce.splice(clamp(16-Math.floor((G.fame+G.wins*8)/30),5,16)-1,0,-1);
+ comVoce.forEach(function(id,i){G.tourney.seeds[id]=i+1;});
  /* tua estreia e contra o mais fraco da chave; o resto pareia seed alto x seed baixo */
  var rest=ranked.filter(function(id){return id!==pool[0];});
  var pairs=[[-1,pool[0]]];
  while(rest.length>=2){pairs.push([rest.shift(),rest.pop()]);}
  G.tourney.matches[0]=pairs.map(function(p){return {a:p[0],b:p[1],w:null,m:"",news:""};});
- pushNews(isFemaleFighter()?"Chave feminina da Quebrada começou: 16 lutadoras com seed, cada uma com seu treinador. Quatro vitórias valem o cinturão — e quem avança pode chegar machucada.":"Torneio da Quebrada começou: 16 lutadores com seed, cada um com seu treinador. Quatro vitórias valem o cinturão — e quem avança pode chegar machucado.");
+ pushNews(isFemaleFighter()?"Chave feminina do Ringue começou: 16 lutadoras com seed, cada uma com seu treinador. Quatro vitórias valem o cinturão — e quem avança pode chegar machucada.":"Torneio do Ringue começou: 16 lutadores com seed, cada um com seu treinador. Quatro vitórias valem o cinturão — e quem avança pode chegar machucado.");
  ensureRound(0);
 }
 /* ===== GP de uma noite: 8 lutadores, 3 vitorias na mesma noite,
@@ -1166,13 +1219,58 @@ function simRestOfEdition(){
   if(r>T.round){
    var prev=T.matches[r-1],pairs=[];
    for(var i=0;i<prev.length;i+=2)pairs.push([prev[i].w,prev[i+1].w]);
-   T.matches[r]=pairs.map(function(pp){return {a:pp[0],b:pp[1],w:null,m:"",news:""};});
+   var oldRound=T.matches[r]||[];
+   T.matches[r]=pairs.map(function(pp,pi){
+    var o=oldRound[pi];
+    /* resultado já disputado nunca é re-simulado no reload */
+    if(o&&o.w!=null&&entrantId(o.a)===entrantId(pp[0])&&
+     entrantId(o.b)===entrantId(pp[1]))return o;
+    return {a:pp[0],b:pp[1],w:null,m:"",news:""};});
   }
   T.matches[r].forEach(function(m){
    if(m.w==null&&m.a!=null&&m.b!=null)simMatch(m);});
  }
  var fin=T.matches[3]&&T.matches[3][0];
  return fin?fin.w:null;
+}
+/* reconcilia a chave carregada com os resultados já disputados:
+   save em que a fase ficou atrás do resultado (venceu as oitavas
+   mas round salvo era 0) avança pra fase certa em vez de deixar
+   refazer a luta e farmar a bolsa; quem perdeu continua
+   eliminado da edição, com a chave encerrada e o campeão dela.
+   Não mexe em dinheiro, cartel, fama nem no próximo adversário
+   além do que o resultado já decidido impõe. */
+function reconcileTourney(){
+ var T=G.tourney;
+ if(!T||!Array.isArray(T.matches))return;
+ T.round=clamp(T.round||0,0,3);
+ var lost=null;
+ for(var r=0;r<4;r++){
+  var ms=T.matches[r]||[];
+  for(var i=0;i<ms.length;i++){
+   var m=ms[i];if(!m||(m.a!==-1&&m.b!==-1))continue;
+   var other=entrantId(m.a===-1?m.b:m.a),w=entrantId(m.w);
+   if(w===-1){
+    if(r<3&&T.round<=r)T.round=r+1; /* fase atrás do resultado */
+    if(r===3){G.champion=true;
+     if(entrantId(G.challengerId)==null||entrantId(G.challengerId)<0)
+      G.challengerId=other;}
+   }else if(w!=null&&!lost)lost={round:r,oppId:other};
+  }
+ }
+ if(lost&&!G.champion){
+  /* eliminado: a edição segue sem ti até coroar o campeão dela;
+     chave já encerrada no save não é re-simulada */
+  T.round=lost.round;
+  var fin0=T.matches[3]&&T.matches[3][0];
+  var champId=(fin0&&fin0.w!=null)?entrantId(fin0.w):
+   simRestOfEdition();
+  if(!G.lastElim||G.lastElim.edition!==G.edition)
+   G.lastElim={edition:G.edition,round:lost.round,
+    oppId:lost.oppId,champId:champId};
+  else if(G.lastElim.champId==null)G.lastElim.champId=champId;
+ }else if(!G.champion)ensureRound(T.round);
+ fixTourneySeeds();
 }
 function seedContractAdjustment(o){
  var bk=(G.rivalBook&&G.exMode)?G.rivalBook[entrantId(G.exMode.oppId)]:null;G.rematchAdj=null;
@@ -1309,7 +1407,7 @@ function currentOppId(){
 }
 function opp(){if(G.watching&&G.watchB)return G.watchB;if(G.ghostFight&&G.ghostOpp)return G.ghostOpp;if(G.exFight&&G.exOpp)return G.exOpp;return OPPONENTS[currentOppId()]||OPPONENTS[0];}
 var LEAGUES={
- quebrada:{label:"Liga da Quebrada",prize:1,rival:1,diff:"fácil",aiRate:.92,readBonus:-.04,clause:"nível fácil: bolsa 1x, rivais aprendendo e ritmo mais lento"},
+ quebrada:{label:"Liga Local",prize:1,rival:1,diff:"fácil",aiRate:.92,readBonus:-.04,clause:"nível fácil: bolsa 1x, rivais aprendendo e ritmo mais lento"},
  nacional:{label:"Liga Nacional",prize:3,rival:1,diff:"médio",aiRate:1.08,readBonus:.03,clause:"nível médio: bolsa 3x, rivais melhores atacando no ritmo e multa de 20% na derrota"},
  mundial:{label:"Liga Mundial",prize:5,rival:1,diff:"difícil",aiRate:1.22,readBonus:.07,clause:"nível difícil: bolsa 5x, elite com golpes melhores, ritmo alto e multa de 30% na derrota"}};
 function leagueDiff(){return LEAGUES[G.league]||LEAGUES.quebrada;}
@@ -1421,14 +1519,14 @@ function phaseLabel(){
 /* ================= carreira longa e legado =================
    O lutador envelhece de verdade: cada luta (camp + noite) vale ~4 meses.
    Auge até os 30; depois perde velocidade e vida, mas a mão fica pesada
-   de veterano. Um aluno da quebrada aparece, cresce lutando no amador,
+   de veterano. Um aluno do bairro aparece, cresce lutando no amador,
    um dia desafia o mestre pelo cinturão — e herda a academia na
-   aposentadoria, que entra pro Hall da Quebrada com os recordes. */
+   aposentadoria, que entra pro Hall das Lendas com os recordes. */
 var PROTEGE_ID=-1;
 function ageInt(){return Math.floor(G.age||19);}
 function agePhase(){
  var a=G.age||19;
- return a<23?"Promessa da quebrada":a<28?"Auge chegando":a<31?"Auge":
+ return a<23?"Promessa do bairro":a<28?"Auge chegando":a<31?"Auge":
   a<35?"Veterano":a<40?"Lenda viva":"Última dança";
 }
 function ageMods(){
@@ -1541,8 +1639,8 @@ function spawnProtege(){
 }
 function protegeOpponent(){
  var p=G.protege,pw=p.power;
- return {name:p.name,gender:"m",nick:p.nick,rank:p.stage==="campeao"?"Campeão da Quebrada":"Aluno da academia",
-  style:"Cria da quebrada, treinado por ti",stars:pw>=85?5:pw>=75?4:3,
+ return {name:p.name,gender:"m",nick:p.nick,rank:p.stage==="campeao"?"Campeão do Bairro":"Aluno da academia",
+  style:"Cria do bairro, treinado por ti",stars:pw>=85?5:pw>=75?4:3,
   hp:Math.round(240+pw*2.6),dmg:.62+pw*.007,speed:.92+pw*.0035,
   aggro:.72,block:.2+pw*.0018,prize:Math.round(600+pw*16),
   skin:p.skin,hair:0x120b06,hairStyle:p.hairStyle,beard:"none",tattoo:"arm",
@@ -1596,7 +1694,7 @@ function legacyFightHook(win,ko,sub,oppIdBefore,earned){
   rows+="<div class='earnRow'><span>🎂 Aniversário no camp</span><span class='amt'>"+a+" anos · "+agePhase()+"</span></div>";
   if(a===25)coach+=" Mestre: “25 anos: o auge tá chegando. É agora que se constrói lenda.”";
   if(a===30)coach+=" Mestre: “30 anos. A perna vai pesar um pouquinho daqui pra frente — mas tua mão nunca foi tão pesada.”";
-  if(a===33)coach+=" Mestre: “33 anos. Se um dia quiser pendurar as luvas, a quebrada te aposenta com festa. Sem pressa: quem decide é tu.”";
+  if(a===33)coach+=" Mestre: “33 anos. Se um dia quiser pendurar as luvas, a torcida te aposenta com festa. Sem pressa: quem decide é tu.”";
   if(a===36)coach+=" Mestre: “36 anos e ainda aqui. Isso já é lenda viva, moleque.”";
   if(a===40)coach+=" Mestre: “40 anos. Cada luta agora é a última dança — faz ela valer.”";
   if(a===35||a===40){try{rebuildFighter(P,playerCfg());}catch(e){}} /* o cabelo grisalha */
@@ -1604,9 +1702,9 @@ function legacyFightHook(win,ko,sub,oppIdBefore,earned){
  /* o aluno aparece, cresce e um dia desafia */
  if(!G.protege&&(G.champion||G.age>=27||G.wins>=10)){
   spawnProtege();
-  pushNews("Um moleque da quebrada começou a treinar na academia: "+protegeName()+", 16 anos, olhando tuas lutas de olho arregalado.");
+  pushNews("Um moleque do bairro começou a treinar na academia: "+protegeName()+", 16 anos, olhando tuas lutas de olho arregalado.");
   rows+="<div class='earnRow'><span>🧒 Novo aluno na academia</span><span class='amt'>"+protegeName()+" · 16 anos</span></div>";
-  coach+=" Mestre: “Tem um moleque novo no tatame, o "+G.protege.name+". Treina olhando pra ti. Um dia ele vai querer teu lugar — é assim que a quebrada continua.”";
+  coach+=" Mestre: “Tem um moleque novo no tatame, o "+G.protege.name+". Treina olhando pra ti. Um dia ele vai querer teu lugar — é assim que a torcida continua.”";
  }else if(G.protege){
   var p=G.protege;
   p.age+=1/3;p.power=Math.min(94,p.power+rand(1.2,2.8));
@@ -1615,7 +1713,7 @@ function legacyFightHook(win,ko,sub,oppIdBefore,earned){
   if(mark>(p.marks||0)){p.marks=mark;
    pushNews(mark===1?protegeName()+" estreou no amador e venceu: a academia inteira foi assistir.":
     mark===2?protegeName()+" tá empilhando vitória no amador ("+p.wins+"V · "+p.losses+"D). Falam que é o herdeiro da academia.":
-    protegeName()+" virou nome falado na quebrada. O aluno quer o cinturão do mestre.");
+    protegeName()+" virou nome falado na torcida. O aluno quer o cinturão do mestre.");
   }
   ensureProtegeOpponent();
   if(oppIdBefore===PROTEGE_ID){
@@ -1623,7 +1721,7 @@ function legacyFightHook(win,ko,sub,oppIdBefore,earned){
     coach+=" Mestre: “Tu venceu teu próprio aluno pelo cinturão. Ele saiu chorando e voltou treinando dobrado. A tocha ainda é tua.”";
     pushNews("Passagem de tocha adiada: o mestre venceu "+protegeName()+" e manteve o cinturão.");
    }else{p.stage="campeao";
-    coach+=" Mestre: “O aluno tomou o cinturão do mestre. Dói, mas olha o que tu construiu: a quebrada tem um campeão feito por ti.”";
+    coach+=" Mestre: “O aluno tomou o cinturão do mestre. Dói, mas olha o que tu construiu: a torcida tem um campeão feito por ti.”";
     pushNews(protegeName()+" tomou o cinturão do próprio mestre! A nova geração chegou.");
    }
   }else if(p.stage==="campeao"&&G.champion){
@@ -1658,9 +1756,9 @@ function renderLegacy(){
     G.champion?" · quando chegar na força "+Math.round(p.nextChallenge||78)+", desafia pelo cinturão":
     " · cresce a cada luta tua")+"</div>";
  }else{
-  html+="<div class='nItem'>🧒 Sem aluno ainda: vira "+adjW(meG(),"campeão")+", chega aos 27 anos ou a 10 vitórias e um moleque da quebrada aparece no tatame.</div>";
+  html+="<div class='nItem'>🧒 Sem aluno ainda: vira "+adjW(meG(),"campeão")+", chega aos 27 anos ou a 10 vitórias e um moleque do bairro aparece no tatame.</div>";
  }
- html+="<div class='nTitle' style='margin-top:7px'>Hall da Quebrada</div>"+hallHtml(5);
+ html+="<div class='nTitle' style='margin-top:7px'>Hall das Lendas</div>"+hallHtml(5);
  if(canRetire()){
   html+="<button class='ghostBtn' id='retireBtn' type='button'>🏅 Pendurar as luvas · aposentar com homenagem</button>"+
    "<div class='nItem'>Aposentar guarda teu nome no Hall e passa a academia pra nova geração. Dá pra continuar lutando também — quem decide é tu.</div>";
@@ -1679,7 +1777,7 @@ function renderLegacy(){
  }
 }
 function retireFighter(){
- var entry={name:G.fighterName||"Você, cria da Quebrada",gen:G.gen||1,
+ var entry={name:G.fighterName||"Você, cria do Bairro",gen:G.gen||1,
   wins:G.wins,losses:G.losses,kos:(G.records&&G.records.kos)||0,
   titles:G.titles,defenses:(G.records&&G.records.bestDefenses)||G.defenses,
   fame:G.fame,age:ageInt(),bodyStage:bodyStage().label,
@@ -1687,19 +1785,19 @@ function retireFighter(){
  G.hall=G.hall||[];G.hall.push(entry);
  var pos=hallEntries().indexOf(entry)+1;
  var p=G.protege;
- $("legacyTitle").textContent="🏅 Lenda da Quebrada";
- $("legacyHow").textContent=entry.name+" pendurou as luvas aos "+entry.age+" anos, na frente da quebrada inteira.";
+ $("legacyTitle").textContent="🏅 Lenda do Ringue";
+ $("legacyHow").textContent=entry.name+" pendurou as luvas aos "+entry.age+" anos, na frente do bairro inteiro.";
  $("legacyRows").innerHTML=
   "<div class='earnRow'><span>Cartel final</span><span class='amt'>"+entry.wins+"V · "+entry.losses+"D</span></div>"+
   "<div class='earnRow'><span>Nocautes</span><span class='amt'>"+entry.kos+" KO</span></div>"+
   "<div class='earnRow'><span>Títulos · defesas</span><span class='amt'>"+entry.titles+" · "+entry.defenses+"</span></div>"+
-  "<div class='earnRow'><span>Fama na quebrada</span><span class='amt'>"+entry.fame+"</span></div>"+
+  "<div class='earnRow'><span>Fama na torcida</span><span class='amt'>"+entry.fame+"</span></div>"+
   "<div class='earnRow'><span>🩹 Odômetro do corpo</span><span class='amt'>"+entry.bodyStage+
   " · "+entry.bodyHits+" golpes tomados · "+entry.bodyKd+" knockdown(s)</span></div>"+
-  "<div class='earnRow total'><span>Hall da Quebrada</span><span class='amt'>"+pos+"º de todos os tempos</span></div>";
+  "<div class='earnRow total'><span>Hall das Lendas</span><span class='amt'>"+pos+"º de todos os tempos</span></div>";
  paintAmts("legacyRows");
  $("legacySay").textContent="Mestre: “Eu vi tu chegar moleque e virar lenda. A placa com teu nome fica na parede da academia pra sempre.” Torcida: “"+(G.fighterName||"CAMPEÃO")+"! "+(G.fighterName||"CAMPEÃO")+"!”";
- $("legacyBtn").textContent=p?"🧒 Passar a tocha pro "+p.name:"🌱 Nova geração da quebrada";
+ $("legacyBtn").textContent=p?"🧒 Passar a tocha pro "+p.name:"🌱 Nova geração do bairro";
  $("menuOverlay").classList.remove("open");
  $("legacyOverlay").classList.add("open");
  sfx("cheer");saveGame();refreshGymControls();
@@ -1730,7 +1828,7 @@ function succession(){
  G.scouted=-1;G.phone={mood:null,oppId:-1,log:[],threads:{},contactId:null};
  G.planKey=null;G.planOpp=-1;G.rivalBook={};G.contract=null;G.leagueTitles={quebrada:0,nacional:0,mundial:0};G.league="quebrada"; /* dossiê era do lutador anterior; academia e carro ficam de herança */
  newTourney();
- pushNews("Nova geração na Academia da Quebrada: "+(G.fighterName||"um novo cria")+" assume o tatame. O nome no Hall continua na parede.");
+ pushNews("Nova geração na Academia do Bairro: "+(G.fighterName||"um novo cria")+" assume o tatame. O nome no Hall continua na parede.");
  saveGame();
  $("legacyOverlay").classList.remove("open");
  try{rebuildFighter(P,playerCfg());}catch(e){}
@@ -1742,19 +1840,43 @@ function succession(){
 /* ================= save permanente da carreira ================= */
 var SAVE_KEY="ringue-da-quebrada-carreira-v1";
 function saveGame(){
+ /* a chave vai inteira no save (edição, fase, resultados já
+    disputados e próximo adversário; a bolsa sai da fase × rival).
+    Se o aparelho estourar a cota do localStorage (foto do feed
+    pesa), salva de novo sem as fotos e, em último caso, sem
+    feed/RingueTok — carreira e chave nunca ficam pra trás por
+    causa de imagem, senão o avanço de fase se perdia no reload
+    e dava pra refazer a luta e farmar a bolsa. */
+ var payload={
+  v:1,money:G.money,wins:G.wins,losses:G.losses,champion:G.champion,
+  defenses:G.defenses,titles:G.titles,challengerId:G.challengerId,edition:G.edition,
+  tourney:G.tourney,levels:G.levels,xp:G.xp,equip:G.equip,
+  sound:G.sound,tutorialSeen:G.tutorialSeen,camp:G.camp,planKey:G.planKey,planOpp:G.planOpp,rivalBook:G.rivalBook,learned:G.learned,week:G.week,respect:G.respect,fame:G.fame,sponsor:G.sponsor,controlMode:G.controlMode,vibrate:G.vibrate,equipOn:G.equipOn,league:G.league,cageDeal:G.cageDeal,managerDeal:G.managerDeal,preso:G.preso,look:G.look,phone:G.phone,feed:(G.feed||[]).slice(0,20),scouted:G.scouted,postKey:G.postKey,posts:G.posts,points:G.points,gp:G.gp,comfort:G.comfort,
+  age:G.age,gen:G.gen,fighterName:G.fighterName,protege:G.protege,hall:G.hall,records:G.records,body:G.body,contract:G.contract,
+  fightSeq:G.fightSeq||0,lastElim:G.lastElim||null,onboard:G.onboard,lastSeen:Date.now(),warmupBoost:G.warmupBoost,ghost:G.ghost,modes:G.modes,heavy:G.heavy,team:G.team,life:G.life,promise:G.promise,shop:shopState(),leagueTitles:leagueTitlesState(),homeRestWeek:G.homeRestWeek||0,tok:(typeof tokSave==='function'?tokSave():G.tok)
+ };
  try{
-  localStorage.setItem(SAVE_KEY,JSON.stringify({
-   v:1,money:G.money,wins:G.wins,losses:G.losses,champion:G.champion,
-   defenses:G.defenses,titles:G.titles,challengerId:G.challengerId,edition:G.edition,
-   tourney:G.tourney,levels:G.levels,xp:G.xp,equip:G.equip,
-   sound:G.sound,tutorialSeen:G.tutorialSeen,camp:G.camp,planKey:G.planKey,planOpp:G.planOpp,rivalBook:G.rivalBook,learned:G.learned,week:G.week,respect:G.respect,fame:G.fame,sponsor:G.sponsor,controlMode:G.controlMode,vibrate:G.vibrate,equipOn:G.equipOn,league:G.league,cageDeal:G.cageDeal,managerDeal:G.managerDeal,preso:G.preso,look:G.look,phone:G.phone,feed:(G.feed||[]).slice(0,20),scouted:G.scouted,postKey:G.postKey,posts:G.posts,points:G.points,gp:G.gp,comfort:G.comfort,
-   age:G.age,gen:G.gen,fighterName:G.fighterName,protege:G.protege,hall:G.hall,records:G.records,body:G.body,contract:G.contract,
-   fightSeq:G.fightSeq||0,lastElim:G.lastElim||null,onboard:G.onboard,lastSeen:Date.now(),warmupBoost:G.warmupBoost,ghost:G.ghost,modes:G.modes,heavy:G.heavy,team:G.team,life:G.life,promise:G.promise,shop:shopState(),leagueTitles:leagueTitlesState(),homeRestWeek:G.homeRestWeek||0,tok:(typeof tokSave==='function'?tokSave():G.tok)
-  }));
-  var el=$("savedLabel");if(el)el.textContent="✓ Carreira salva neste aparelho";
- }catch(e){
-  var el2=$("savedLabel");if(el2)el2.textContent="Save indisponível neste navegador";
+  localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
+ }catch(e1){
+  try{
+   payload.feed=(payload.feed||[]).map(function(f){
+    var c={};for(var k in f)if(k!=="img")c[k]=f[k];return c;});
+   localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
+  }catch(e2){
+   try{
+    payload.feed=[];payload.tok=null;
+    if(payload.phone)payload.phone={mood:payload.phone.mood,
+     oppId:payload.phone.oppId,log:[],threads:{},
+     contactId:payload.phone.contactId};
+    localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
+   }catch(e3){
+    var el2=$("savedLabel");
+    if(el2)el2.textContent="Save indisponível neste navegador";
+    return;
+   }
+  }
  }
+ var el=$("savedLabel");if(el)el.textContent="✓ Carreira salva neste aparelho";
 }
 function loadGame(){
  try{
@@ -1762,6 +1884,32 @@ function loadGame(){
   if(!raw)return false;
   var s=JSON.parse(raw);
   if(!s||s.v!==1)return false;
+  /* mapas por entrante (pontos/seed/machucado): chave de save
+     antigo pode ser nome ("Otávio") — vira id, lixo sai fora */
+  function cleanIdMap(obj){
+   var out={};
+   if(obj&&typeof obj==="object")Object.keys(obj).slice(0,80).forEach(function(k){
+    var id=entrantId(k);
+    if(id!=null)out[id]=+obj[k]||0;
+   });
+   return out;
+  }
+  /* chave/GP de save antigo: entrante pode vir como nome
+     ("Otávio") ou id fora da lista — normaliza pra id válido
+     ou null, nunca quebra a abertura do jogo */
+  function cleanMatches(rounds){
+   if(!Array.isArray(rounds))return null;
+   return rounds.map(function(round){
+    if(!Array.isArray(round))return [];
+    return round.slice(0,8).map(function(m){
+     if(!m||typeof m!=="object")return {a:null,b:null,w:null,m:"",news:""};
+     return {a:entrantId(m.a),b:entrantId(m.b),w:entrantId(m.w),
+      m:typeof m.m==="string"?m.m.slice(0,60):"",
+      news:typeof m.news==="string"?m.news.slice(0,300):"",
+      hurtW:clamp(+m.hurtW||0,0,.6)};
+    });
+   });
+  }
   G.money=+s.money||0;G.wins=+s.wins||0;G.losses=+s.losses||0;
  G.homeRestWeek=+s.homeRestWeek||0;
   G.champion=!!s.champion;G.defenses=+s.defenses||0;G.titles=+s.titles||0;
@@ -1803,6 +1951,36 @@ function loadGame(){
   var _chalId=entrantId(s.challengerId);
   G.challengerId=(_chalId!=null&&_chalId>=0)?_chalId:6;
   G.edition=Math.max(1,+s.edition||1);
+  /* chave do torneio restaurada CEDO, antes dos campos
+     acessórios: se algum campo posterior do save antigo
+     tropeçar, a fase/adversário/resultados já estão de volta
+     e o boot não abre chave nova por cima (era o bug: dinheiro
+     e cartel voltavam, mas o banner regredia pras oitavas da
+     mesma edição e dava pra farmar a bolsa de novo). */
+  G.points=cleanIdMap(s.points);
+  G.lastElim=null;
+  if(s.lastElim&&typeof s.lastElim==="object"){
+   var _leId0=entrantId(s.lastElim.oppId);
+   if(_leId0!=null&&_leId0>=0)G.lastElim={
+    edition:clamp(+s.lastElim.edition||0,0,9999),
+    round:clamp(+s.lastElim.round||0,0,3),oppId:_leId0,
+    champId:entrantId(s.lastElim.champId)};}
+  var t=s.tourney;
+  if(t&&Array.isArray(t.matches)&&t.matches.length===4){
+   G.tourney={round:clamp(+t.round||0,0,3),
+    matches:cleanMatches(t.matches)||[[],[],[],[]],
+    news:Array.isArray(t.news)?t.news.slice(-14):[],attempts:+t.attempts||0,
+    seeds:cleanIdMap(t.seeds),
+    hurt:cleanIdMap(t.hurt)};
+   if(!Object.keys(G.tourney.seeds).length&&G.tourney.matches[0]){
+    var ids=[];G.tourney.matches[0].forEach(function(m){ids.push(m.a,m.b);});
+    ids.filter(function(id){return id!=null&&id>=0;})
+     .sort(function(a,b){return entrantPower(b)-entrantPower(a);})
+     .forEach(function(id,i){G.tourney.seeds[id]=i+1;});
+    G.tourney.seeds[-1]=16;
+   }
+   reconcileTourney(); /* fase coerente com o resultado já disputado */
+  }
   ATTRS.forEach(function(a){
    G.levels[a.id]=clamp((s.levels&&+s.levels[a.id])||0,0,MAX_LVL);
    G.xp[a.id]=clamp((s.xp&&+s.xp[a.id])||0,0,100);
@@ -1842,12 +2020,7 @@ function loadGame(){
   G._awayDays=G.lastSeen?Math.floor((Date.now()-G.lastSeen)/86400000):0;
   G._warmupPending=G._awayDays>=2&&(G.wins+G.losses)>0;
   G.fightSeq=clamp(+s.fightSeq||0,0,99999);
-  G.lastElim=null;
-  if(s.lastElim&&typeof s.lastElim==="object"){
-   var _leId=entrantId(s.lastElim.oppId);
-   if(_leId!=null&&_leId>=0)G.lastElim={edition:clamp(+s.lastElim.edition||0,0,9999),
-    round:clamp(+s.lastElim.round||0,0,3),oppId:_leId,
-    champId:entrantId(s.lastElim.champId)};}
+  /* lastElim já restaurado cedo, junto com a chave (acima) */
  G.camp=["pressao","esquiva","pontos"].indexOf(s.camp)>=0?s.camp:null;
   G.planKey=["ler","fraco","ritmo"].indexOf(s.planKey)>=0?s.planKey:null;
   var _planOpp=entrantId(s.planOpp);
@@ -1938,7 +2111,7 @@ function loadGame(){
   }
   G.feed=Array.isArray(s.feed)?s.feed.slice(0,20).filter(function(f){
    return f&&typeof f.text==="string";}).map(function(f){
-   return {who:String(f.who||"Quebrada").slice(0,40),me:!!f.me,
+   return {who:String(f.who||"Torcida").slice(0,40),me:!!f.me,
     text:String(f.text).slice(0,400),
     poster:typeof f.poster==="string"?f.poster.slice(0,120):"",
     img:(typeof f.img==="string"&&f.img.length<140000&&
@@ -1947,7 +2120,7 @@ function loadGame(){
     when:typeof f.when==="string"?f.when.slice(0,20):"agora",
     at:(isFinite(+f.at)&&+f.at>0)?+f.at:null,
     comments:Array.isArray(f.comments)?f.comments.slice(0,14).map(function(c){
-     return {who:String((c&&c.who)||"Quebrada").slice(0,40),
+     return {who:String((c&&c.who)||"Torcida").slice(0,40),
       text:String((c&&c.text)||"").slice(0,200)};}):[]};}):[];
   var _promId=(s.promise&&typeof s.promise==="object")?entrantId(s.promise.oppId):null;
   G.promise=(_promId!=null&&_promId>=0&&
@@ -1957,17 +2130,8 @@ function loadGame(){
   var _scoutId=entrantId(s.scouted);
   G.scouted=_scoutId==null?-1:_scoutId;
   G.postKey=typeof s.postKey==="string"?s.postKey:"";G.posts=Math.max(0,+s.posts||0);
-  /* mapas por entrante (pontos/seed/machucado): chave de save
-     antigo pode ser nome ("Otávio") — vira id, lixo sai fora */
-  function cleanIdMap(obj){
-   var out={};
-   if(obj&&typeof obj==="object")Object.keys(obj).slice(0,80).forEach(function(k){
-    var id=entrantId(k);
-    if(id!=null)out[id]=+obj[k]||0;
-   });
-   return out;
-  }
-  G.points=cleanIdMap(s.points);
+  /* pontos já restaurados cedo, junto com a chave (acima):
+     não sobrescrever os pontos das lutas simuladas no load */
   if(s.gp&&s.gp.active&&Array.isArray(s.gp.matches)&&s.gp.matches.length===3){
    G.gp={active:true,round:clamp(+s.gp.round||0,0,2),playerHurt:clamp(+s.gp.playerHurt||0,0,.6),
     hurt:cleanIdMap(s.gp.hurt),
@@ -1983,43 +2147,12 @@ function loadGame(){
     tattoo:["none","arm","chest","sleeve"].indexOf(LK.tattoo)>=0?LK.tattoo:"arm",
     build:["leve","equilibrado","forte"].indexOf(LK.build)>=0?LK.build:"equilibrado"};
   }
-  /* chave/GP de save antigo: entrante pode vir como nome
-     ("Otávio") ou id fora da lista — normaliza pra id válido
-     ou null, nunca quebra a abertura do jogo */
-  function cleanMatches(rounds){
-   if(!Array.isArray(rounds))return null;
-   return rounds.map(function(round){
-    if(!Array.isArray(round))return [];
-    return round.slice(0,8).map(function(m){
-     if(!m||typeof m!=="object")return {a:null,b:null,w:null,m:"",news:""};
-     return {a:entrantId(m.a),b:entrantId(m.b),w:entrantId(m.w),
-      m:typeof m.m==="string"?m.m.slice(0,60):"",
-      news:typeof m.news==="string"?m.news.slice(0,300):"",
-      hurtW:clamp(+m.hurtW||0,0,.6)};
-    });
-   });
-  }
   if(G.gp&&G.gp.matches){
    var _gm=cleanMatches(G.gp.matches);
    if(_gm&&_gm.length===3&&_gm[0].length)G.gp.matches=_gm;
    else G.gp=null;
   }
-  var t=s.tourney;
-  if(t&&Array.isArray(t.matches)&&t.matches.length===4){
-   G.tourney={round:clamp(+t.round||0,0,3),
-    matches:cleanMatches(t.matches)||[[],[],[],[]],
-    news:Array.isArray(t.news)?t.news.slice(-14):[],attempts:+t.attempts||0,
-    seeds:cleanIdMap(t.seeds),
-    hurt:cleanIdMap(t.hurt)};
-   if(!Object.keys(G.tourney.seeds).length&&G.tourney.matches[0]){
-    var ids=[];G.tourney.matches[0].forEach(function(m){ids.push(m.a,m.b);});
-    ids.filter(function(id){return id!=null&&id>=0;})
-     .sort(function(a,b){return entrantPower(b)-entrantPower(a);})
-     .forEach(function(id,i){G.tourney.seeds[id]=i+1;});
-    G.tourney.seeds[-1]=16;
-   }
-   if(!G.champion)ensureRound(G.tourney.round);
-  }
+  /* chave já restaurada e reconciliada cedo (acima) */
   /* loja e títulos por liga: save antigo nasce sem nada comprado */
   G.shop={owned:{},car:"hatch"};
   if(s.shop&&typeof s.shop==="object"){
@@ -2060,8 +2193,10 @@ function resetCareer(){
  newTourney();saveGame();
 }
 var _hadSave=loadGame();
-G._freshSave=!_hadSave; /* save novo abre direto batendo (primeiros 60s) */
-if(!_hadSave||!G.tourney)newTourney();
+G._freshSave=!_hadSave&&!G.tourney; /* save novo abre direto batendo (primeiros 60s) */
+/* só abre chave nova se nenhuma foi restaurada: load parcial de
+   save antigo nunca apaga a fase já disputada */
+if(!G.tourney)newTourney();
 function attr(id){for(var i=0;i<ATTRS.length;i++)if(ATTRS[i].id===id)return ATTRS[i];return ATTRS[0];}
 
 /* ================= primeiros 60 segundos =================
@@ -2214,6 +2349,7 @@ function startWarmup(){
  if(TRAIN){if(TRAIN.fee){G.money+=TRAIN.fee;updateChips();} /* da casa */
   TRAIN.id="reaquece";TRAIN.dur=20;TRAIN.fee=0;}
  $("trainTitle").textContent="Reaquecimento · 20s com o Mestre";
+ $("warmupSkip").textContent="Pular reaquecimento ✕";
  $("warmupSkip").style.display="block";
  showBanner("REAQUECIMENTO","Segue o comando do Mestre. Sem pensar, no reflexo!",1.8);
 }
@@ -2501,7 +2637,7 @@ function drawMatTex(x,w,h,top,bottom,bg){
   if(ok===0)x.moveTo(ox,oy);else x.lineTo(ox,oy);}x.closePath();x.stroke();
  x.textAlign="center";x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=10;x.shadowOffsetY=5;
  x.fillStyle="rgba(255,255,255,.82)";x.font="italic 900 72px Archivo, Arial";x.fillText("RINGUE",512,486);
- x.fillStyle="rgba(255,210,62,.92)";x.font="italic 900 72px Archivo, Arial";x.fillText("DA QUEBRADA",512,562);
+ x.fillStyle="rgba(255,210,62,.92)";x.font="italic 900 72px Archivo, Arial";x.fillText("DE LUTA",512,562);
  x.shadowBlur=0;x.shadowOffsetY=0;
  x.fillStyle="rgba(255,93,143,.68)";x.font="900 38px Archivo, Arial";x.fillText("· MMA ·",512,632);
  x.fillStyle="rgba(255,255,255,.3)";x.font="700 27px Archivo, Arial";
@@ -2514,22 +2650,16 @@ var fenceTex=canvasTex(256,256,function(x,w,h){
  x.clearRect(0,0,w,h);x.strokeStyle="rgba(205,218,235,.95)";x.lineWidth=3;
  for(var i=-h;i<w+h;i+=26){x.beginPath();x.moveTo(i,0);x.lineTo(i+h,h);x.stroke();x.beginPath();x.moveTo(i+h,0);x.lineTo(i,h);x.stroke();}
 },[7,2]);
-var crowdTex=canvasTex(1024,256,function(x,w,h){
- var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#0b0b20");g.addColorStop(1,"#191932");x.fillStyle=g;x.fillRect(0,0,w,h);
- var cols=["#7d4f28","#9a6c3c","#b98a5f","#5d3b20","#a5764a"],shirts=["#8a2438","#2c4a7e","#275c43","#9a7c2e","#4c3480","#8f8aa8","#96602a","#2e6a86","#c21835","#ffd23e"];
- for(var r=0;r<6;r++)for(var i=0;i<64;i++){
-  var px=i*16+8+((r%2)*7),py=34+r*38+Math.random()*5;
-  x.fillStyle=shirts[(Math.random()*shirts.length)|0];
-  x.beginPath();x.ellipse(px,py+12,7.6,9,0,0,7);x.fill();
-  x.fillStyle=cols[(Math.random()*cols.length)|0];
-  x.beginPath();x.arc(px,py,5.6,0,7);x.fill();
-  x.fillStyle="rgba(10,8,6,.9)";x.beginPath();x.arc(px,py-2.1,5.4,Math.PI,0);x.fill();
- }
- /* fileira de cima mais escura: profundidade em vez de confete */
- var shade=x.createLinearGradient(0,0,0,h);
- shade.addColorStop(0,"rgba(5,5,18,.5)");shade.addColorStop(.55,"rgba(5,5,18,.1)");shade.addColorStop(1,"rgba(5,5,18,0)");
- x.fillStyle=shade;x.fillRect(0,0,w,h);
-},[7,1]);
+var wallTex=canvasTex(1024,256,function(x,w,h){
+ var g=x.createLinearGradient(0,0,0,h);
+ g.addColorStop(0,"#07071a");g.addColorStop(.55,"#10102c");g.addColorStop(1,"#181838");
+ x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.fillStyle="rgba(125,160,255,.10)";
+ for(var i=0;i<8;i++)x.fillRect(i*128+4,0,3,h);
+ x.fillStyle="rgba(255,210,62,.85)";x.fillRect(0,34,w,5);
+ x.fillStyle="rgba(255,255,255,.20)";x.font="italic 900 44px Archivo, Arial";
+ x.textAlign="center";x.fillText("RINGUE DE LUTA",w/2,96);
+},[6,1]);
 
 var arena=new THREE.Group();scene.add(arena);
 var OCT_R=4.55; /* raio jogável até a grade */
@@ -2568,39 +2698,126 @@ var OCT_R=4.55; /* raio jogável até a grade */
   cap.position.set(post.position.x,1.76,post.position.z);
   cap.castShadow=false;arena.add(cap);window.__fenceCaps.push(cap);
  }
- /* arquibancada + torcida */
+ /* arquibancada de verdade: degraus em anel + bancos + gente
+    sentada (última fila com parte em pé). Nada de bolinha: cada
+    pessoa tem tronco com ombro, cabeça com cabelo/boné, braços
+    que levantam no hype, coxa, canela e tênis apoiado no degrau.
+    Tudo instanciado (1 draw call por parte) pra não pesar no
+    celular; perna/tênis são estáticos, só tronco/cabeça/cabelo/
+    braços animam no updateCrowd. */
+ var crowdRows=[[12.0,1.55,72],[13.8,2.60,80],[15.6,3.65,88],[17.4,4.70,96]];
  window.__tiers=[];
- for(var t=0;t<3;t++){
-  var tier=new THREE.Mesh(new THREE.CylinderGeometry(13.5+t*2.8,13.5+t*2.8,2.1,40,1,true),
-   new THREE.MeshStandardMaterial({map:crowdTex,roughness:.95,side:THREE.BackSide}));
-  tier.position.y=2.0+t*2.0;arena.add(tier);window.__tiers.push(tier);
- }
- var heads=new THREE.InstancedMesh(new THREE.SphereGeometry(.145,10,8),new THREE.MeshStandardMaterial({roughness:.85,color:0x9a9aad}),260);
- var bodies=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.18,.3,4,10),new THREE.MeshStandardMaterial({roughness:.9,color:0x9a9aad}),260);
- var dummy=new THREE.Object3D(),col=new THREE.Color();
- var skins=[0x6e4525,0x96683a,0xb98a5f,0x54331d,0xa5764a],shirts=[0x7e2434,0x2c4a7e,0x275c43,0x9a7c2e,0x4c3480,0x8f8aa8,0x96602a,0x2e6a86];
- window.__crowdBase=[];
- for(var j=0;j<260;j++){
-  var ang=Math.random()*Math.PI*2,row=(Math.random()*3)|0,rad=13.6+row*2.7+rand(-.5,.5),yy=1.35+row*2.0;
-  window.__crowdBase.push({a:ang,r:rad,y:yy,p:Math.random()*7,
-   sx:Math.sin(ang)*rad,cz:Math.cos(ang)*rad,rot:ang+Math.PI});
-  dummy.position.set(Math.sin(ang)*rad,yy,Math.cos(ang)*rad);dummy.rotation.set(0,ang+Math.PI,0);dummy.updateMatrix();
-  bodies.setMatrixAt(j,dummy.matrix);bodies.setColorAt(j,col.setHex(shirts[(Math.random()*shirts.length)|0]).multiplyScalar(.95));
-  dummy.position.y=yy+.52;dummy.updateMatrix();
-  heads.setMatrixAt(j,dummy.matrix);heads.setColorAt(j,col.setHex(skins[(Math.random()*skins.length)|0]).multiplyScalar(1));
- }
- arena.add(bodies);arena.add(heads);window.__crowdHeads=heads;window.__crowdBodies=bodies;
- /* braços da torcida: recolhidos no clima frio, pra cima na festa */
- var arms=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.045,.3,4,8),
-  new THREE.MeshStandardMaterial({roughness:.9,color:0x9a9aad}),520);
- for(var aj=0;aj<520;aj++){
-  var ab=window.__crowdBase[aj%260];
-  dummy.position.set(ab.sx,ab.y+.3,ab.cz);dummy.rotation.set(0,ab.rot,0);
-  dummy.scale.set(1,.3,1);dummy.updateMatrix();arms.setMatrixAt(aj,dummy.matrix);
-  arms.setColorAt(aj,col.setHex(shirts[(Math.random()*shirts.length)|0]).multiplyScalar(.9));
- }
- dummy.scale.set(1,1,1);
- arena.add(arms);window.__crowdArms=arms;
+ (function buildBleachers(){
+  var pts=[[10.95,-.42],[10.95,.93],[12.85,.93],[12.85,1.98],[14.65,1.98],
+   [14.65,3.03],[16.45,3.03],[16.45,4.08],[18.25,4.08],[18.25,5.55],
+   [18.7,5.55],[18.7,-.42]].map(function(p){return new THREE.Vector2(p[0],p[1]);});
+  var steps=new THREE.Mesh(new THREE.LatheGeometry(pts,56),
+   new THREE.MeshStandardMaterial({color:0x2c3060,roughness:.92,side:THREE.DoubleSide}));
+  steps.receiveShadow=true;arena.add(steps);window.__tiers.push(steps);
+  var benchCols=[0x6e2230,0x2a4066,0x26543e,0x5f4f22];
+  crowdRows.forEach(function(row,ri){
+   var bench=new THREE.Mesh(new THREE.TorusGeometry(row[0],.13,8,64),
+    new THREE.MeshStandardMaterial({color:benchCols[ri],roughness:.8}));
+   bench.rotation.x=Math.PI/2;bench.scale.set(1,1,.5);bench.userData.bench=true;
+   bench.position.y=row[1]-.10;arena.add(bench);window.__tiers.push(bench);
+  });
+  var wall=new THREE.Mesh(new THREE.CylinderGeometry(18.85,18.85,7.6,48,1,true),
+   new THREE.MeshStandardMaterial({map:wallTex,roughness:.95,side:THREE.BackSide}));
+  wall.position.y=3.35;arena.add(wall);window.__tiers.push(wall);
+ })();
+ (function buildCrowdPeople(){
+  var seed=20261230;
+  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+  function pick(a){return a[(rnd()*a.length)|0];}
+  var skins=[0x6e4525,0x96683a,0xb98a5f,0x54331d,0xa5764a,0xe8b08a,0x7a4a21],
+   shirts=[0x7e2434,0x2c4a7e,0x275c43,0x9a7c2e,0x4c3480,0x8f8aa8,0x96602a,
+    0x2e6a86,0xd8d4e8,0xc21835,0x1f7a8c,0xe0e4f0,0x3a3f5c,0xb8860b],
+   pants=[0x23263c,0x2e3a5c,0x1c1c26,0x4a3a2a,0x33413a,0x5c2e3a],
+   hairs=[0x14100c,0x241a12,0x3a2a1a,0x0d0d0d,0x4a3826,0x6e6e7a,0x8a6d2f],
+   caps=[0xc21835,0x2e6ff2,0xffd23e,0x37e08b,0xf2f2f2],
+   shoes=[0xf2f2f2,0x1c1c26,0xc21835,0x2e6ff2];
+  window.__crowdBase=[];
+  crowdRows.forEach(function(row,ri){
+   for(var i=0;i<row[2];i++){
+    var ang=(i+rnd()*.7)/row[2]*Math.PI*2;
+    var aisle=Math.abs(((ang-Math.PI/4)%(Math.PI/2)+Math.PI*1.5)%(Math.PI/2)-Math.PI/4);
+    if(aisle<.05)continue; /* corredor da arquibancada */
+    if(rnd()<.10)continue; /* lugar vazio aqui e ali */
+    var stand=ri===3&&rnd()<.38;
+    var seatY=row[1],footY=seatY-.62,sc=.92+rnd()*.16;
+    window.__crowdBase.push({a:ang,r:row[0]+(rnd()-.5)*.22,seatY:seatY,
+     y:stand?footY+.95*sc:seatY+.36*sc,
+     hy:stand?footY+1.52*sc:seatY+.84*sc,
+     sx:0,cz:0,rot:ang+Math.PI,p:rnd()*7,sc:sc,w:.9+rnd()*.3,
+     stand:stand,bald:rnd()<.10,cap:rnd()<.16,
+     skin:pick(skins),shirt:pick(shirts),pants:pick(pants),
+     hair:pick(hairs),capCol:pick(caps),shoe:pick(shoes)});
+   }
+  });
+  var base=window.__crowdBase,N=base.length;
+  base.forEach(function(b){b.sx=Math.sin(b.a)*b.r;b.cz=Math.cos(b.a)*b.r;});
+  function part(geo,count){
+   var m=new THREE.InstancedMesh(geo,
+    new THREE.MeshStandardMaterial({roughness:.88,color:0xffffff}),count);
+   m.frustumCulled=false;arena.add(m);return m;
+  }
+  var torsoGeo=new THREE.CapsuleGeometry(.20,.34,4,10);torsoGeo.scale(1.16,1,.82);
+  var headGeo=new THREE.SphereGeometry(.168,10,8);headGeo.scale(.92,1.08,.98);
+  var hairGeo=new THREE.SphereGeometry(.178,10,6,0,Math.PI*2,0,1.85);
+  hairGeo.scale(.95,1.05,1);hairGeo.translate(0,.022,-.016);
+  var armGeo=new THREE.CapsuleGeometry(.06,.30,4,8);
+  var thighGeo=new THREE.CapsuleGeometry(.078,.26,4,8);
+  var shinGeo=new THREE.CapsuleGeometry(.06,.26,4,8);
+  var shoeGeo=new THREE.BoxGeometry(.11,.07,.27);
+  var bodies=part(torsoGeo,N),heads=part(headGeo,N),hair=part(hairGeo,N),
+   arms=part(armGeo,N*2),thighs=part(thighGeo,N*2),
+   shins=part(shinGeo,N*2),shoeM=part(shoeGeo,N*2);
+  var dummy=new THREE.Object3D(),col=new THREE.Color();
+  base.forEach(function(b,i){
+   var sa=Math.sin(b.a),ca=Math.cos(b.a);
+   var fx=-sa,fz=-ca,rx=-ca,rz=sa; /* frente pro centro / lado */
+   bodies.setColorAt(i,col.setHex(b.shirt).multiplyScalar(1.3));
+   heads.setColorAt(i,col.setHex(b.skin).multiplyScalar(1.18));
+   hair.setColorAt(i,col.setHex(b.cap?b.capCol:b.hair));
+   for(var sd=0;sd<2;sd++){
+    var sgn=sd?1:-1,ix=i*2+sd;
+    arms.setColorAt(ix,col.setHex(b.shirt).multiplyScalar(1.15));
+    thighs.setColorAt(ix,col.setHex(b.pants));
+    shins.setColorAt(ix,col.setHex(b.pants).multiplyScalar(.9));
+    shoeM.setColorAt(ix,col.setHex(b.shoe));
+    var hipX=b.sx+rx*.13*sgn*b.w,hipZ=b.cz+rz*.13*sgn*b.w;
+    if(b.stand){
+     var footY=b.seatY-.62;
+     dummy.position.set(hipX,footY+.60*b.sc,hipZ);
+     dummy.rotation.set(0,b.rot,0);dummy.scale.set(b.sc,b.sc*1.35,b.sc);
+     dummy.updateMatrix();thighs.setMatrixAt(ix,dummy.matrix);
+     dummy.position.set(hipX+fx*.03,footY+.22*b.sc,hipZ+fz*.03);
+     dummy.scale.set(b.sc,b.sc,b.sc);dummy.updateMatrix();
+     shins.setMatrixAt(ix,dummy.matrix);
+     dummy.position.set(hipX+fx*.09,footY+.035,hipZ+fz*.09);
+     dummy.updateMatrix();shoeM.setMatrixAt(ix,dummy.matrix);
+    }else{
+     dummy.position.set(hipX+fx*.20*b.sc,b.seatY-.02,hipZ+fz*.20*b.sc);
+     dummy.rotation.set(0,b.rot,0);dummy.rotateX(Math.PI/2+.16);
+     dummy.scale.set(b.sc,b.sc,b.sc);dummy.updateMatrix();
+     thighs.setMatrixAt(ix,dummy.matrix);
+     dummy.position.set(hipX+fx*.40*b.sc,b.seatY-.34*b.sc,hipZ+fz*.40*b.sc);
+     dummy.rotation.set(0,b.rot,0);dummy.rotateX(.10);
+     dummy.updateMatrix();shins.setMatrixAt(ix,dummy.matrix);
+     dummy.position.set(hipX+fx*.47*b.sc,b.seatY-.585,hipZ+fz*.47*b.sc);
+     dummy.rotation.set(0,b.rot,0);dummy.updateMatrix();
+     shoeM.setMatrixAt(ix,dummy.matrix);
+    }
+   }
+  });
+  dummy.scale.set(1,1,1);
+  window.__crowdHeads=heads;window.__crowdBodies=bodies;
+  window.__crowdHair=hair;window.__crowdArms=arms;
+  window.__crowdParts=[bodies,heads,hair,arms,thighs,shins,shoeM];
+ })();
+ /* gente já posada no primeiro quadro da entrada, sem esperar
+    o primeiro updateCrowd do loop */
+ try{updateCrowd(0);}catch(e){}
  /* truss + telão (rig de TV: some na quadra do bairro) */
  window.__rig=[];
  var truss=new THREE.Mesh(new THREE.TorusGeometry(6.4,.09,10,48),new THREE.MeshStandardMaterial({color:0x2a2e48,roughness:.35,metalness:.85}));
@@ -2635,27 +2852,26 @@ var OCT_R=4.55; /* raio jogável até a grade */
   /* luzinhas de celular na arquibancada */
   var phGeo=new THREE.BufferGeometry(),phPos=[];
   for(var ph=0;ph<170;ph++){
-   var pa=Math.random()*Math.PI*2,pr2=13.4+((Math.random()*3)|0)*2.7+rand(-.6,.6);
-   phPos.push(Math.sin(pa)*pr2,1.9+((Math.random()*3)|0)*2+Math.random()*.7,Math.cos(pa)*pr2);
+   var pa=Math.random()*Math.PI*2,prow=crowdRows[(Math.random()*4)|0];
+   phPos.push(Math.sin(pa)*prow[0],prow[1]+.95+Math.random()*.35,Math.cos(pa)*prow[0]);
   }
   phGeo.setAttribute("position",new THREE.Float32BufferAttribute(phPos,3));
   var phones=new THREE.Points(phGeo,new THREE.PointsMaterial({color:0xfff3d0,size:.09,
    transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
   arena.add(phones);window.__rig.push(phones);
   /* faixas da torcida penduradas na arquibancada */
-  [["QUEBRADA","#c21835"], ["NOITE DE LUTA","#1479b8"], ["TORNEIO","#b8860b"], ["É HOJE!","#275c43"]]
+  [["RINGUE DE LUTA","#c21835"], ["NOITE DE LUTA","#1479b8"], ["TORNEIO","#b8860b"], ["É HOJE!","#275c43"]]
   .forEach(function(bn,bi){
    var bTex=canvasTex(512,96,function(x,w,h){
     x.fillStyle=bn[1];x.fillRect(0,0,w,h);
     x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=6;x.strokeRect(8,8,w-16,h-16);
-    x.fillStyle="#ffffff";x.font="italic 900 54px Archivo, Arial";x.textAlign="center";
-    x.fillText(bn[0],w/2,66);
+    x.fillStyle="#ffffff";x.font="italic 900 "+(bn[0].length>12?42:54)+"px Archivo, Arial";x.textAlign="center";x.fillText(bn[0],w/2,66);
    });
    var ba=bi/4*Math.PI*2+Math.PI/5;
    var banner=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.86),
     new THREE.MeshBasicMaterial({map:bTex,side:THREE.DoubleSide}));
-   banner.position.set(Math.sin(ba)*12.7,3.6,Math.cos(ba)*12.7);
-   banner.lookAt(0,3.2,0);arena.add(banner);window.__rig.push(banner);
+   banner.position.set(Math.sin(ba)*10.88,.48,Math.cos(ba)*10.88);
+   banner.lookAt(0,.48,0);arena.add(banner);window.__rig.push(banner);
   });
  })();
 if(window.__rdqBoot)window.__rdqBoot.stage(44,"Octógono montado");
@@ -2737,20 +2953,24 @@ function walkoutRampY(x){
    new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.05,
     blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
   cone.position.set(sd*8.05,1.85,0);cone.rotation.z=-sd*.74;g.add(cone);
-  /* portão na grade: batentes da cor do canto */
+  /* portão na grade: batentes da cor do canto, rentes à grade —
+     topo do batente no topo do painel (1,78) e barra do topo no
+     eixo do trilho (1,80): moldura acima da grade lia como
+     portão aberto/descolado no meio da luta */
   var door=[];
   [-1,1].forEach(function(zs){
-   var dp=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1.9,10),
+   var dp=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1.78,10),
     new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.35}));
-   dp.position.set(sd*OCT_R,.95,zs*1.04);arena.add(dp);door.push(dp);
+   dp.position.set(sd*OCT_R,.89,zs*1.04);arena.add(dp);door.push(dp);
   });
   var dbar=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.16,10),
    new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.35}));
-   dbar.rotation.x=Math.PI/2;dbar.position.set(sd*OCT_R,1.92,0);arena.add(dbar);door.push(dbar);
-   /* barra do meio do portão: desliza junto do painel e, fechada,
-      marca a porta na grade durante a luta inteira */
-   var gateBar=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,
-     2*4.55*Math.tan(Math.PI/8)+.12,10),
+   dbar.rotation.x=Math.PI/2;dbar.position.set(sd*OCT_R,1.8,0);arena.add(dbar);door.push(dbar);
+   /* barra do meio do portão: só a largura da porta (batente a
+      batente), desliza junto do painel e, fechada, encosta nos
+      batentes — atravessando o painel inteiro ela passava dos
+      cantos da grade e descolava do desenho */
+   var gateBar=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.16,10),
     new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.35}));
    gateBar.rotation.z=Math.PI/2;gateBar.rotation.y=sd>0?Math.PI/2:Math.PI*3/2;
    gateBar.position.set(sd*OCT_R,.95,0);arena.add(gateBar);
@@ -2803,7 +3023,7 @@ function setGateOpen(sd,open){
  if(typeof WALKOUT!=="undefined")WALKOUT.sides.forEach(function(w){
   if(w.s===sd&&w.gateBar){
    w.gateBar.position.set(sd*OCT_R+sd*open*.22,.95,-slide);
-   w.gateBar.scale.y=OCT_R/4.55;}});
+   w.gateBar.scale.y=1; /* largura da porta é fixa em toda grade */}});
 }
 function gateOpenAmount(sd){return GATE_OPEN[sd>0?"east":"west"]||0;}
 function resetGates(){setGateOpen(1,0);setGateOpen(-1,0);}
@@ -2859,34 +3079,48 @@ function drawScreen(line1,line2,accent){
 }
 drawScreen("RINGUE DE LUTA","NOITE DE LUTA","#ffd23e");
 function updateCrowd(t){
- /* arena invisível (academia/carro/treino) não anima torcida:
-    eram 520 matrizes + upload de buffer 20×/s pra ninguém ver */
+ /* arena invisível (academia/carro/treino) não anima torcida */
  if(!arena.visible)return;
  var heads=window.__crowdHeads,bodies=window.__crowdBodies,base=window.__crowdBase;
  if(!heads)return;
- var arms=window.__crowdArms;
+ var arms=window.__crowdArms,hair=window.__crowdHair;
  var amp=.03+G.crowdHype*.16,dummy=updateCrowd.d||(updateCrowd.d=new THREE.Object3D());
  for(var i=0;i<base.length;i++){
-  var b=base[i],bob=Math.abs(Math.sin(t*3.2+b.p))*amp;
-  dummy.scale.set(1,1,1);
-  dummy.position.set(b.sx,b.y+bob,b.cz);dummy.rotation.set(0,b.rot,0);dummy.updateMatrix();
+  var b=base[i],bob=Math.abs(Math.sin(t*3.2+b.p))*amp*(b.stand?1.35:.7);
+  var lean=.05+G.crowdHype*.10+Math.sin(t*2.1+b.p)*.02*G.crowdHype;
+  dummy.position.set(b.sx,b.y+bob,b.cz);
+  dummy.rotation.set(0,b.rot,0);dummy.rotateX(lean);
+  dummy.scale.set(b.w*b.sc,b.sc,b.sc);dummy.updateMatrix();
   bodies.setMatrixAt(i,dummy.matrix);
-  dummy.position.y=b.y+.52+bob;dummy.updateMatrix();heads.setMatrixAt(i,dummy.matrix);
+  dummy.position.y=b.hy+bob;
+  dummy.scale.set(b.sc,b.sc,b.sc);dummy.updateMatrix();
+  heads.setMatrixAt(i,dummy.matrix);
+  if(hair){
+   dummy.scale.set(b.bald?.001:b.sc,b.bald?.001:b.sc,b.bald?.001:b.sc);
+   dummy.updateMatrix();hair.setMatrixAt(i,dummy.matrix);
+  }
   if(arms){
-   /* onda: cada um levanta os braços no seu tempo quando o hype sobe */
+   /* braço de verdade: pendurado no clima frio, pra cima na festa,
+      cada um no seu tempo quando o hype sobe */
    var raise=clamp(G.crowdHype*1.5-.25+Math.sin(t*2.6+b.p*2)*.35*G.crowdHype,0,1);
-   var px=Math.cos(b.rot),pz=-Math.sin(b.rot);
+   var rx=-Math.cos(b.a),rz=Math.sin(b.a);
    for(var sd=0;sd<2;sd++){
     var sgn=sd?1:-1;
-    dummy.position.set(b.sx+px*.24*sgn,b.y+.28+bob+raise*.34,b.cz+pz*.24*sgn);
-    dummy.rotation.set(0,b.rot,sgn*(.25+raise*.55)+Math.sin(t*5+b.p+sd*2)*.3*raise);
-    dummy.scale.set(1,.32+raise*.85,1);dummy.updateMatrix();
+    var phi=.32+raise*2.25+Math.sin(t*5+b.p+sd*2)*.28*raise;
+    var dx=sgn*Math.sin(phi),dy=-Math.cos(phi),half=.21*b.sc;
+    dummy.position.set(
+     b.sx+rx*(.26*b.w*b.sc+dx*half),
+     b.y+.20*b.sc+bob+dy*half,
+     b.cz+rz*(.26*b.w*b.sc+dx*half));
+    dummy.rotation.set(0,b.rot,0);dummy.rotateZ(sgn*(phi-Math.PI));
+    dummy.scale.set(b.sc,b.sc,b.sc);dummy.updateMatrix();
     arms.setMatrixAt(i*2+sd,dummy.matrix);
    }
   }
  }
  dummy.scale.set(1,1,1);
  bodies.instanceMatrix.needsUpdate=true;heads.instanceMatrix.needsUpdate=true;
+ if(hair)hair.instanceMatrix.needsUpdate=true;
  if(arms)arms.instanceMatrix.needsUpdate=true;
 }
 
@@ -2929,7 +3163,7 @@ function buildFighter(cfg){
  var hips=new THREE.Group();hips.position.y=.99;body.add(hips);
  /* pelve + shorts */
  ball(hips,shortsM,0,.02,0,.205*B,.155,.165);
- var waist=new THREE.Mesh(new THREE.CylinderGeometry(.205*B,.215*B,.13,28),new THREE.MeshPhysicalMaterial({map:shortsTexFn(cfg.word||"QUEBRADA","#"+new THREE.Color(cfg.shorts).getHexString()),roughness:.5,sheen:.7,sheenRoughness:.5,envMapIntensity:.6}));
+ var waist=new THREE.Mesh(new THREE.CylinderGeometry(.205*B,.215*B,.13,28),new THREE.MeshPhysicalMaterial({map:shortsTexFn(cfg.word||"RINGUE","#"+new THREE.Color(cfg.shorts).getHexString()),roughness:.5,sheen:.7,sheenRoughness:.5,envMapIntensity:.6}));
  waist.position.y=.13;waist.scale.z=.82;waist.castShadow=true;hips.add(waist);
  /* tronco: abdômen, peito, peitorais, dorsais, trapézio */
  var torso=new THREE.Group();torso.position.y=.1;hips.add(torso);
@@ -3069,7 +3303,7 @@ function buildFighter(cfg){
  var legL=buildLeg(-1),legR=buildLeg(1);
  return {root:root,body:body,hips:hips,torso:torso,head:headG,armL:armL,armR:armR,legL:legL,legR:legR,eyes:eyes,brows:brows,cfg:cfg};
 }
-var PLAYER_CFG={skin:0xa0662c,hair:0x120b06,hairStyle:"fade",beard:"trimmed",tattoo:"arm",build:1.02,shorts:0xc21835,gloves:0xe01b24,word:"QUEBRADA"};
+var PLAYER_CFG={skin:0xa0662c,hair:0x120b06,hairStyle:"fade",beard:"trimmed",tattoo:"arm",build:1.02,shorts:0xc21835,gloves:0xe01b24,word:"RINGUE"};
 /* físico do criador: efeito real leve (dano x velocidade x vida) */
 /* corpos: Comprido alcanca primeiro e bate da borda, Tronco e curto
    e pesado (precisa entrar), Normal e o meio. Alcance e real: mexe
@@ -3120,7 +3354,7 @@ function physiqueEvo(){
 function physiqueLabel(e){
  e=e==null?physiqueEvo():e;
  return e>=.85?"Shape de campeão":e>=.55?"Forte de verdade":
-  e>=.25?"Ganhando forma":"Normal da quebrada";
+  e>=.25?"Ganhando forma":"Normal do bairro";
 }
 function playerCfg(){ /* visual escolhido no criador de personagem */
  var L=G.look||{};
@@ -3128,7 +3362,7 @@ function playerCfg(){ /* visual escolhido no criador de personagem */
   skin:L.skin||0xa0662c,hair:(G.age||19)>=40?0x9a9a9a:(G.age||19)>=35?0x555049:(L.hair||0x120b06), /* grisalho de lenda */
   hairStyle:L.hairStyle||(L.gender==="f"?"bun":"fade"),beard:L.gender==="f"?"none":(L.beard||"trimmed"),
   tattoo:L.tattoo||"arm",build:buildType().scale,evo:physiqueEvo(),
-  shorts:L.shorts||0xc21835,gloves:L.gloves||0xe01b24,word:"QUEBRADA",
+  shorts:L.shorts||0xc21835,gloves:L.gloves||0xe01b24,word:"RINGUE",
   /* lutadora sempre de top de luta, em cor DIFERENTE do shorts
      (mesma cor dos pes a cabeca lia como macacao) */
   shirt:L.gender==="f"?topColorFor({shorts:L.shorts||0xc21835,gloves:L.gloves||0xe01b24}):undefined};
@@ -3418,17 +3652,17 @@ function buildScale(B,base){return clamp(base+(B-1)*.45,base-.16,base+.20);}
    lutador/NPC ganha altura, rosto, cabelo, barba, tom e roupa
    proprios — ninguem gemeo do outro (veredito do dono). */
 function personSeed(cfg){
- var seed=String((cfg&&cfg.name)||(cfg&&cfg.word)||"quebrada")+"|"+
+ var seed=String((cfg&&cfg.name)||(cfg&&cfg.word)||"ringue")+"|"+
   ((cfg&&cfg.skin)||0)+"|"+((cfg&&cfg.hair)||0)+"|"+((cfg&&cfg.shorts)||0);
  var h=2166136261;
  for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619);}
  function rnd(){h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;
   return ((h>>>0)%10000)/10000;}
- var isPlayer=cfg&&cfg.word==="QUEBRADA";
+ var isPlayer=cfg&&isRingueWord(cfg.word);
  return {rnd:rnd,
   height:isPlayer?1:.95+rnd()*.11,
   hairPick:rnd(),beardPick:rnd(),shirtStyle:(rnd()*3)|0,
-  skinShift:isPlayer?1:.93+rnd()*.14};
+  skinShift:1}; /* tom escolhido respeitado, sem clarear ninguem */
 }
 /* tom de pele FIEL ao escolhido, do bem claro ao bem escuro:
    sem clarear (o piso antigo levantava pele preta pra marrom
@@ -3448,18 +3682,18 @@ function varyBones(bones,cfg,unit){
  if(bones.Head)bones.Head.scale.set(headW,headH,headD);
  if(bones.Neck)bones.Neck.scale.set(.9+rnd()*.25,.86+rnd()*.34,.9+rnd()*.25);
  /* tronco/ombro/quadril: uns largos, uns estreitos, uns barrigudos */
- if(bones.Spine2){var tw=.87+rnd()*.30,td=.88+rnd()*.30;
+ if(bones.Spine2){var tw=.90+rnd()*.22,td=.90+rnd()*.22;
   bones.Spine2.scale.set(tw,1,td);}
  if(bones.Spine1){var aw=.90+rnd()*.24;bones.Spine1.scale.set(aw,1,aw*(.92+rnd()*.22));}
  if(bones.Hips){var hw=.89+rnd()*.24;bones.Hips.scale.set(hw,1,hw*(.92+rnd()*.18));}
- var sh=(rnd()-.5)*.09*(unit||1);
+ var sh=(rnd()-.5)*.036*(unit||1); /* ombro nao desloca a ponto de entortar o braco */
  if(bones.LeftShoulder)bones.LeftShoulder.position.x+=sh;
  if(bones.RightShoulder)bones.RightShoulder.position.x-=sh;
  /* braco/perna em comprimento humano variado, sem deformar */
  /* braço/perna com o MESMO comprimento dos dois lados: sortear cada
     lado separado deixava a lutadora (e todo mundo) torta, um membro
     mais comprido que o outro */
- var armLen=.94+rnd()*.13;
+ var armLen=.96+rnd()*.09;
  if(bones.LeftArm)bones.LeftArm.scale.set(1,armLen,1);
  if(bones.RightArm)bones.RightArm.scale.set(1,armLen,1);
  var legLen=.95+rnd()*.10;
@@ -3634,7 +3868,7 @@ function buildMocapFighter(cfg){
  });
  /* nome no shorts, curvo no quadril */
  (function(){
-  var word=(cfg.word||"QUEBRADA").toUpperCase();
+  var word=(cfg.word||"RINGUE").toUpperCase();
   var tex=canvasTex(512,128,function(x,w,h){
    x.clearRect(0,0,w,h);
    x.fillStyle="rgba(255,255,255,.96)";x.font="italic 900 62px Archivo, Arial";
@@ -3650,8 +3884,15 @@ function buildMocapFighter(cfg){
   patch.userData.gearScale=new THREE.Vector3(W,sy,W);patch.castShadow=false;
   attachGear(bones.Hips,patch,0,.962*sy,.152*W);
  })();
+ /* lutadora: blusa de modelo vestida (manga/gola/barra, ombro
+    coberto), tronco volta a ser pele por baixo — nunca tinta */
+ var _femTop=false;
+ if(cfg.shirt&&genderOf(cfg)==="f"&&!cfg.team&&!cfg.suit){
+  try{_femTop=dressShirtModel(bones,cfg,W,"shirt");}catch(e){}
+  if(_femTop)paint("mat_torso",skinHex);
+ }
  /* top/blusa de luta: peca sobre o tronco, nao tinta */
- if(cfg.shirt){
+ if(cfg.shirt&&!_femTop){
   var topM=new THREE.MeshPhysicalMaterial({color:cfg.shirt,roughness:.58,
    map:_fabricTex,bumpMap:_fabricTex,bumpScale:.25,sheen:.85,sheenRoughness:.5,
    envMapIntensity:.65,side:THREE.DoubleSide});
@@ -3664,7 +3905,9 @@ function buildMocapFighter(cfg){
  var gloveM=leatherMat(cfg.gloves);
  gloveM.map=_leatherTex;gloveM.bumpMap=_leatherTex;gloveM.bumpScale=.25;
  gloveM.emissive=new THREE.Color(cfg.gloves);gloveM.emissiveIntensity=.07;
- var strapM=clothMat(0x14141c,.55),patchM=clothMat(0xf5f2ea,.45);
+ var strapM=clothMat(0x14141c,.55),patchM=clothMat(
+  new THREE.Color(cfg.gloves).lerp(new THREE.Color(0xffffff),.38)
+  .getHex(),.45); /* remendo tonal, sem quadrado na luva */
  if(!cfg.noGloves)[-1,1].forEach(function(sd){
   var bone=sd<0?bones.RightHand:bones.LeftHand; /* Mixamo: direita é -x */
   attachGear(bone,gearMesh(GG.glove,gloveM,.067,.060,.098),sd*.716*W,1.380*sy,.220*W);
@@ -3738,11 +3981,14 @@ function dressGlove(bone,sd,cx,cy,cz,dir,scale,gloveM,GG){
   if(rx||ry)m.rotation.set(rx||0,ry||0,0);
   g.add(m);return m;
  }
- part(GG.glove,gloveM,.080,.076,.130,0,0,.012); /* corpo: ponta no mesmo lugar, largura de luva */
- part(GG.glove,gloveM,.030,.028,.060,-.058,-.014,.038,-.30,-.35); /* polegar colado, por dentro */
- part(GG.cuff,gloveM,.84,1,.80,0,0,-.112,Math.PI/2,0); /* punho afunilado cobrindo o pulso */
- part(GG.cuff,gloveM.userData.strapM,.89,.58,.85,0,0,-.126,Math.PI/2,0); /* faixa de velcro abracando */
- part(GG.patch,gloveM.userData.strapM,.040,.010,.056,0,.068,.016,.18,0); /* remendo costurado no dorso */
+ /* encaixe no punho (print da luva amarela sobrando): corpo menor
+    e centrado na mao, cuff justo abracando o pulso sem sobra */
+ part(GG.glove,gloveM,.071,.067,.116,0,0,.018);
+ part(GG.glove,gloveM,.026,.024,.052,-.05,-.012,.04,-.30,-.35); /* polegar colado, por dentro */
+ part(GG.cuff,gloveM,.76,.92,.72,0,0,-.098,Math.PI/2,0); /* punho afunilado cobrindo o pulso */
+ part(GG.cuff,gloveM.userData.strapM,.81,.52,.77,0,0,-.112,Math.PI/2,0); /* faixa de velcro abracando */
+ part(GG.patch,gloveM.userData.patchM||gloveM.userData.strapM,
+  .034,.008,.036,0,.058,.02,.18,0); /* remendo tonal no dorso, nunca quadrado preto */
  var q=new THREE.Quaternion().setFromRotationMatrix(
   new THREE.Matrix4().makeBasis(x,y,z));
  attachWorld(bone,g,cx,cy,cz,q.x,q.y,q.z,q.w);
@@ -3751,7 +3997,7 @@ function dressGlove(bone,sd,cx,cy,cz,dir,scale,gloveM,GG){
 }
 function gloveColorOf(cfg){ /* vermelho vivo do nº8; o vermelho apagado
    do save antigo do jogador vira esse, sem mexer na cor dos rivais */
- return (cfg&&cfg.word==="QUEBRADA"&&cfg.gloves===0xc21835)?0xe01b24:
+ return (cfg&&isRingueWord(cfg.word)&&cfg.gloves===0xc21835)?0xe01b24:
   (cfg&&cfg.gloves)||0xe01b24;}
 function gloveMaterial(cfg){
  var gc=gloveColorOf(cfg);
@@ -3762,6 +4008,10 @@ function gloveMaterial(cfg){
  var c=new THREE.Color(gc);
  var lum=.2126*c.r+.7152*c.g+.0722*c.b;
  m.userData.strapM=clothMat(lum>.34?0x1c1c22:0xf5f2ea,.55);
+ /* remendo do dorso em tom da propria luva, so um degrau mais
+    claro: costura de luva de verdade, sem quadrado preto */
+ m.userData.patchM=clothMat(new THREE.Color(gc)
+  .lerp(new THREE.Color(0xffffff),.38).getHex(),.5);
  return m;
 }
 
@@ -5166,7 +5416,7 @@ function shirtModelBase(){
    gira a manga pra direcao do braco no bind e transfere o peso do
    esqueleto dos vertices do corpo mais proximos. A blusa vira uma
    SkinnedMesh no mesmo esqueleto: mexe junto, com dobra do modelo. */
-function dressShirtModel(bones,cfg,W){
+function dressShirtModel(bones,cfg,W,kind){
  if(!bones||!bones.Spine2||!bones.Neck||!bones.Hips)return false;
  var root=bones.Spine2;while(root.parent)root=root.parent;
  var bodyMesh=null;
@@ -5196,27 +5446,41 @@ function dressShirtModel(bones,cfg,W){
  var neckY=q5(neck.y),hipsY=q5(hips.y),shX=q5(Math.abs(shL.x));
  var armAng=Math.round(Math.atan2(elL.y-shL.y,
   Math.abs(elL.x-shL.x))*10)/10;
- var key=bodyMesh.geometry.uuid+"|"+(fem?1:0)+"|"+
-  neckY+"|"+hipsY+"|"+shX+"|"+armAng;
+ var tw=bones.Spine2.scale.x||1; /* tronco largo/estreito da pessoa */
+ var key=(kind||"shirt")+"|"+bodyMesh.geometry.uuid+"|"+(fem?1:0)+"|"+
+  neckY+"|"+hipsY+"|"+shX+"|"+armAng+"|"+q5(tw);
  var geo=_shirtGeoCache[key];
  if(!geo){
-  var base=shirtModelBase(),n=base.count;
-  var top=neckY+.055,bot=hipsY-.075;
-  var sy=(top-bot)/1.905,cy=(top+bot)/2;
-  var sx=(shX+(fem?.015:.04))/.51,sz=fem?.27:.335;
+  var jacket=kind==="jacket"&&_jacketBase;
+  var base=jacket?_jacketBase:shirtModelBase(),n=base.count;
+  /* encaixe medido nos modelos: o topo da peca e a linha do ombro
+     (blusa: costura do ombro a 90% da altura; jaqueta: 98%), nao
+     gola acima do pescoco — topo alto deixava ombro de fora e
+     manga flutuando acima do braco. Gola cai no pescoco, barra
+     da blusa cobre o cos do shorts, jaqueta desce do quadril. */
+  var top=neckY+(jacket?-.01:.03),bot=hipsY-(jacket?.16:.09);
+  var sy=(top-bot)/(jacket?.88:1.905),cy=(top+bot)/2;
+  var sx=(jacket?(shX+.38)/.92:(shX+(fem?.035:.06))/.51)*
+   (.92+.08*clamp(tw,.85,1.2));
+  var sz=jacket?(fem?.56:.78):(fem?.40:.36);
   var pos=new Float32Array(n*3);
-  var shirtAng=-43*Math.PI/180;
+  /* eixo real da manga do modelo ja escalado (blusa: ombro
+     (.50,.75)->ponta (.82,.27); jaqueta: (.45,.42)->(.90,.23)):
+     gira em volta da raiz da manga ate alinhar com o braco do
+     bind de cada corpo — T-pose da lutadora e braco caido do
+     boxeador encaixam com a mesma conta, sem manga torta */
+  var shirtAng=jacket?Math.atan2(-.19*sy,.45*sx):
+   Math.atan2(-.48*sy,.32*sx);
+  var rootX=jacket?.45*sx:.50*sx,rootY=(jacket?.42:.75)*sy+cy;
   for(var i=0;i<n;i++){
    var x=base.pos[i*3]*sx,y=base.pos[i*3+1]*sy+cy,z=base.pos[i*3+2]*sz;
-   /* manga: gira em volta do ombro ate alinhar com o braco do bind,
-      com transicao suave pra nao rasgar o tronco */
    var ax=Math.abs(x);
    if(ax>shX){
     var t=Math.min(1,(ax-shX)/.16);t=t*t*(3-2*t);
     var sd=x<0?-1:1,ang=(armAng-shirtAng)*t*sd;
-    var shY=neckY-.045,rx=x-sd*shX,ry=y-shY;
+    var rx=x-sd*rootX,ry=y-rootY;
     var c=Math.cos(ang),s=Math.sin(ang);
-    x=sd*shX+rx*c-ry*s;y=shY+rx*s+ry*c;
+    x=sd*rootX+rx*c-ry*s;y=rootY+rx*s+ry*c;
    }
    pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
   }
@@ -5252,6 +5516,14 @@ function dressShirtModel(bones,cfg,W){
   }
   var grid=cached.grid,bpA=cached.bpA,biA=cached.biA,bwA=cached.bwA;
   var skinIndex=new Uint16Array(n*4),skinWeight=new Float32Array(n*4);
+  /* ombro de fora: vertice do tronco/gola pegava peso do braco
+     (vizinho mais perto era o deltoide) e descia junto quando o
+     braco baixava. Tronco/gola ficam com coluna/pescoco; so a
+     manga (alem do ombro) acompanha o braco. */
+  var _armJoints={},_spineJoint=0;
+  bodyMesh.skeleton.bones.forEach(function(bn,bi3){
+   if(/Arm|Hand/.test(bn.name))_armJoints[bi3]=1;
+   if(bn.name==="Spine2")_spineJoint=bi3;});
   var bestD=new Float64Array(6),bestI=new Int32Array(6);
   for(var v=0;v<n;v++){
    var px=pos[v*3],py=pos[v*3+1],pz=pos[v*3+2];
@@ -5290,6 +5562,9 @@ function dressShirtModel(bones,cfg,W){
    var joints=Object.keys(acc).map(function(jj){return [+jj,acc[jj]];});
    joints.sort(function(a,b2){return b2[1]-a[1];});
    joints=joints.slice(0,4);
+   if(Math.abs(px)<shX+.035||py>neckY-.10){
+    joints=joints.filter(function(jj){return !_armJoints[jj[0]];});
+    if(!joints.length)joints=[[_spineJoint,1]];}
    var sum=0;for(var k2=0;k2<joints.length;k2++)sum+=joints[k2][1];
    if(!joints.length||sum<=0){skinIndex[v*4]=0;skinWeight[v*4]=1;continue;}
    for(var k3=0;k3<joints.length;k3++){
@@ -5309,6 +5584,7 @@ function dressShirtModel(bones,cfg,W){
   _shirtGeoCache[key]=geo;
  }
  detailTextures();
+ var jacket=kind==="jacket"&&_jacketBase;
  var col=new THREE.Color(cfg.shirt||0x2456c8);
  var mat=new THREE.MeshPhysicalMaterial({color:col,roughness:.86,metalness:0,
   map:_fabricTex,bumpMap:_fabricTex,bumpScale:.02,
@@ -5317,7 +5593,7 @@ function dressShirtModel(bones,cfg,W){
   envMapIntensity:.3,side:THREE.DoubleSide});
  var mesh=new THREE.SkinnedMesh(geo,mat);
  mesh.castShadow=true;mesh.frustumCulled=false;
- mesh.name="blusa-modelo";
+ mesh.name=jacket?"jaqueta-modelo":"blusa-modelo";
  mesh.position.copy(bodyMesh.position);
  mesh.quaternion.copy(bodyMesh.quaternion);
  mesh.scale.copy(bodyMesh.scale);
@@ -5334,10 +5610,63 @@ function dressShirtModel(bones,cfg,W){
  return true;
 }
 function dressShirtPiece(bones,cfg,W){
+ /* jaqueta modelo baixada (Polygonal Mind CC0) veste equipe,
+    juizes e reporter; sem ela ainda, a camiseta modelo assume */
+ try{if(_jacketBase&&dressShirtModel(bones,cfg,W,"jacket"))return;}
+ catch(e){if(window.console)console.warn("jaqueta modelo falhou, blusa assume",e);}
  try{if(dressShirtModel(bones,cfg,W))return;}
  catch(e){if(window.console)console.warn("modelo de blusa falhou, reserva assume",e);}
  dressShirtProcedural(bones,cfg,W);
 }
+/* JAQUETA baixada nas abas do dono (Jacket by Polygonal Mind,
+   CC0 Poly Pizza): malha low-poly com manga no eixo Z — gira pro
+   eixo do corpo, recentra e veste com a mesma transferencia de
+   peso da blusa, recolorida pela cor de cada pessoa (cfg.shirt). */
+var _jacketBase=null;
+(function loadJacketModel(){
+ if(!window.THREE||!THREE.GLTFLoader)return;
+ fetch("assets/jacket.glb?v=ringue9").then(function(r){
+  if(!r.ok)throw new Error("jacket "+r.status);return r.arrayBuffer();
+ }).then(function(buf){
+  new THREE.GLTFLoader().parse(buf,"",function(gltf){
+   try{
+    var mesh=null;
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse(function(o){if(o.isMesh&&!mesh)mesh=o;});
+    if(!mesh)return;
+    var gp=mesh.geometry.attributes.position,
+     gn=mesh.geometry.attributes.normal,gi=mesh.geometry.index;
+    var n=gp.count,pos=new Float32Array(n*3),nor=new Float32Array(n*3);
+    var v=new THREE.Vector3(),nm=new THREE.Matrix3()
+     .getNormalMatrix(mesh.matrixWorld);
+    for(var i=0;i<n;i++){
+     v.fromBufferAttribute(gp,i).applyMatrix4(mesh.matrixWorld);
+     /* eixos do modelo: manga em Z, frente em X, altura em Y */
+     pos[i*3]=v.z;pos[i*3+1]=v.y-2.88;pos[i*3+2]=v.x+.079;
+     v.fromBufferAttribute(gn,i).applyMatrix3(nm).normalize();
+     nor[i*3]=v.z;nor[i*3+1]=v.y;nor[i*3+2]=v.x;
+    }
+    var idx=gi?new Uint16Array(gi.array):null;
+    if(!idx){idx=new Uint16Array(n);for(var k=0;k<n;k++)idx[k]=k;}
+    _jacketBase={pos:pos,nor:nor,idx:idx,count:n};
+    /* reveste quem ja nasceu de blusa: corner/equipe, juizes,
+       reporter e Mestre — fora de luta pra nao piscar no round */
+    if(["fighting","roundEnd","replay"].indexOf(G.phase)<0){
+     [[COACH,COACH_CFG],[CUT_F,teamCut().cfg],[PREP_F,teamPrep().cfg],
+      [REP_F,REP_CFG]].forEach(function(pair){
+       try{if(pair[0].model&&pair[0].model.mocap)
+        rebuildFighter(pair[0],pair[1]);}catch(e){}});
+     var mgr=teamMgr();
+     if(mgr)try{if(MGR_F.model&&MGR_F.model.mocap)
+      rebuildFighter(MGR_F,mgr.cfg);}catch(e){}
+     if(typeof JUDGE_FIGS!=="undefined")JUDGE_FIGS.forEach(function(j){
+      try{if(j.fig.model&&j.fig.model.mocap)
+       rebuildFighter(j.fig,j.cfg);}catch(e){}});
+    }
+   }catch(e){if(window.console)console.warn("jaqueta nao vestiu",e);}
+  },function(){});
+ }).catch(function(){});
+})();
 
 /* reserva antiga (so se o modelo nao vestir): peca desenhada
    no codigo, nunca a primeira opcao depois do pedido do dono */
@@ -5511,7 +5840,7 @@ function buildBoxerFighter(cfg){
   uSuit:{value:cfg.suit?1:0},
   uShirt:{value:cfg.shirt?1:0},
   uTeam:{value:cfg.team?1:0},
-  uBeard:{value:((cfg.beard&&cfg.beard!=="none")||(cfg.word!=="QUEBRADA"&&genderOf(cfg)!=="f"&&personSeed(cfg).beardPick>.55))?1:0}
+  uBeard:{value:((cfg.beard&&cfg.beard!=="none")||(!isRingueWord(cfg.word)&&genderOf(cfg)!=="f"&&personSeed(cfg).beardPick>.55))?1:0}
  };
  mat.onBeforeCompile=function(sh){
   Object.assign(sh.uniforms,uniforms);
@@ -5624,7 +5953,12 @@ function buildBoxerFighter(cfg){
    /* luva de verdade, vermelhinha igual à do nº8: centro adiante do
       punho na direção dos dedos, comprida pra mão sumir dentro dela */
    var dir=new THREE.Vector3(sd*.40,-.89,.16).normalize();
-   dressGlove(bone,sd,sd*.532*W,.938*sy,.012*W,dir,1.04,gloveM,GG);
+   /* centro ancorado no punho medido dele: luva encaixada em
+      qualquer porte/comprimento de braco, sem sobrar no pulso */
+   bone.updateWorldMatrix(true,false);
+   var wp=new THREE.Vector3();bone.getWorldPosition(wp);
+   var ctr=wp.addScaledVector(dir,.103*W);
+   dressGlove(bone,sd,ctr.x,ctr.y,ctr.z,dir,.98,gloveM,GG);
    bone.updateWorldMatrix(true,false);
    var bq=new THREE.Quaternion();bone.getWorldQuaternion(bq);
    gloveAxis[sd<0?"R":"L"]=dir.clone().applyQuaternion(bq.invert());
@@ -5636,7 +5970,7 @@ function buildBoxerFighter(cfg){
  /* ninguem gemeo: quem vinha de fade generico ganha estilo
     proprio pela semente (cacheado, espetado, moicano, coque,
     topo reto ou fade mesmo) — jogador mantem o que escolheu */
- if(hs==="fade"&&cfg.word!=="QUEBRADA"){
+ if(hs==="fade"&&!isRingueWord(cfg.word)){
   var hp=personSeed(cfg).hairPick;
   hs=hp<.22?"curly":hp<.42?"spiky":hp<.58?"mohawk":hp<.72?"bun":hp<.86?"flattop":"fade";
  }
@@ -6136,13 +6470,27 @@ function buildFemaleFighter(cfg){
   [-1,1].forEach(function(sd){
    var bone=sd<0?bones.RightHand:bones.LeftHand;
    var dir=new THREE.Vector3(sd*.96,-.12,.10).normalize();
-   dressGlove(bone,sd,sd*.715*W,1.335*sy,.004*W,dir,.82,gloveM,GG);
+   /* centro ancorado no punho medido dela (comprimento de braco
+      varia por lutadora): luva nunca sobra nem solta do pulso */
+   bone.updateWorldMatrix(true,false);
+   var wp=new THREE.Vector3();bone.getWorldPosition(wp);
+   var ctr=wp.addScaledVector(dir,.057*W);
+   dressGlove(bone,sd,ctr.x,ctr.y,ctr.z,dir,.82,gloveM,GG);
    bone.updateWorldMatrix(true,false);
    var bq=new THREE.Quaternion();bone.getWorldQuaternion(bq);
    gloveAxis[sd<0?"R":"L"]=dir.clone().applyQuaternion(bq.invert());
   });
  }
  if(cfg.team||cfg.suit)dressShirtPiece(bones,cfg,W); /* blusa-peca, nunca pintura */
+ else{
+  /* lutadora de blusa de modelo vestida por cima: manga, gola e
+     barra, ombro coberto — o top sem manga do modelo some. Se o
+     modelo nao vestir, o top original fica (nunca sem blusa). */
+  var dressed=false;
+  try{dressed=dressShirtModel(bones,cfg,W,"shirt");}catch(e){}
+  if(dressed)[mats.top,mats.accent].forEach(function(mm){
+   if(mm){mm.transparent=true;mm.opacity=0;mm.depthWrite=false;}});
+ }
  return {root:root,body:body,inner:inner,bones:bones,eyes:[],brows:[],cfg:cfg,
   mocap:true,female:true,gloveWorn:!cfg.noGloves,gloveAxis:gloveAxis,
   hipsScale:1,soleFoot:.10*W,soleToe:.035*W,bootColor:bootColorOf(cfg).getHex(),
@@ -6287,7 +6635,7 @@ var ZONE_R={head:.24,body:.35,leg:.31}; /* raio do alvo por zona */
    Sequências alcançáveis em todo modo de controle (gesto, botões
    separados e teclado): jab/direto/cruzado/chute na perna. */
 var SIG_COMBOS=[
- {id:"umdois",name:"Um-dois da quebrada",seq:["jab","jab","direto"],
+ {id:"umdois",name:"Um-dois do ringue",seq:["jab","jab","direto"],
   scales:[1,.9,.8],how:"Soco toque, Soco toque, Soco segure"},
  {id:"maopesada",name:"Mão pesada",seq:["cruzado","direto","cruzado"],
   scales:[1,.87,.75],how:"Soco deslize pro lado, Soco segure, Soco deslize pro lado"},
@@ -6375,7 +6723,7 @@ function sigCommit(att,def,kind,info,ptsAlready){
  if(typeof tvSay==="function"&&typeof TV!=="undefined"&&!TV.said["sig"+c.id]){
   TV.said["sig"+c.id]=1;
   tvSay("narrador",tvPick([
-   c.name+"! Sequência completa de "+tvShortName("p")+", a quebrada reconheceu na hora, placar "+tvScoreTxt()+"!",
+   c.name+"! Sequência completa de "+tvShortName("p")+", a torcida reconheceu na hora, placar "+tvScoreTxt()+"!",
    "Fechou o "+c.name+"! "+tvShortName("p")+" emendou tudo e "+tvShortName("e")+" sentiu, tá "+tvScoreTxt()+" no round!"],
    "tvSig"+c.id),{prio:2});
  }
@@ -6467,7 +6815,7 @@ function tellFor(f,kind){
  t*=1+.28*zoneLvl(f,"head");  /* tonto telegrafa */
  if(f.stam<26)t*=1.16;        /* sem gás, arma devagar */
  if(G.desperate&&f===E)t*=.88; /* desesperado vem com tudo */
- if(f===E&&!G.watching&&typeof headMods==="function")t*=headMods().tell; /* cabeça quebrada arma devagar */
+ if(f===E&&!G.watching&&typeof headMods==="function")t*=headMods().tell; /* cabeça torcida arma devagar */
  /* centro paga leitura: quem segura o centro lê a intenção mais cedo —
     mas plantado perde a leitura: todo mundo sabe onde ele tá */
  var _foe=(typeof P!=="undefined"&&f===P)?E:((typeof E!=="undefined")?P:null);
@@ -6715,7 +7063,7 @@ var REF_F=makeFighterState(false,REFEREES[0].cfg);
    camisa, gravata, calça, sapato, crachá e microfone com cubo da
    emissora na mão estendida pro jogador. Só aparece na entrevista. */
 var REP_CFG={gender:"m",skin:0x9c6642,hair:0x14100c,hairStyle:"fade",beard:"trimmed",
- tattoo:"none",build:.94,shorts:0x1a1d2b,gloves:0x14100c,word:"IMPRENSA",
+ tattoo:"none",build:.94,shorts:0x1a1d2b,gloves:0x9c6642,word:"IMPRENSA", /* mao em tom de pele segurando o microfone */
  shirt:0x22345e,noGloves:true,suit:true};
 var REP_F=makeFighterState(false,REP_CFG);
 REP_F._reporter=true;REP_F.pos.set(0,0,-.2);
@@ -6738,6 +7086,8 @@ function dressReporter(){
  var cubeFace=new THREE.Mesh(new THREE.PlaneGeometry(.08,.08),
   new THREE.MeshBasicMaterial({color:0xffd23e}));
  cubeFace.position.set(0,.225,.049);mic.add(cubeFace);
+ var cubeBack=cubeFace.clone();cubeBack.position.z=-.049;
+ cubeBack.rotation.y=Math.PI;mic.add(cubeBack); /* emissora dos dois lados */
  var foam=new THREE.Mesh(new THREE.SphereGeometry(.048,16,12),
   clothMat(0x23232e,.95));foam.position.y=.315;foam.castShadow=true;mic.add(foam);
  mic.visible=false;
@@ -6807,8 +7157,8 @@ function poseWeighScene(t,dt){
  _aimC.set(.06,-1,.02);aimBone(B.LeftLeg,B.LeftFoot,_aimC,.8);
  /* braço do microfone (direito) estendido pra quem fala: pra ti na
     pergunta, atravessa o peito pro rival na resposta dele */
- _aimC.set(mb*.74,-.26,.5);aimBone(B.RightArm,B.RightForeArm,_aimC,.94);
- _aimC.set(mb*.52,.58,.55);aimBone(B.RightForeArm,B.RightHand,_aimC,.94);
+ _aimC.set(mb*.62,-.34,.46);aimBone(B.RightArm,B.RightForeArm,_aimC,.97);
+ _aimC.set(mb*.56,.74,.5);aimBone(B.RightForeArm,B.RightHand,_aimC,.97);
  _aimC.set(.34,-.92,.14);aimBone(B.LeftArm,B.LeftForeArm,_aimC,.9);
  _aimC.set(-.05,-.88,.32);aimBone(B.LeftForeArm,B.LeftHand,_aimC,.9);
  REP_F.yaw=mb*.24;REP_F.model.root.rotation.y=REP_F.yaw;
@@ -6853,9 +7203,15 @@ function poseWeighScene(t,dt){
   if(finger)aimBone(B.RightHand,finger,dir,.92);
   B.RightHand.updateWorldMatrix(true,false);
   B.RightHand.getWorldPosition(handPos);
-  REP_F._mic.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
-  REP_F._mic.position.copy(handPos).addScaledVector(foreDir,.075)
-   .addScaledVector(dir,.01);
+  /* eixo do microfone pra boca de quem fala, cubo da emissora
+     virado pra camera (sem rolar de lado nem ficar ao contrario) */
+  var micZ=new THREE.Vector3(0,0,1).addScaledVector(dir,-dir.z);
+  if(micZ.lengthSq()<.01)micZ.set(1,0,0);else micZ.normalize();
+  var micX=new THREE.Vector3().crossVectors(dir,micZ).normalize();
+  REP_F._mic.quaternion.setFromRotationMatrix(
+   new THREE.Matrix4().makeBasis(micX,dir,micZ));
+  REP_F._mic.position.copy(handPos).addScaledVector(foreDir,.04)
+   .addScaledVector(dir,.005);
  }
  /* reação do rival à tua resposta, no corpo */
  if(WEIGH.react){
@@ -6893,11 +7249,17 @@ var JUDGE_PLATFORM_Y=.8;
  cfgs.forEach(function(cfg,i){
   var g=new THREE.Group(),bodyParts=[];
    var plat=new THREE.Mesh(new THREE.BoxGeometry(1.55,JUDGE_PLATFORM_Y+.42,1.3),
-    clothMat(0x14172c,.6));
+    clothMat(0x232946,.6));
    plat.position.y=-(JUDGE_PLATFORM_Y+.42)/2;plat.receiveShadow=true;g.add(plat);
-   var platTrim=new THREE.Mesh(new THREE.BoxGeometry(1.59,.05,1.34),
+   /* tampo claro da plataforma: o pe pousa nele e se ve onde pisa
+      (antes plataforma/cadeira escuras sumiam atras da grade e o
+      juiz parecia sentado no ar — print do dono) */
+   var platTop=new THREE.Mesh(new THREE.BoxGeometry(1.66,.06,1.42),
+    clothMat(0x3a4066,.55));
+   platTop.position.y=-.03;platTop.receiveShadow=true;g.add(platTop);
+   var platTrim=new THREE.Mesh(new THREE.BoxGeometry(1.68,.07,.06),
     clothMat(0xffd23e,.5));
-   platTrim.position.y=-.025;g.add(platTrim);
+   platTrim.position.set(0,-.035,.70);g.add(platTrim);
    var table=new THREE.Mesh(new THREE.BoxGeometry(1.15,.08,.58),
    clothMat(0x232946,.55));table.position.y=.72;table.castShadow=true;g.add(table);
   var clothTex=canvasTex(512,128,function(x,w,h){
@@ -6908,27 +7270,37 @@ var JUDGE_PLATFORM_Y=.8;
   });
   var cloth=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.42),
    new THREE.MeshBasicMaterial({map:clothTex}));
-  cloth.position.set(0,.5,.3);g.add(cloth);
-  var chair=new THREE.Mesh(new THREE.BoxGeometry(.52,.72,.07),clothMat(0x1b1e33,.6));
-  chair.position.set(0,.86,-.34);g.add(chair);
+   cloth.position.set(0,-.40,.66);g.add(cloth); /* frente da plataforma */
+   var chair=new THREE.Mesh(new THREE.BoxGeometry(.54,.78,.08),clothMat(0x2c3157,.6));
+   chair.position.set(0,.82,-.40);chair.castShadow=true;g.add(chair);
   var lap=new THREE.Mesh(new THREE.BoxGeometry(.34,.24,.02),
    new THREE.MeshPhysicalMaterial({color:0x10131f,roughness:.25,clearcoat:.8,envMapIntensity:.9}));
   lap.position.set(.3,.86,.08);lap.rotation.x=-.32;g.add(lap);
   var lapScreen=new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),
    new THREE.MeshBasicMaterial({color:0x9fd8ff}));
   lapScreen.position.set(.3,.865,.095);lapScreen.rotation.x=-.32;g.add(lapScreen);
-  var legM=clothMat(0x14141c,.6);
-  [-.45,.45].forEach(function(x){var leg=new THREE.Mesh(
-   new THREE.BoxGeometry(.07,.72,.07),legM);leg.position.set(x,.36,.18);g.add(leg);});
+  var legM=clothMat(0x9aa6bd,.4);
+  [[-.45,.18],[.45,.18],[-.45,-.18],[.45,-.18]].forEach(function(lp){
+   var leg=new THREE.Mesh(new THREE.BoxGeometry(.07,.72,.07),legM);
+   leg.position.set(lp[0],.36,lp[1]);leg.castShadow=true;g.add(leg);});
   var card=new THREE.Mesh(new THREE.PlaneGeometry(.34,.24),
    new THREE.MeshBasicMaterial({color:0xf2ead8,side:THREE.DoubleSide}));
   card.rotation.x=-Math.PI/2.4;card.position.set(0,.78,.05);g.add(card);
-  var seat=new THREE.Mesh(new THREE.BoxGeometry(.52,.07,.46),clothMat(0x1b1e33,.6));
-  seat.position.set(0,.66,-.16);g.add(seat);
+   /* assento na altura do quadril sentado (pose pousa o quadril a
+      ~.60 local) com pernas ate o tampo da plataforma */
+   var seat=new THREE.Mesh(new THREE.BoxGeometry(.54,.08,.48),clothMat(0x2c3157,.6));
+   seat.position.set(0,.50,-.18);seat.castShadow=true;g.add(seat);
+   [[-.22,-.36],[.22,-.36],[-.22,0],[.22,0]].forEach(function(lp){
+    var cleg=new THREE.Mesh(new THREE.BoxGeometry(.055,.50,.055),
+     clothMat(0x9aa6bd,.4));
+    cleg.position.set(lp[0],.25,lp[1]);g.add(cleg);});
   /* gente de verdade sentada na mesa, mesmo corpo dos lutadores/
      arbitro (playtest: bonequinho procedural era feio demais) */
   var fig=makeFighterState(false,cfg);
   fig._sitAmt=1;fig.guard=false;fig.attack=null;fig.speedNow=0;
+  fig._outsideCage=true; /* sentado fora da grade: o clamp da pose
+     que mantem lutador dentro do octogono arrastava o juiz 2,2-2,8m
+     pra dentro, flutuando sobre o tatame longe da cadeira/mesa */
   fig.model.root.visible=false;
   var lab=labelSprite(cfg.label,"#ffd23e");
   lab.scale.set(.78,.17,1);lab.position.y=1.6;g.add(lab);
@@ -6954,7 +7326,8 @@ function updateJudges(t){
    if(MOCAP.ready&&!(j.fig.model&&j.fig.model.mocap))
     rebuildFighter(j.fig,j.cfg);
    j.fig.pos.set(x,JUDGE_PLATFORM_Y+.20,-OCT_R-1.28-.16); /* sentado: sola na plataforma, quadril no assento */
-   j.fig.yaw=0;j.fig.faceYaw=0;j.fig._sitAmt=1;
+   j.fig.yaw=0;j.fig.faceYaw=0;j.fig._sitAmt=1;j.fig._outsideCage=true;
+   if(j.model)j.model.root.visible=false; /* corpo unico: o fig posado */
    j.fig.model.root.visible=true;
    poseFighter(j.fig,t+j.phase,jdt);
   }
@@ -7053,10 +7426,8 @@ function applyVenueVisual(venueId,cageId){
  dangerBand.scale.set(bs,bs,1);
  var cs=CAGE_CENTER_R/1.6;
  centerBand.scale.set(cs,cs,1);centerDisc.scale.set(cs,cs,1);
- (window.__tiers||[]).forEach(function(tier){tier.scale.set(look.crowd,1,look.crowd);});
- if(window.__crowdHeads)window.__crowdHeads.scale.set(look.crowd,1,look.crowd);
- if(window.__crowdBodies)window.__crowdBodies.scale.set(look.crowd,1,look.crowd);
- if(window.__crowdArms)window.__crowdArms.scale.set(look.crowd,1,look.crowd);
+ (window.__tiers||[]).forEach(function(tier){if(tier.userData.bench)tier.scale.set(look.crowd,look.crowd,.5);else tier.scale.set(look.crowd,1,look.crowd);});
+ (window.__crowdParts||[]).forEach(function(part){part.scale.set(look.crowd,1,look.crowd);});
  (window.__rig||[]).forEach(function(m){m.visible=look.rig;});
  G._venueScreens=look.screens>0;
  if(typeof screenMesh!=="undefined"){
@@ -7868,7 +8239,7 @@ function poseMocap(f,t,dt){
    boneRot(gB.RightArm,_hz,-.78*pEnv);boneRot(gB.RightArm,_hx,-.3*pEnv);
    boneRot(gB.Spine2,_hy,.38*pEnv);boneRot(gB.Head,_hy,.2*pEnv);
   }
-  if(f.guardBreakT>0){ /* braços caem abertos: guarda quebrada se vê */
+  if(f.guardBreakT>0){ /* braços caem abertos: guarda rompida se vê */
    var bEnv=clamp(f.guardBreakT/1.25,0,1);
    boneRot(gB.LeftArm,_hx,.5*bEnv);boneRot(gB.RightArm,_hx,.5*bEnv);
    boneRot(gB.LeftArm,_hz,.72*bEnv);boneRot(gB.RightArm,_hz,-.72*bEnv);
@@ -8100,7 +8471,7 @@ function poseMocap(f,t,dt){
     a raiz visual nunca atravessa o painel, mesmo se algum
     caminho de pose empurrar o corpo alem da posicao logica */
  if(G.phase!=="gym"&&G.phase!=="training"&&G.phase!=="car"&&
-    G.phase!=="entrance"&&typeof OCT_R!=="undefined"){
+    G.phase!=="entrance"&&!f._outsideCage&&typeof OCT_R!=="undefined"){
   for(var _vi=0;_vi<8;_vi++){var _va=_vi*Math.PI/4,_vnx=Math.sin(_va),_vnz=Math.cos(_va);
    var _vd=m.root.position.x*_vnx+m.root.position.z*_vnz,_vlim=OCT_R-.72;
    if(_vd>_vlim){m.root.position.x-=_vnx*(_vd-_vlim);
@@ -8370,7 +8741,7 @@ function poseFighter(f,t,dt){
  }
  /* o desenho também respeita a grade: avanço visual nunca
     atravessa o painel, mesmo com o corpo já encostado nela */
- if(G.phase!=="gym"&&G.phase!=="training"&&G.phase!=="car"&&typeof OCT_R!=="undefined"){
+ if(G.phase!=="gym"&&G.phase!=="training"&&G.phase!=="car"&&!f._outsideCage&&typeof OCT_R!=="undefined"){
   for(var _pi=0;_pi<8;_pi++){var _pa=_pi*Math.PI/4,_pnx=Math.sin(_pa),_pnz=Math.cos(_pa);
    var _pd=m.root.position.x*_pnx+m.root.position.z*_pnz,_plim=OCT_R-.72;
    if(_pd>_plim){m.root.position.x-=_pnx*(_pd-_plim);
@@ -9087,7 +9458,7 @@ function startDuck(f){
    contra. Flicker de guarda não apara: levantar de novo só conta
    se a guarda ficou abaixada um tempo, e aparada tem recarga.
    INTEGRIDADE (barrinha azul): golpe bloqueado racha a guarda,
-   segurar apanhando quebra — quebrada, ela cai por 1,6s e o golpe
+   segurar apanhando quebra — torcida, ela cai por 1,6s e o golpe
    seguinte entra. Fora da guarda ela se refaz; aparar refaz mais.
    Vale pros dois: rival guarda na altura que lê (às vezes erra),
    apara quando leu de verdade e ataca a altura que tu não cobriu. */
@@ -9122,7 +9493,7 @@ function breakGuard(f,att){
  spawnParticles(headPos(f),0x7dd8ff,22,2.2,1.6,.6);
  sfx("guardBreak");buzz(f.isPlayer&&!G.watching?[55,40,55]:30);
  if(!G.watching){
-  if(f.isPlayer)showCoachHint("Mestre: “<b>Guarda quebrada!</b> Sai do alcance, abaixa ou pivota — ela se refaz em um instante. Aparar e sair da guarda refazem ela!”",2.8);
+  if(f.isPlayer)showCoachHint("Mestre: “<b>Guarda rompida!</b> Sai do alcance, abaixa ou pivota — ela se refaz em um instante. Aparar e sair da guarda refazem ela!”",2.8);
   else showCoachHint("Mestre: “<b>Quebrou a guarda "+poss(opp())+"!</b> Agora entra: golpe limpo na cabeça antes que ela se refaça!”",2.6);
  }
  if(typeof headGain==="function")headGain(f.isPlayer?-7:8);
@@ -9646,7 +10017,7 @@ function applyHit(att,def,kind,mult,noRepeat){
   if(!blocked){G._lastCleanKind=kind;G._lastCleanCounter=!!(counter||intention);
    G.combo++;G.maxCombo=Math.max(G.maxCombo||0,G.combo);G.comboT=2.2;updateCombo();buzz(18);
    if(G.combo>=4&&G.time>G.chantT){G.chantT=G.time+9;G.crowdHype=1;sfx("cheer");
-    showCoachHint((G.respect>=10?"A TORCIDA COM TEU NOME TÁ DE PÉ!":"A QUEBRADA TÁ DE PÉ!")+" Combo x"+G.combo+" — não para!",2.2);}}
+    showCoachHint((G.respect>=10?"A TORCIDA COM TEU NOME TÁ DE PÉ!":"A TORCIDA TÁ DE PÉ!")+" Combo x"+G.combo+" — não para!",2.2);}}
   if(!blocked)ptsWon+=sigCommit(att,def,kind,sigInfo,ptsWon);
   else if(!noRepeat)sigBreak(); /* ele bloqueou: assinatura quebrou */
   if(!blocked&&!sigInfo&&!noRepeat)sigBreak(); /* golpe fora da sequência */
@@ -9770,7 +10141,7 @@ function knockout(winner,loser){
  G.crowdHype=1;
  showBanner("NOCAUTE!",G.watching?tvName(winner.isPlayer?"p":"e")+" apagou "+tvName(loser.isPlayer?"p":"e")+"!":
   winner.isPlayer?"Tu apagou "+opp().name+"!":"O Mestre jogou a toalha...");
- drawScreen("NOCAUTE!",(winner.isPlayer&&!G.watching)?"VITÓRIA DA QUEBRADA":tvName(winner.isPlayer?"p":"e").toUpperCase()+" VENCE","#ff4757");
+ drawScreen("NOCAUTE!",(winner.isPlayer&&!G.watching)?"VITÓRIA NO RINGUE DE LUTA":tvName(winner.isPlayer?"p":"e").toUpperCase()+" VENCE","#ff4757");
  spawnParticles(headPos(winner),0xffd23e,60,2.6,3.2,1.1);
  if(typeof tvKnockout==="function")tvKnockout(winner,loser);
 }
@@ -9829,7 +10200,7 @@ function refereeStoppage(winner,loser){
   refName()+" entrou: sem defesa no chão, TKO pra "+
   (G.watching?tvName(winner.isPlayer?"p":"e"):winner.isPlayer?"ti":opp().name)+"!",2.4);
  drawScreen("TKO · ÁRBITRO PAROU",
-  (winner.isPlayer&&!G.watching?"VITÓRIA DA QUEBRADA":tvName(winner.isPlayer?"p":"e").toUpperCase()+" VENCE"),"#ff4757");
+  (winner.isPlayer&&!G.watching?"VITÓRIA NO RINGUE DE LUTA":tvName(winner.isPlayer?"p":"e").toUpperCase()+" VENCE"),"#ff4757");
  refSay("Acabou! Sem defesa, eu paro. TKO!",2.6,true);
  spawnParticles(headPos(winner),0xffd23e,50,2.4,3,1);
  if(typeof tvSay==="function")tvSay("narrador",
@@ -10486,7 +10857,7 @@ function updateFighter(f,foe,dt){
  if(!f.guard&&f._guardWas){f.guardDownAt=G.time;f._parryArmed=false;}
  f._guardWas=f.guard;
  if(f.parryT>0)f.parryT-=dt;
- if(f.guardBreakT>0){ /* quebrada: não levanta até se refazer */
+ if(f.guardBreakT>0){ /* guarda rompida: não levanta até se refazer */
   f.guardBreakT-=dt;
   if(!(typeof GRAP!=="undefined"&&grapActive()))f.guard=false;
   f.guardMeter=clamp((f.guardMeter||0)+dt*34,0,55);
@@ -10813,7 +11184,7 @@ function separate(){enforceBodyCollision();}
    clip, quadril do mocap e pose de chão não desenham ninguém
    atravessando o painel, mesmo com a posição lógica certa */
 function clampVisualRoot(f){
- if(!f||!f.model||!f.model.root)return;
+ if(!f||!f.model||!f.model.root||f._outsideCage)return;
  if(G.phase==="entrance")return; /* corredor: fora da grade de propósito */
  var r=f.model.root;
  if(!isFinite(r.position.x)||!isFinite(r.position.z)){
@@ -11247,7 +11618,7 @@ window.__rdqJusticaTest=function(){
    " · clinch "+grapP+"×"+grapE);
   P.model.bones=pb;E.model.bones=eb;
   /* teto de atributo: jogador no máximo e rival elite de liga
-     mundial com cabeça quebrada param nos mesmos +15% */
+     mundial com cabeça torcida param nos mesmos +15% */
   neutral();G.levels={forca:8,pernas:8,folego:8,guarda:8};
   G.equip={luva:true,tornozeleira:true,bucal:true,luvapesada:true};
   G.camp="pressao";G.cornerMods={dmg:true,dmgMult:1.18};
@@ -12726,8 +13097,21 @@ window.__rdqNarracaoTest=function(){
   var dec=segLines("luta")[segLines("luta").length-1];
   line("decisão dos juízes anunciada pelo narrador",
    !!dec&&dec.who==="narrador"&&/Decisão dos juízes|anuncia/i.test(dec.text)&&
-    /Zaquim/.test(dec.text)&&/29 a 28/.test(dec.text),
+    /Zaquim/.test(dec.text)&&/29 a 28/.test(dec.text)&&
+    /Pontos na luta: Zaquim 25, Dandara 19/.test(dec.text),
    dec?dec.text:"sem anúncio de decisão");
+  /* espelho do playtest 2026-12-29: rival lidera 13 a 2 e leva
+     os três cartões por 30 a 27 — a frase credita a rival pelo
+     nome, nunca o jogador */
+  G.score.p=[1,1,0];G.score.e=[5,4,4];
+  G.score.card=[0,1,2].map(function(i){return scoreRound(i);});
+  var decRival=tvDecisionLine(judgesVerdict());
+  line("decisão da rival credita pontos e cartões a ela",
+   /Dandara/.test(decRival)&&
+    /Cartões de Dandara e Zaquim: 30 a 27, 30 a 27, 30 a 27/
+     .test(decRival)&&
+    /Pontos na luta: Dandara 13, Zaquim 2/.test(decRival),
+   decRival);
   var lutaLines=segLines("luta");
   var comNome=lutaLines.filter(function(n){return /Zaquim/.test(n.text);}).length;
   var apelidoFora=lutaLines.filter(function(n){
@@ -12770,7 +13154,8 @@ window.__rdqNarracaoTest=function(){
     Object.keys(watchRounds).join(","));
   line("IA×IA decisão anunciada com desempate",
    !!watchDec&&/Diego/.test(watchDec.text)&&
-    /desempate nos pontos totais: 13 a 15/.test(watchDec.text),
+    /desempate nos pontos totais: 15 a 13/.test(watchDec.text)&&
+    /Pontos na luta: Diego 15, Dandara 13/.test(watchDec.text),
    watchDec?watchDec.text:"sem decisão IA×IA");
   line("IA×IA zero frase repetida",repeats("watch")===0,
    watchLines.length+" falas, "+repeats("watch")+" repetições");
@@ -12786,7 +13171,7 @@ window.__rdqNarracaoTest=function(){
   P.stam=18;E.stam=90;G.time+=5;tvTick();
   var luna=segLines("fem")[0];
   line("gênero certo dos dois lados (jogadora x rival)",
-   pronP==="ela"&&pronE==="ele"&&apelido==="a cria da Quebrada"&&
+   pronP==="ela"&&pronE==="ele"&&apelido==="a cria do Bairro"&&
     !!luna&&/Luna/.test(luna.text)&&!/Luna tá cansado\b/.test(luna.text),
    "ela x ele, apelido: "+apelido+(luna?" · "+luna.text:""));
   /* ===== corner: narrador cala de verdade (tvSay real) ===== */
@@ -12828,7 +13213,7 @@ window.__rdqNarracaoTest=function(){
    guarda cai no abalado; cabeça baixa, passo pesado e mão
    chamando no quebrado) e na fala do Mestre. Sobe com golpe
    limpo teu (contra/intenção/cabeça pesam mais), finta que
-   morde, guarda quebrada e knockdown; esfria com golpe limpo
+   morde, guarda rompida e knockdown; esfria com golpe limpo
    dele, com o tempo sem pressão e no corner dele. Sanidade
    (celular) é a resistência: cabeça fria demora a quebrar.
    Quebrado não é saco de pancada: ele bate MAIS forte e vem
@@ -12938,7 +13323,7 @@ function headMods(){
    esfria ele), recarga de 12s e efeito caindo na repetição.
    De perto e com ele abalado empurra o degrau; de longe ou
    contra cabeça fria pode FOCAR ele (defesa melhor por 6s). */
-var TAUNT_LINES=["É SÓ ISSO?!","VEM, ENTÃO!","A QUEBRADA TÁ VENDO!","CADÊ TUA MÃO?!","TU TREMEU!"];
+var TAUNT_LINES=["É SÓ ISSO?!","VEM, ENTÃO!","A TORCIDA TÁ VENDO!","CADÊ TUA MÃO?!","TU TREMEU!"];
 function tryTaunt(){
  if(P.stanceSwitchT>0){showCoachHint("Trocando a base tu tá de <b>guarda aberta</b> — assenta primeiro, provoca depois!",1.4);return false;}
  if(G.phase!=="fighting"||G.watching)return false;
@@ -13214,7 +13599,7 @@ function aiControl(dt){
    var readP=clamp(.34+((o.power||62)-50)*.006,.3,.72);
    if(P.guardBreakT>0&&Math.random()<.85){
     var bk2=d<1.05?"cruzado":"direto";
-    if(d<=attackMaxStart(bk2,E))kind=bk2; /* guarda quebrada: entra na cabeça */
+    if(d<=attackMaxStart(bk2,E))kind=bk2; /* guarda rompida: entra na cabeça */
    }else if(P.guard&&(P.guardMeter==null?100:P.guardMeter)<35&&Math.random()<readP){
     var hk=d<1.0?"cruzado":(d<1.3?"direto":"chuteCabeca");
     if(d<=attackMaxStart(hk,E))kind=hk; /* mão pesada pra quebrar a guarda */
@@ -13343,7 +13728,10 @@ function enterClinch(att,def){
  att.grapKind="clinchHolder";def.grapKind="clinchVictim";
  /* agarrar nao pontua: ponto so do golpe que encosta e machuca
     dentro do clinch (joelhada/cotovelada via applyHit) */
- addFloater(headPos(att),att.isPlayer?"CLINCH!":"TE AGARROU!","#ffd23e",21);
+ /* Assistir (IA×IA): aviso em terceira pessoa, nunca "TE AGARROU"
+    pra quem só assiste; na luta do jogador o texto segue igual */
+ addFloater(headPos(att),G.watching?"AGARRÃO!":
+  att.isPlayer?"CLINCH!":"TE AGARROU!","#ffd23e",21);
  if(typeof tvSay==="function")tvSay("narrador",tvPick([
   "CLINCH! "+tvShortName(att.isPlayer?"p":"e")+" agarrou "+tvShortName(def.isPlayer?"p":"e")+
    (nearFence(def)?" e prensou na grade!":", joelhada e cotovelada valem de perto!")+
@@ -13643,7 +14031,7 @@ function submissionWin(winner,loser){
  showBanner("FINALIZOU!",G.watching?tvName(loser.isPlayer?"p":"e")+" bateu! Finalização de "+tvName(winner.isPlayer?"p":"e")+"!":
   winner.isPlayer?opp().name+" bateu! Vitória por finalização!":
   "Tu bateu... o Mestre entrou pra te tirar de lá.");
- drawScreen("FINALIZAÇÃO",(winner.isPlayer&&!G.watching)?"VITÓRIA DA QUEBRADA":tvName(winner.isPlayer?"p":"e").toUpperCase()+" VENCE","#ff8a1f");
+ drawScreen("FINALIZAÇÃO",(winner.isPlayer&&!G.watching)?"VITÓRIA NO RINGUE DE LUTA":tvName(winner.isPlayer?"p":"e").toUpperCase()+" VENCE","#ff8a1f");
  spawnParticles(headPos(winner),0xffd23e,60,2.6,3.2,1.1);
  if(typeof tvSubmission==="function")tvSubmission(winner,loser);
  updateHud();
@@ -14289,8 +14677,7 @@ var bagPivot=new THREE.Group();bagPivot.position.set(GYM_BAG.x,3.6,GYM_BAG.z);gy
  var bagTex=canvasTex(512,512,function(x,w,h){
   x.fillStyle="#8f1226";x.fillRect(0,0,w,h);
   x.fillStyle="rgba(0,0,0,.18)";for(var j=0;j<w;j+=64)x.fillRect(j,0,3,h);
-  x.fillStyle="#ffffff";x.font="italic 900 64px Archivo, Arial";x.textAlign="center";
-  x.fillText("QUEBRADA",256,240);x.font="900 40px Archivo, Arial";x.fillText("· ACADEMIA ·",256,300);
+  x.fillStyle="#ffffff";x.font="italic 900 42px Archivo, Arial";x.textAlign="center";x.fillText("RINGUE DE LUTA",256,240);x.font="900 40px Archivo, Arial";x.fillText("· ACADEMIA ·",256,300);
  },[2,1]);
  var bag=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.95,8,20),
   new THREE.MeshStandardMaterial({map:bagTex,roughness:.5}));
@@ -14353,7 +14740,7 @@ var gymGrowth={};
    new THREE.MeshStandardMaterial({map:canvasTex(128,160,function(x,w,h){
      x.fillStyle=["#16265c","#57132e","#0c4a3a","#3a2410"][i];x.fillRect(0,0,w,h);
      x.fillStyle="#ffd23e";x.font="900 44px Archivo, Arial";x.textAlign="center";
-     x.fillText("★",64,74);x.font="900 19px Archivo, Arial";x.fillText("QUEBRADA",64,116);
+     x.fillText("★",64,74);x.font="900 13px Archivo, Arial";x.fillText("RINGUE DE LUTA",64,116);
    }),roughness:.6}));
   ph.position.set(6.35+i*.78,2.0,-3.49);ph.rotation.y=Math.PI;gym.add(ph);gymGrowth.photos.push(ph);
   var fr=new THREE.Mesh(new THREE.BoxGeometry(.7,.88,.04),frameM2);
@@ -14491,7 +14878,7 @@ function refreshGymGrowth(){
   x.fillStyle="#141428";x.fillRect(0,0,512,320);
   x.strokeStyle="#ffd23e";x.lineWidth=8;x.strokeRect(8,8,496,304);
   x.fillStyle="#ffd23e";x.font="italic 900 40px Archivo, Arial";x.textAlign="center";
-  x.fillText("QUADRO DA QUEBRADA",256,58);
+  x.fillText("QUADRO DO RINGUE",256,58);
   x.fillStyle="#ffffff";x.font="800 30px Archivo, Arial";
   x.fillText("Cartel: "+G.wins+"V · "+G.losses+"D",256,116);
   x.fillText("Respeito: "+G.respect+" · Fama: "+G.fame,256,162);
@@ -14556,7 +14943,7 @@ var GYM_STATIONS=[
  {id:"folego",x:GYM_ROPE.x,z:GYM_ROPE.z,ly:1.92,r:.95,label:"🪢 Corda de pular",sub:"treinar Fôlego",color:"#ff5d8f"},
  {id:"vestiario",x:7.0,z:-5.3,ly:2.05,r:1.4,label:"🪞 Vestiário",sub:"equipamento · loja · visual · camp",color:"#b78cff"},
  {id:"chave",x:-3.3,z:-5.55,ly:2.35,r:1.05,label:"🏆 Quadro da chave",sub:"ver o torneio dos 16",color:"#ffd23e"},
- {id:"hall",x:3.3,z:-5.55,ly:2.5,r:1.05,label:"🏅 Hall da Quebrada",sub:"recordes e lendas",color:"#ffd23e"},
+ {id:"hall",x:3.3,z:-5.55,ly:2.5,r:1.05,label:"🏅 Hall das Lendas",sub:"recordes e lendas",color:"#ffd23e"},
  /* gente da academia também é estação: encostar na Tia Neide ou no
     Professor acende prompt com nome e ação, igual às estações de
     treino. Eles moram na sala do corner; o rótulo 3D deles já
@@ -14735,8 +15122,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
   x.beginPath();x.arc(512,512,400,0,Math.PI*2);x.stroke();
   x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=5;
   x.beginPath();x.arc(512,512,362,0,Math.PI*2);x.stroke();
-  x.fillStyle="rgba(255,210,62,.95)";x.font="italic 900 118px Archivo, Arial";x.textAlign="center";
-  x.fillText("QUEBRADA",512,505);
+  x.fillStyle="rgba(255,210,62,.95)";x.font="italic 900 78px Archivo, Arial";x.textAlign="center";x.fillText("RINGUE DE LUTA",512,505);
   x.font="900 56px Archivo, Arial";x.fillStyle="#ffffff";x.fillText("· ACADEMIA ·",512,600);
  });
  var logoFloor=new THREE.Mesh(new THREE.PlaneGeometry(4.9,4.9),
@@ -14767,9 +15153,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
  /* grafite + janelas no fundo */
  var grafTex=canvasTex(1024,384,function(x,w,h){
   x.clearRect(0,0,w,h);
-  x.font="italic 900 150px Archivo, Arial";x.textAlign="center";
-  x.fillStyle="#ff4757";x.fillText("ACADEMIA",w/2+6,158);x.fillText("DA QUEBRADA",w/2+6,318);
-  x.fillStyle="#ffd23e";x.fillText("ACADEMIA",w/2,150);x.fillText("DA QUEBRADA",w/2,310);
+  x.textAlign="center";x.font="italic 900 124px Archivo, Arial";x.fillStyle="#ff4757";x.fillText("ACADEMIA",w/2+6,148);x.fillStyle="#ffd23e";x.fillText("ACADEMIA",w/2,140);x.font="italic 900 96px Archivo, Arial";x.fillStyle="#ff4757";x.fillText("RINGUE DE LUTA",w/2+6,308);x.fillStyle="#ffd23e";x.fillText("RINGUE DE LUTA",w/2,300);
  });
  var graf=new THREE.Mesh(new THREE.PlaneGeometry(4.7,1.76),
   new THREE.MeshBasicMaterial({map:grafTex,transparent:true}));
@@ -14854,7 +15238,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
   x.fillStyle="#232946";x.fillRect(0,0,w,h);
   x.strokeStyle="#ffd23e";x.lineWidth=10;x.strokeRect(8,8,w-16,h-16);
   x.fillStyle="#ffd23e";x.font="italic 900 42px Archivo, Arial";x.textAlign="center";
-  x.fillText("TORNEIO",w/2,66);x.fillText("DA QUEBRADA",w/2,112);
+  x.fillText("TORNEIO",w/2,66);x.font="italic 900 34px Archivo, Arial";x.fillText("RINGUE DE LUTA",w/2,112);
   x.strokeStyle="#7dd8ff";x.lineWidth=5;
   for(var i=0;i<4;i++){var y=160+i*62;
    x.beginPath();x.moveTo(44,y);x.lineTo(150,y);x.lineTo(150,y+31);x.lineTo(196,y+31);x.stroke();
@@ -15038,19 +15422,18 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
   hbox(1.08,.14,.12,clothMat(0xf2ead8,.8),2.6,2.24,2.5);
   var homeDoor=hbox(.88,2.05,.06,clothMat(0xc21835,.6),2.12,1.03,2.06);
   homeDoor.rotation.y=.85;
-  /* janela com a noite da quebrada + cortina */
+  /* janela com a noite do bairro + cortina */
   hbox(1.15,1.25,.06,clothMat(0xf2ead8,.8),-1.95,1.95,-2.76);
   var noite=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.1),
    new THREE.MeshStandardMaterial({color:0x16283f,emissive:0x2a4a7a,emissiveIntensity:.9}));
   noite.position.set(-1.95,1.95,-2.72);homeGroup.add(noite);
   hbox(.22,1.45,.08,clothMat(0xc21835,.9),-2.62,1.9,-2.7);
   hbox(.22,1.45,.08,clothMat(0xc21835,.9),-1.28,1.9,-2.7);
-  /* quadro da quebrada na parede */
+  /* quadro do bairro na parede */
   var quadroTex=canvasTex(640,240,function(x,cw,ch){
    x.fillStyle="#141428";x.fillRect(0,0,cw,ch);
    x.strokeStyle="#ffd23e";x.lineWidth=10;x.strokeRect(8,8,cw-16,ch-16);
-   x.fillStyle="#ffd23e";x.font="italic 900 84px Archivo, Arial";
-   x.textAlign="center";x.fillText("DA QUEBRADA",cw/2,118);
+   x.fillStyle="#ffd23e";x.font="italic 900 60px Archivo, Arial";x.textAlign="center";x.fillText("RINGUE DE LUTA",cw/2,118);
    x.fillStyle="#ffffff";x.font="900 44px Archivo, Arial";
    x.fillText("pra quem veio de baixo",cw/2,188);});
   var quadro=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.64),
@@ -15074,8 +15457,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
    x.fillStyle="#0b0b1e";x.fillRect(0,0,cw,ch);
    x.fillStyle="#ffd23e";x.font="italic 900 64px Archivo, Arial";
    x.textAlign="center";x.fillText("RINGUE TV",cw/2,130);
-   x.fillStyle="#ff4757";x.font="900 40px Archivo, Arial";
-   x.fillText("● AO VIVO DA QUEBRADA",cw/2,205);});
+   x.fillStyle="#ff4757";x.font="900 26px Archivo, Arial";x.fillText("● AO VIVO · RINGUE DE LUTA",cw/2,205);});
   var tv=new THREE.Mesh(new THREE.PlaneGeometry(1.42,.76),
    new THREE.MeshBasicMaterial({map:tvTex}));
   tv.position.set(-.55,1.5,-2.68);homeGroup.add(tv);
@@ -15145,7 +15527,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
    new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffd98a,emissiveIntensity:2.4}));
   lamp.position.set(-3.6,3.65,8+pi2*6.5);gym.add(lamp);
  }
- /* carro da quebrada: hatch esportivo de verdade — carroceria
+ /* carro do bairro: hatch esportivo de verdade — carroceria
     extrudada com curva (capô, teto, traseira), vidro escuro,
     rodas com raio, farol, grade e porta que abre pra fora.
     Frente = +z, porta do motorista do lado esquerdo (-x). */
@@ -15253,7 +15635,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
  fin.scale.set(.45,1,1.7);fin.position.set(0,1.42,-.72);gymCar.add(fin);
  var exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.055,.06,.18,14),carChrome);
  exhaust.rotation.x=Math.PI/2;exhaust.position.set(.58,.22,-2.12);gymCar.add(exhaust);
- /* placa da quebrada */
+ /* placa do bairro */
  var plateTex=canvasTex(256,80,function(x,w,h){
   x.fillStyle="#f4f6fb";x.fillRect(0,0,w,h);
   x.fillStyle="#1d4ed8";x.fillRect(0,0,w,20);
@@ -15327,9 +15709,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
  doorSeam.position.set(-.055,.56,-1.19);carDoor.add(doorSeam);
  gymCar.add(carDoor);
  var decalTex=canvasTex(512,96,function(x,w,h){
-   x.clearRect(0,0,w,h);x.fillStyle="#ffffff";x.font="italic 900 58px Archivo, Arial";
-   x.textAlign="center";x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=6;
-   x.fillText("QUEBRADA",w/2,66);});
+   x.clearRect(0,0,w,h);x.fillStyle="#ffffff";x.font="italic 900 42px Archivo, Arial";x.textAlign="center";x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=6;x.fillText("RINGUE DE LUTA",w/2,66);});
   var decalR=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.32),
    new THREE.MeshBasicMaterial({map:decalTex,transparent:true}));
   decalR.position.set(.895,.56,-.15);decalR.rotation.y=Math.PI/2;gymCar.add(decalR);
@@ -15337,12 +15717,36 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
    new THREE.MeshBasicMaterial({map:decalTex,transparent:true}));
   decalL.position.set(-.068,.47,-.6);decalL.rotation.y=-Math.PI/2;carDoor.add(decalL);
   gymCar.position.set(2.25,0,7.9);gym.add(gymCar);
- /* placa do Hall da Quebrada na parede norte, sobre o anel dela */
+  /* CARRO MODELO baixado (sports car) estacionado na rua da
+     academia, do outro lado: tamanho real, roda no chao */
+  (function loadCarModel(){
+   if(!window.THREE||!THREE.GLTFLoader)return;
+   fetch("assets/car.glb?v=ringue9").then(function(r){
+    if(!r.ok)throw new Error("car "+r.status);return r.arrayBuffer();
+   }).then(function(buf){
+    new THREE.GLTFLoader().parse(buf,"",function(gltf){
+     try{
+      var car=gltf.scene;
+      car.traverse(function(o){
+       if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+      var box=new THREE.Box3().setFromObject(car);
+      var size=box.getSize(new THREE.Vector3());
+      var sc=4.35/Math.max(size.z,.001);
+      car.scale.setScalar(sc);
+      car.rotation.y=Math.PI;
+      car.position.set(-2.55,-box.min.y*sc,12.6);
+      car.name="carro-modelo";
+      gym.add(car);window.__carModel=car;
+     }catch(e){if(window.console)console.warn("carro modelo falhou",e);}
+    },function(){});
+   }).catch(function(){});
+  })();
+ /* placa do Hall das Lendas na parede norte, sobre o anel dela */
  var hallTex=canvasTex(512,640,function(x,w,h){
   x.fillStyle="#14101f";x.fillRect(0,0,w,h);
   x.strokeStyle="#ffd23e";x.lineWidth=10;x.strokeRect(10,10,w-20,h-20);
   x.fillStyle="#ffd23e";x.font="italic 900 64px Archivo, Arial";x.textAlign="center";
-  x.fillText("HALL DA",w/2,96);x.fillText("QUEBRADA",w/2,168);
+  x.fillText("HALL DAS",w/2,96);x.fillText("LENDAS",w/2,168);
   x.font="900 30px Archivo, Arial";x.fillStyle="#ffffff";
   x.fillText("· LENDAS ·",w/2,222);
   x.fillStyle="#c9c3ee";x.font="800 27px Archivo, Arial";
@@ -15354,7 +15758,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
  hallPlaque.position.set(2.95,1.85,-6.93);gym.add(hallPlaque);
  /* pôsteres de luta nas paredes laterais + espelho do vestiário */
  [["SEM DESCULPA","treina que o cinturão vem","#c21835",-8.93,2.1,1.6,Math.PI/2],
-  ["RESPEITA","A QUEBRADA","#1479b8",-8.93,2.1,3.3,Math.PI/2],
+  ["RESPEITA","A TORCIDA","#1479b8",-8.93,2.1,3.3,Math.PI/2],
   ["NOITE DE LUTA","é hoje, guerreiro","#b8860b",7.3,2.15,1.78,0]
  ].forEach(function(po){
   var pTex=canvasTex(384,512,function(x,w,h){
@@ -15372,8 +15776,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
    x.font="96px Arial";x.fillText("🥊",w/2,268);
    x.font="900 32px Archivo, Arial";x.fillStyle="#ffd23e";
    x.fillText(po[1],w/2,h-64);
-   x.font="800 22px Archivo, Arial";x.fillStyle="rgba(255,255,255,.75)";
-   x.fillText("ACADEMIA DA QUEBRADA",w/2,h-30);
+   x.font="800 20px Archivo, Arial";x.fillStyle="rgba(255,255,255,.75)";x.fillText("ACADEMIA RINGUE DE LUTA",w/2,h-30);
   });
   var pFrame=new THREE.Mesh(new THREE.BoxGeometry(
    po[6]===0?1.05:.05,1.37,po[6]===0?.05:1.05),clothMat(0x14141c,.45));
@@ -15407,7 +15810,7 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
  var vestSign=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.46),
   new THREE.MeshBasicMaterial({map:vestTex}));
  vestSign.position.set(7.3,2.82,-6.92);gym.add(vestSign);
- /* bandeirinhas de festa junina da quebrada entre as vigas */
+ /* bandeirinhas de festa junina do bairro entre as vigas */
  var flagTex=canvasTex(64,80,function(x,w,h){
   x.clearRect(0,0,w,h);x.fillStyle="#ffffff";
   x.beginPath();x.moveTo(2,2);x.lineTo(w-2,2);x.lineTo(w/2,h-2);x.closePath();x.fill();
@@ -15699,8 +16102,7 @@ var phoneProp=new THREE.Group();phoneProp.visible=false;scene.add(phoneProp);
  var scrTex=canvasTex(256,512,function(x,w,h){
   var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#2a1030");g.addColorStop(1,"#0b0b1e");
   x.fillStyle=g;x.fillRect(0,0,w,h);
-  x.fillStyle="#ffd23e";x.font="italic 900 34px Archivo, Arial";x.textAlign="center";
-  x.fillText("QUEBRADA",w/2,58);
+  x.fillStyle="#ffd23e";x.font="italic 900 23px Archivo, Arial";x.textAlign="center";x.fillText("RINGUE DE LUTA",w/2,58);
   var apps=[["💬","#37e08b"],["📸","#ff5d8f"],["📝","#38c8ff"],["🏆","#ffd23e"],["👀","#b78cff"],["⭐","#ff8a1f"]];
   apps.forEach(function(a,i){
    var ax=38+(i%3)*72,ay=110+Math.floor(i/3)*92;
@@ -15842,18 +16244,26 @@ function gymCamFrame(aspect,outPos,outLook){
   look.y=lerp(look.y,.98,close);
   look.z=lerp(look.z,P.pos.z,close);
  }
- /* saída pela porta: a câmera passa pelo vão (x~0, abaixo da
-    verga) e só então abre pra rua, enquadrando a porta do
-    motorista e o círculo verde — sem furar parede nem teto */
- var door=smooth(clamp((P.pos.z-4.55)/1.05,0,1));
+ /* saída pela porta: a câmera se alinha ao vão (x~0, abaixo da
+    verga) ANTES de o jogador cruzar a parede sul — alinhar só
+    depois prendia a câmera dentro, olhando através da parede/
+    verga pro jogador na rua (cunha escura escondendo ele).
+    O alinhamento só vale perto do vão: andando ao longo da
+    parede sul longe da porta, nada muda. A mira só vira pra
+    rua depois que o jogador já saiu. */
+ var doorGate=smooth(clamp((1.35-Math.abs(P.pos.x))/.65,0,1));
+ var door=smooth(clamp((P.pos.z-3.55)/1.2,0,1))*doorGate;
  if(door>0){
   pos.x=lerp(pos.x,0,door);
   pos.y=lerp(pos.y,2.45,door);
   pos.z=lerp(pos.z,4.95,door);
+ }
+ var doorLook=smooth(clamp((P.pos.z-4.55)/1.05,0,1))*doorGate;
+ if(doorLook>0){
   /* mira no meio do caminho jogador->carro: ninguém sai do quadro */
-  look.x=lerp(look.x,.35,door);
-  look.y=lerp(look.y,.9,door);
-  look.z=lerp(look.z,6.3,door);
+  look.x=lerp(look.x,.35,doorLook);
+  look.y=lerp(look.y,.9,doorLook);
+  look.z=lerp(look.z,6.3,doorLook);
  }
  var street=smooth(clamp((P.pos.z-5.9)/2.2,0,1));
  if(street>0){
@@ -15897,6 +16307,8 @@ function hideFightHud(){
   setBtnLabel("btnSpecial","★","Especial");
   var sep=document.querySelector(".sepBtn[data-kind='agarrar']");
   if(sep)sep.textContent="Agarrar";
+  var sepJab=document.querySelector(".sepBtn[data-kind='jab']");
+  if(sepJab)sepJab.textContent="Jab";
  }
 }
 function enterGym(spawn){
@@ -15905,6 +16317,8 @@ function enterGym(spawn){
  if(typeof exitWeighScene==="function")exitWeighScene();
  var _wo=$("weighOverlay");if(_wo)_wo.classList.remove("open");
  $("controls").classList.remove("trainingMode");
+ delete $("controls").dataset.station;
+ document.body.classList.remove("inTraining");
  nearStation=null;_promptStation=null;_gymPromptCache="";_gymPromptMuteUntil=0;
  $("interactBtn").style.display="none";
  $("onboardSkip").style.display="none";$("warmupSkip").style.display="none";teachPulse();
@@ -15967,7 +16381,7 @@ function enterHome(){
  P.model.root.visible=true;P.attack=null;P.guard=false;P.down=false;
  P.speedNow=0;P.vel.set(0,0,0);P.pos.set(2.4,0,1.25);
  P.yaw=Math.PI;P.faceYaw=Math.PI;resetAnim(P);
- $("gymHint").innerHTML="🏠 <b>"+h.name+"</b> · tua casa na quebrada · descansa pra recuperar o corpo";
+ $("gymHint").innerHTML="🏠 <b>"+h.name+"</b> · tua casa na torcida · descansa pra recuperar o corpo";
  hideFightHud();$("trainHud").style.display="none";
  if(typeof camPos!=="undefined"){camPos.set(0,3.15,6.1);camTarget.set(0,.95,-.4);}
  sfx("good");refreshGymControls();
@@ -16176,7 +16590,7 @@ function updateCar(dt){
  var doorClose=smooth(clamp((t-wd-.55)/.32,0,1));
  if(carDoor)carDoor.rotation.y=doorOpen*(1-doorClose)*.95;
  if(t>wd+.62)P.model.root.visible=false;
- if(t>wd+.95){ /* acelera pela rua da quebrada, porta fechada */
+ if(t>wd+.95){ /* acelera pela rua do bairro, porta fechada */
   var k2=clamp((t-wd-.95)/2.15,0,1),ease=k2*k2*(2-k2);
   gymCar.position.z=7.9+ease*19;
   gymCar.position.x=2.25+Math.sin(ease*2.4)*.55-ease*1.1;
@@ -16608,6 +17022,53 @@ window.__rdqCollisionTest=function(mode){
  });
  line("câmera da rua: jogador e carro no quadro",streetBad.length===0,
   streetBad.join(" | ")||"saída inteira enquadrada");
+ /* posição FINAL da câmera (updateCamera de verdade, com a
+    suavização): encostado em cada parede/canto, nos dois
+    sentidos, e saindo/voltando pela porta, ela nunca fica fora
+    da sala nem atrás da parede sul/teto escondendo o jogador;
+    no centro a distância continua a de antes (4,95) */
+ var camFinalBad=[];
+ function camWalk(x0,z0,x1,z1,cam0){
+  G.phase="gym";G._freeCam=null;G.shake=0;
+  camPos.set(cam0[0],cam0[1],cam0[2]);camTarget.set(x0,1,z0);
+  for(var ci=0;ci<=420;ci++){
+   var ct=Math.min(ci,240)/240;
+   P.pos.set(x0+(x1-x0)*ct,0,z0+(z1-z0)*ct);
+   updateCamera(1/60);
+   var cc=camera.position;
+   if(P.pos.z<=4.75&&cc.z<=5.05&&
+      (cc.x<-8.35||cc.x>8.35||cc.y>3.55||cc.z<-6.55))
+    camFinalBad.push("fora "+cc.x.toFixed(2)+","+cc.y.toFixed(2)+
+     ","+cc.z.toFixed(2));
+   if((cc.z-5.05)*(P.pos.z-5.05)<0){
+    var tt=(5.05-cc.z)/(P.pos.z-cc.z);
+    var cx=cc.x+(P.pos.x-cc.x)*tt,cy=cc.y+(1.35-cc.y)*tt;
+    if(ci>90&&(Math.abs(cx)>=1.15||cy>=2.745))
+     camFinalBad.push("paredeSul x"+cx.toFixed(2)+" y"+cy.toFixed(2));
+   }
+  }
+  if(x1===0&&z1===-.4||z1<=4.62&&x1!==0||z1===-6.2){
+   if(camera.position.z>4.55)
+    camFinalBad.push("finalFora z"+camera.position.z.toFixed(2));
+  }
+ }
+ [[0,-6.2],[3,4.62],[-8.2,4.62],[8.2,0],[-8.2,0],[-8.2,-6.2],
+  [8.2,-6.2],[8.2,4.62]].forEach(function(wp){
+  camWalk(0,-.4,wp[0],wp[1],[0,3.05,4.55]);
+  P.pos.set(wp[0],0,wp[1]);
+  var wf=gymCamFrame(window.innerWidth/Math.max(1,window.innerHeight));
+  camWalk(wp[0],wp[1],0,-.4,[wf.pos.x,wf.pos.y,wf.pos.z]);
+ });
+ camWalk(0,2,0,8,[0,3.05,4.55]);   /* sai pela porta */
+ camWalk(0,8,0,0,[-2.4,3.6,10.2]); /* volta pela porta */
+ P.pos.set(0,0,-.4);
+ var centerF=gymCamFrame(.46);
+ var centerD=Math.hypot(centerF.pos.x,centerF.pos.z+.4);
+ if(Math.abs(centerD-4.95)>.01)camFinalBad.push("centroDist "+centerD);
+ line("câmera final dentro da sala, sem cunha de parede/teto",
+  camFinalBad.length===0,
+  camFinalBad.slice(0,3).join(" | ")||
+  "paredes/cantos/porta ok, centro dist="+centerD.toFixed(2));
  /* luta: corpos não fundem em pé, no clinch nem na grade */
  G.phase="fighting";G.watching=false;P.down=E.down=false;
  GRAP.mode=null;GRAP.holder=null;GRAP.td=null;
@@ -16896,11 +17357,15 @@ window.__rdqColisaoTest=function(){
    var torsoY=gp.y+.94;
    var tCross=(6.5+OCT_R)/(6.5-gp.z);
    var yCross=3.4+(torsoY-3.4)*tCross;
+   var rp=j.fig.model.root.position;
    return j.group.visible&&gp.y===JUDGE_PLATFORM_Y&&
-    gp.z+0.65<-OCT_R&&seated&&yCross>1.82;});
+    gp.z+0.65<-OCT_R&&seated&&yCross>1.82&&
+    rp.z<-OCT_R-1.2&&Math.abs(rp.z-j.fig.pos.z)<.01&&
+    Math.abs(rp.x-j.fig.pos.x)<.01;});
   line("juízes fora da grade sem corte do painel",judgesOk,
    JUDGE_FIGS.map(function(j){
     return "z="+j.group.position.z.toFixed(2)+
+     " corpoZ="+j.fig.model.root.position.z.toFixed(2)+
      " y="+j.group.position.y.toFixed(2)+
      (j.model?" corpoY="+j.model.root.position.y.toFixed(2):" procedural");
    }).join(" · "));
@@ -17293,6 +17758,42 @@ window.__rdqPortaoArbitroTest=function(){
    gateOpenAmount(1)===0&&gateOpenAmount(-1)===0,
    "suporteLeste="+supEast.toFixed(2)+" suporteOeste="+
    supWest.toFixed(2)+" grade="+OCT_R.toFixed(2));
+  /* moldura rente à grade nos três tamanhos: batente termina no
+     topo do painel, barra do topo no eixo do trilho, barra do
+     meio de batente a batente, painel cobrindo a porta inteira —
+     nada flutuando acima da grade nem passando dos cantos */
+  var _venueSave=G._venueId,_cageSave=G._cageId,frameBad=[];
+  ["curta","media","grande"].forEach(function(cageId){
+   applyVenueVisual(_venueSave||"quadra",cageId);
+   setGateOpen(1,1);setGateOpen(-1,1); /* luta: tentativa travada */
+   WALKOUT.sides.forEach(function(w){
+    var sd=w.s,panel=panels[sd>0?2:6],rail=window.__fenceRails[sd>0?2:6];
+    var panelHalf=panel.geometry.parameters.width*panel.scale.x/2;
+    var checks=[
+     Math.abs(panel.position.x-sd*OCT_R)<.01&&Math.abs(panel.position.z)<.01,
+     Math.abs(rail.position.x-sd*OCT_R)<.01&&Math.abs(rail.position.z)<.01,
+     panelHalf>=1.08,
+     Math.abs(w.door[0].position.x-sd*OCT_R)<.01&&
+      Math.abs(w.door[0].position.z+1.04)<.01&&
+      Math.abs(w.door[1].position.z-1.04)<.01,
+     Math.abs(w.door[0].position.y+
+      w.door[0].geometry.parameters.height/2-1.78)<.01,
+     Math.abs(w.door[2].position.x-sd*OCT_R)<.01&&
+      Math.abs(w.door[2].position.y-1.8)<.01&&
+      Math.abs(w.door[2].position.z)<.01,
+     Math.abs(w.gateBar.position.x-sd*OCT_R)<.01&&
+      Math.abs(w.gateBar.position.z)<.01&&
+      Math.abs(w.gateBar.geometry.parameters.height*
+       w.gateBar.scale.y-2.16)<.01,
+     gateOpenAmount(sd)===0];
+    if(checks.indexOf(false)>=0)
+     frameBad.push(cageId+"/sd"+sd+" checks="+checks.join(","));});
+  });
+  applyVenueVisual(_venueSave||"quadra",_cageSave||"curta");
+  resetGates();
+  line("moldura do portão rente à grade (curta/média/grande)",
+   frameBad.length===0,
+   frameBad.join(" | ")||"batente 1,78 · topo 1,80 · meio 2,16 nos dois lados");
   /* entrada: corpo só está no plano da grade com portão inteiro
      aberto; fechando, ele já está bem dentro */
   var entBad=[];
@@ -17313,12 +17814,16 @@ window.__rdqPortaoArbitroTest=function(){
    var gp=j.group.position;
    var tCross=(6.5+OCT_R)/(6.5-gp.z);
    var yCross=3.4+(gp.y+.94-3.4)*tCross;
+   var rp=j.fig.model.root.position;
    return j.group.visible&&gp.y===JUDGE_PLATFORM_Y&&
-    gp.z+0.65<-OCT_R&&yCross>1.82;});
+    gp.z+0.65<-OCT_R&&yCross>1.82&&
+    rp.z<-OCT_R-1.2&&Math.abs(rp.z-j.fig.pos.z)<.01&&
+    Math.abs(rp.x-j.fig.pos.x)<.01;});
   line("juízes fora da grade sem corte do painel",judgesOk,
    JUDGE_FIGS.map(function(j){
     return "x="+j.group.position.x.toFixed(2)+
-     " z="+j.group.position.z.toFixed(2);}).join(" · "));
+     " z="+j.group.position.z.toFixed(2)+
+     " corpoZ="+j.fig.model.root.position.z.toFixed(2);}).join(" · "));
  }catch(err){
   line("erro no teste",false,err.message);
  }
@@ -17566,9 +18071,17 @@ function startTraining(attrId,opts){
  setArenaVisible(false);
  $("gymHint").style.display="none";$("phoneFab").style.display="none";$("interactBtn").style.display="none";
  $("controls").classList.remove("gymMode");
- $("controls").classList.add("open","trainingMode"); /* joystick + botões visíveis no treino */
+ $("controls").classList.add("open","trainingMode"); /* joystick + só os botões da estação */
+ $("controls").dataset.station=attrId;
+ document.body.classList.add("inTraining"); /* HUD da luta fora da tela do treino */
  $("trainHud").style.display="block";
- $("pauseBtn").style.display="block";
+ $("pauseBtn").style.display="none"; /* PAUSAR é da luta; sair do treino é o Encerrar */
+ var _enc=$("warmupSkip");_enc.textContent="Encerrar treino ✕";_enc.style.display="block";
+ if(attrId==="folego"){ /* corda: um botão só, chamando o que ele faz */
+  if(typeof setBtnLabel==="function")setBtnLabel("btnPunch","Pular","na corda");
+  var _sepJab=document.querySelector(".sepBtn[data-kind='jab']");
+  if(_sepJab)_sepJab.textContent="Pular";
+ }
  gym.visible=true;E.model.root.visible=false;
  if(typeof REF_F!=="undefined"){REF_F.model.root.visible=false;
   if(REF_F._label)REF_F._label.visible=false;}
@@ -17832,7 +18345,7 @@ function updateTraining(dt,realDt){
   if(T.id==="forca")bagPivot.rotation.set(Math.sin(G.time*.9)*.03,0,Math.sin(G.time*.7)*.02);
   $("rhythm").style.display="none";
   updateTrainHud();
-  if(T.armT<=0){T.armT=0;sfx("bell");trainFeedback("VALE!","#7df0b2");}
+  if(T.armT<=0){T.armT=0;sfx("bell");trainFeedback("VAI!","#7df0b2");}
   return;
  }
  T.t+=(realDt==null?dt:realDt); /* 30s reais, mesmo com FPS baixo */
@@ -18007,7 +18520,7 @@ function updateTraining(dt,realDt){
   if(ph2>Math.PI-.28&&ph2<Math.PI+.28&&!T.ropeChecked){
    T.ropeChecked=true;
    if(T.jumped){T.score+=14;T.hits++;T.combo++;trainFeedback("Pulou! +14","#7df0b2");sfx("good");}
-   else{T.misses++;T.tripped++;T.combo=0;trainFeedback("Tropeçou! Pula com qualquer botão","#ff7b7b");sfx("bad");}
+   else{T.misses++;T.tripped++;T.combo=0;trainFeedback("Tropeçou! Toca PULAR no tempo","#ff7b7b");sfx("bad");}
   }
   if(ph2<.5)T.ropeChecked=false;
   if(T.jumped){
@@ -18041,7 +18554,7 @@ function updateTrainHud(){
  else if(T.id==="forca")call="Bate <b>SOCO</b>/<b>CHUTE</b> quando o anel fechar — <b>só conta encostando no saco</b>!";
  else if(T.id==="pernas"||T.id==="reaquece")call=(T.id==="reaquece"?"Reaquece: ":"Pernas — Mestre chamou: ")+"<span class='seq'>"+T.seq.map(function(s,i){return i<T.seqIdx?"✓":(s==="defesa"?"ESQUIVA":s.toUpperCase());}).join(" → ")+"</span> (chega perto!)";
  else if(T.id==="guarda")call="A vara <b>puxa pra trás e a ponta pulsa</b> antes de vir: <b>toca DEFESA</b> pra abaixar. Se vier <b>curta, sem puxada e sem vento</b> é <b>FINTA</b>: não morde!";
- else call="Pula com <b>qualquer botão</b> quando a corda passar embaixo!";
+ else call="Toca <b>PULAR</b> quando a corda passar embaixo!";
  if(call!==_trainCallCache){_trainCallCache=call;$("trainCall").innerHTML=call;}
  var stats="Tempo <b>"+left+"s</b> · Pontos <span class='score'>"+T.score+"</span> · Acertos "+T.hits+(T.combo>2?" · Combo x"+T.combo:"");
  if(stats!==_trainStatsCache){_trainStatsCache=stats;$("trainStats").innerHTML=stats;}
@@ -18259,7 +18772,7 @@ function bindGestureBtn(id,action){
    start.guardTimer=setTimeout(function(){
     if(start&&G.phase==="fighting"){
      if(setGuard(P,start.guardH||"alta"))start.guardOn=true;
-     else if(P.guardBreakT>0)showCoachHint("Mestre: “<b>Guarda quebrada!</b> Abaixa, pivota ou sai — ela se refaz já já.”",1.4);
+     else if(P.guardBreakT>0)showCoachHint("Mestre: “<b>Guarda rompida!</b> Abaixa, pivota ou sai — ela se refaz já já.”",1.4);
     }
    },120);
   }
@@ -18358,7 +18871,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".sepBtn"),function(b){
   else if(k==="guarda"){
    b._gy=e.clientY;b._gh="alta";
    if(!setGuard(P,"alta")&&P.guardBreakT>0)
-    showCoachHint("Mestre: “<b>Guarda quebrada!</b> Esquiva ou sai — ela se refaz já já.”",1.4);
+    showCoachHint("Mestre: “<b>Guarda rompida!</b> Esquiva ou sai — ela se refaz já já.”",1.4);
   }
   else if(k==="esquiva"){
    /* botões separados: joystick pro lado ou grade nas costas = pivô */
@@ -18430,7 +18943,7 @@ window.addEventListener("keydown",function(e){
   else if(k==="shift"){if(REF.sufoco)sufocoPlayerAction("defesa","tap");
    else if(!tryFeint()&&!setGuard(P,(keys["s"]||keys["arrowdown"])?"baixa":"alta")&&
      P.guardBreakT>0)
-    showCoachHint("Mestre: “<b>Guarda quebrada!</b> Abaixa (L) ou sai — ela se refaz já já.”",1.4);}
+    showCoachHint("Mestre: “<b>Guarda rompida!</b> Abaixa (L) ou sai — ela se refaz já já.”",1.4);}
   else if((k==="s"||k==="arrowdown")&&keys["shift"]&&G.phase==="fighting")
    setGuard(P,"baixa");
   else if(k===" "){e.preventDefault();playerAction("especial","tap");}
@@ -18558,14 +19071,24 @@ function updateCamera(dt){
   desired.set(P.pos.x+Math.sin(fc.yaw)*Math.cos(fc.pitch)*fc.dist,
    clamp(1.25+Math.sin(fc.pitch)*fc.dist,.45,3.4),
    P.pos.z+Math.cos(fc.yaw)*Math.cos(fc.pitch)*fc.dist);
-  desired.x=clamp(desired.x,-8.4,8.4);desired.z=clamp(desired.z,-6.4,9.6);
+  /* câmera livre também não atravessa parede/teto: dentro da
+     academia fica nos limites da sala; na rua, fora da parede sul */
+  if(P.pos.z<=4.75){
+   desired.x=clamp(desired.x,-8.35,8.35);
+   desired.z=clamp(desired.z,-6.55,4.55);
+  }else{
+   desired.x=clamp(desired.x,-3.8,3.8);
+   desired.z=clamp(desired.z,5.6,13.9);
+  }
   look.set(P.pos.x,1.18,P.pos.z);
  }else if(G.phase==="home"){
   desired.set(P.pos.x*.32,aspect<.8?3.5:3.15,aspect<.8?7.0:6.1);
   look.set(P.pos.x*.55,.95,-.4);
  }else if(G.phase==="gym"&&window.__rdqBoot&&window.__rdqBoot.active){
-  /* carregamento: academia inteira no quadro, sem esconder a cena */
-  desired.set(0,aspect<.8?3.35:3.4,aspect<.8?4.55:5.2);
+  /* carregamento: academia inteira no quadro, sem esconder a cena;
+     câmera DENTRO da sala nos dois formatos (antes, em paisagem,
+     ela nascia em z=5,2 — atrás da parede sul, que fica em 5,05) */
+  desired.set(0,aspect<.8?3.35:3.4,4.55);
   look.set(0,.8,aspect<.8?-2.5:-1.5);
  }else if(G.phase==="gym"){
   gymCamFrame(aspect,desired,look);
@@ -18597,7 +19120,7 @@ function updateCamera(dt){
   /* estação no canto: câmera fica dentro da academia, sem atravessar parede */
   desired.x=clamp(desired.x,-7.6,7.6);
   desired.y=3.5;
-  desired.z=clamp(desired.z,-6.4,4.6);
+  desired.z=clamp(desired.z,-6.55,4.55);
   look.copy(focus);
  }else{
   /* câmera clássica viva: média-alta, acima da grade, sempre do mesmo lado
@@ -18665,28 +19188,88 @@ function updateCamera(dt){
  var kPos=1-Math.exp(-dt*(G.phase==="menu"?1.6:(G.phase==="gym"||G.phase==="home")?3.4:G.phase==="car"?2.2:G.phase==="replay"?3.2:2.5));
  var kLook=1-Math.exp(-dt*(G.phase==="menu"?1.6:3.4));
  camPos.lerp(desired,kPos);camTarget.lerp(look,kLook);
- /* contenção dura: a suavização não corta caminho por parede,
-    poste ou teto. Jogador dentro -> câmera dentro da sala;
-    jogador na rua -> câmera no vão da porta ou na rua. */
- if((G.phase==="gym"||G.phase==="training")&&!(window.__rdqBoot&&window.__rdqBoot.active)){
-  if(P.pos.z<=4.75||G.phase==="training"){
+ /* contenção dura da posição FINAL (depois da suavização):
+    a câmera nunca sai pelas paredes (x=±9, norte z=-7, sul
+    z=5,05) nem pelo teto (y=3,94; vigas em 3,78) da academia,
+    e nunca fica do lado oposto da parede sul ao jogador —
+    era isso que tapava o personagem com a cunha escura.
+    Margens folgadas o bastante pra tremida (±0,15) não furar. */
+ if(G.phase==="gym"||G.phase==="training"){
+  var _playerIn=G.phase==="training"||P.pos.z<=4.75;
+  var _camIn=camPos.z<=5.05;
+  if(_playerIn&&_camIn){
    camPos.x=clamp(camPos.x,-8.35,8.35);
-   camPos.y=clamp(camPos.y,1.3,3.75);
-   camPos.z=clamp(camPos.z,-6.6,4.7);
-  }else if(camPos.z<5.05){
-   /* ainda dentro: só sai pelo vão da porta, abaixo da verga */
-   camPos.x=clamp(camPos.x,-8.35,8.35);
-   camPos.y=clamp(camPos.y,1.3,3.75);
-   if(!(Math.abs(camPos.x)<.7&&camPos.y<2.6))
-    camPos.z=Math.min(camPos.z,4.7);
-  }else{
+   camPos.y=clamp(camPos.y,1.3,3.55);
+   camPos.z=clamp(camPos.z,-6.55,4.55);
+   /* distância mínima da cabeça: transição não pousa a câmera
+      dentro do personagem (no quadro normal ela fica a 1,27m+
+      dele, então isto não encolhe enquadramento nenhum) */
+   var _hdx=camPos.x-P.pos.x,_hdy=camPos.y-1.35,_hdz=camPos.z-P.pos.z;
+   var _hd=Math.hypot(_hdx,_hdy,_hdz);
+   if(_hd<1.1){
+    if(_hd<.001){_hdx=0;_hdy=1;_hdz=.35;_hd=Math.hypot(_hdx,_hdy,_hdz);}
+    camPos.x=clamp(P.pos.x+_hdx/_hd*1.1,-8.35,8.35);
+    camPos.y=clamp(1.35+_hdy/_hd*1.1,1.3,3.55);
+    camPos.z=clamp(P.pos.z+_hdz/_hd*1.1,-6.55,4.55);
+   }
+  }else if(!_playerIn&&!_camIn){
+   /* os dois na rua: câmera livre lá fora, mas sem voltar pra
+      dentro do teto que avança até z=6,8 */
    camPos.x=clamp(camPos.x,-3.8,3.8);
-   camPos.y=clamp(camPos.y,1.3,3.9);
+   camPos.y=clamp(camPos.y,1.3,camPos.z<6.9?3.55:3.9);
+  }else{
+   /* lados opostos da parede sul: guia a câmera pro vão da
+      porta (x~0, abaixo da verga) e só deixa cruzar alinhada;
+      desalinhada, ela espera do lado dela se alinhando rápido
+      em vez de furar parede/verga ou ficar presa olhando
+      através da parede pro jogador do outro lado */
+   var _kDoor=1-Math.exp(-dt*9);
+   camPos.x+=(0-camPos.x)*_kDoor;
+   if(camPos.y>2.45)camPos.y+=(2.45-camPos.y)*_kDoor;
+   /* passo garantido até alinhar: só o lerp empatava com a
+      mira desejada do outro lado e a câmera ficava presa
+      atrás da parede pra sempre */
+   if(Math.abs(camPos.x)>.55)
+    camPos.x=(camPos.x>0?1:-1)*Math.max(.55,Math.abs(camPos.x)-dt*20);
+   if(camPos.y>2.55)camPos.y=Math.max(2.55,camPos.y-dt*6);
+   camPos.x=clamp(camPos.x,-8.35,8.35);
+   camPos.y=clamp(camPos.y,1.3,3.55);
+   if(Math.abs(camPos.x)>.6||camPos.y>2.6){
+    if(_playerIn)camPos.z=Math.max(camPos.z,5.12);
+    else camPos.z=Math.min(camPos.z,4.98);
+   }else{
+    /* alinhada no vão: atravessa de verdade pro lado do jogador */
+    var _doorZ=_playerIn?4.4:5.75;
+    camPos.z+=(_doorZ-camPos.z)*(1-Math.exp(-dt*6));
+   }
+  }
+  /* personagem sempre no quadro: se a mira atrasada da
+     transição apontar pra longe dele (>14° da cabeça; no
+     enquadramento normal são no máximo ~7°), puxa a mira de
+     volta — parede/teto nunca escondem ele fora do quadro */
+  if(!(window.__rdqBoot&&window.__rdqBoot.active)){
+   var _lx=camTarget.x-camPos.x,_ly=camTarget.y-camPos.y,
+    _lz=camTarget.z-camPos.z;
+   var _hx=P.pos.x-camPos.x,_hy=1.35-camPos.y,_hz=P.pos.z-camPos.z;
+   var _llen=Math.hypot(_lx,_ly,_lz),_hlen=Math.hypot(_hx,_hy,_hz);
+   for(var _li=0;_li<2;_li++){
+    _lx=camTarget.x-camPos.x;_ly=camTarget.y-camPos.y;
+    _lz=camTarget.z-camPos.z;
+    _llen=Math.hypot(_lx,_ly,_lz);
+    if(_llen<=.001||_hlen<=.001)break;
+    var _ang=Math.acos(clamp((_lx*_hx+_ly*_hy+_lz*_hz)/
+     (_llen*_hlen),-1,1))*180/Math.PI;
+    if(_ang<=14)break;
+    var _kLook=1-14/_ang;
+    camTarget.x+=(P.pos.x-camTarget.x)*_kLook;
+    camTarget.y+=(1.35-camTarget.y)*_kLook;
+    camTarget.z+=(P.pos.z-camTarget.z)*_kLook;
+   }
   }
   /* câmera também não entra no poste/saco/viga do suporte:
      o lerp corta caminho na órbita do treino e na troca de
      enquadramento — empurra pra fora do cilindro e desliza */
-  if(camPos.y<3.75){
+  if(camPos.y<3.75&&camPos.z<5.05){
    [[GYM_BAG.x-1.5,GYM_BAG.z,.34],[GYM_BAG.x+1.5,GYM_BAG.z,.34],
     [GYM_BAG.x,GYM_BAG.z,.62]].forEach(function(cy){
     var cdx=camPos.x-cy[0],cdz=camPos.z-cy[1];
@@ -18858,7 +19441,7 @@ function syncHudTitles(){
  var hp=$("hpE"),st=$("stE"),gd=$("gdE");
  if(hp&&hp.parentNode)hp.parentNode.title="Vida "+poss(o)+": o pedaço branco é o dano que tu acabou de causar — escorre devagar pra tu ver quanto teu golpe tirou";
  if(st&&st.parentNode)st.parentNode.title="Fôlego "+poss(o)+": a cor é o gás agora; o cinza listrado é o teto — bate no corpo pra derrubar "+pron(o);
- if(gd&&gd.parentNode)gd.parentNode.title="Guarda "+poss(o)+": bate na altura que "+pron(o)+" não cobriu, ou quebra ela apanhando atrás — barrinha azul vazia é guarda quebrada.";
+ if(gd&&gd.parentNode)gd.parentNode.title="Guarda "+poss(o)+": bate na altura que "+pron(o)+" não cobriu, ou quebra ela apanhando atrás — barrinha azul vazia é guarda rompida.";
 }
 function updateHud(){
  clampHp(P);clampHp(E); /* HUD nunca mostra vida acima do maximo */
@@ -19080,7 +19663,7 @@ function flashHit(gold){
  requestAnimationFrame(function(){el.style.transition="opacity .4s ease-out";el.style.opacity="0";});
 }
 function shakeFactor(){return REDUCED?0:(G.comfort.shake==="off"?0:(G.comfort.shake==="fraca"?.38:1));}
-/* ===== locução de TV: a Dupla da Quebrada =====
+/* ===== locução de TV: a Dupla do Ringue =====
    Narrador no momento grande (entrada, knockdown, queda, nocaute,
    finalização, decisão) e no play-by-play que conta a história:
    quem tá na frente e por quanto, sequência do mesmo golpe, troca
@@ -19109,6 +19692,7 @@ function tvMem(){ /* memória da luta: nasce sob demanda (save/teste antigo) */
  return TV;}
 function tvReset(){TV.round=tvBlank();TV.fight=tvBlank();TV.said={};
  TV.pendingRead=null;TV.busyUntil=0;TV.busyPrio=0;TV.queue=null;
+ TV.decisionUntil=0;
  TV._roundLeader=null;TV._roundLeaderRound=0;
  TV.saidText={};TV.reserved={};TV.hist=[];TV.kindRun=null;TV.exchange=null;
  TV.lead=null;TV.readSaid={};TV.tiredSaid={};
@@ -19157,7 +19741,7 @@ function tvDuck(on){
    (natural/neural primeiro, robô de sistema por último), quebra a
    fala em respiros curtos e varia tom/ritmo frase a frase — é o
    que separa locução de leitura de robô. Serve pra Dupla da
-   Quebrada, pra entrevista e pros vídeos do RingueTok. */
+   torcida, pra entrevista e pros vídeos do RingueTok. */
 var TOK_FEM_VOICES=/francisca|maria|luciana|fernanda|vitoria|vitória|thalita|raquel|joana|camila|leticia|letícia|female|feminina/;
 var TOK_MASC_VOICES=/antonio|antônio|daniel|ricardo|felipe|thiago|bruno|carlos|male|masculina/;
 var _NUM_WORDS=["zero","um","dois","três","quatro","cinco","seis","sete",
@@ -19577,7 +20161,12 @@ function tvSay(who,text,opts){
   }
   return false;
  }
- var secs=clamp(1.1+text.length/(who==="narrador"?19:16.5),2.2,6.5);
+ /* frase da decisão sai inteira: sem o teto de 6,5s que cortava
+    a legenda no meio enquanto a voz ainda falava (playtest
+    2026-12-29) — o tempo acompanha o tamanho do texto */
+ var secs=clamp(1.1+text.length/(who==="narrador"?19:16.5),2.2,
+  opts.full?14:6.5);
+ if(opts.full)TV.decisionUntil=now+(secs+.7)*1000+1500;
  TV.busyUntil=now+secs*1000;TV.busyPrio=prio;
  TV.lastText=text;TV.lastAt=now;
  TV.saidText[text]=1;delete TV.reserved[text];TV.hist.push(text);
@@ -19585,12 +20174,15 @@ function tvSay(who,text,opts){
  while(TV.recent.length>7)TV.recent.shift();
  var tag=who==="narrador"?"🎙 Régis · Narrador":"🎧 Prof. Léo · Comentarista";
  var _ri=clamp((G.round||1)-1,0,2);
- var _head="<span class='tvLive'>●</span> AO VIVO · DUPLA DA QUEBRADA";
+ var _head="<span class='tvLive'>●</span> AO VIVO · DUPLA DO RINGUE";
  if(G.phase==="fighting"||G.phase==="intro"||G.phase==="entrance")
   _head+=" · Round "+(G.round||1)+" · pontos "+G.score.p[_ri]+" × "+G.score.e[_ri];
  if(!(document.body&&document.body.classList.contains("grappling")&&prio<3))
+  /* espaço de verdade entre o letreiro e a fala: sem ele a fala
+     da entrada ("E pelo corredor azul…") colava no letreiro
+     "Régis · Narrador" e lia tudo junto (playtest 2026-12-29) */
   showCaption("<span class='tvHead'>"+_head+"</span>"+
-   "<span class='tvWho "+who+"'>"+tag+"</span>"+escHtml(text),secs+.7,who);
+   "<span class='tvWho "+who+"'>"+tag+"</span> "+escHtml(text),secs+.7,who);
  if(voiceOn){
   var exc=prio>=3?1:(/!/.test(text)?.55:.2);
   speakHuman(text,who,{exc:exc,fast:prio>=3});
@@ -19600,7 +20192,7 @@ function tvSay(who,text,opts){
 }
 function tvStop(){
  if(typeof neuralStop==="function")neuralStop();
- TV.busyUntil=0;TV.busyPrio=0;TV.queue=null;
+ TV.busyUntil=0;TV.busyPrio=0;TV.queue=null;TV.decisionUntil=0;
  if(TV.queueTimer){clearTimeout(TV.queueTimer);TV.queueTimer=null;}
  try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
 }
@@ -19633,7 +20225,7 @@ function tvPick(arr,key){
 }
 function tvName(side){ /* 'p' | 'e', respeitando assistir IA × IA */
  if(G.watching){var o=side==="p"?G.watchA:G.watchB;return o?o.name:"Lutador";}
- return side==="p"?(G.fighterName||(isFemaleFighter()?"a cria da Quebrada":"o cria da Quebrada")):opp().name;
+ return side==="p"?(G.fighterName||(isFemaleFighter()?"a cria do Bairro":"o cria do Bairro")):opp().name;
 }
 function tvObj(side){ /* quem a frase fala, com gênero certo dos dois lados */
  if(G.watching)return side==="p"?G.watchA:G.watchB;
@@ -19775,7 +20367,7 @@ function tvTrack(att,def,kind,dmg,blocked,ctx){
    tvSay("narrador",tvPick([
     tvShortName(attSide)+" encostou! "+score+" no round "+G.round+" — a vantagem de "+tvShortName(_bs)+" virou "+tvPtsWord(Math.abs(diff))+", round aberto de novo!",
     "Encostou no round! "+score+": "+tvShortName(_bs)+" ainda lidera, mas por "+tvPtsWord(Math.abs(diff))+" só. Próximo golpe limpo pesa o dobro!",
-    "Que reação! "+score+" no round e a folga de "+tvShortName(_bs)+" sumiu. Cartão em aberto, quebrada!"],
+    "Que reação! "+score+" no round e a folga de "+tvShortName(_bs)+" sumiu. Cartão em aberto, torcida!"],
     "tvLeadClose"),{prio:2});
    return;
   }
@@ -19874,7 +20466,7 @@ function tvTrack(att,def,kind,dmg,blocked,ctx){
    tvSay("narrador",tvPick(exN>=2?[
     "Troca franca! "+defName+" veio de "+prevLab+", "+attName+" devolveu no "+kindLab+" e ninguém recua — placar "+score+"!",
     "Um vem, outro devolve! "+prevLab+" de "+defName+", resposta de "+attName+" no "+kindLab+", round "+G.round+" pegando fogo, "+score+"!",
-    "Que troca, quebrada! "+attName+" respondeu o "+prevLab+" de "+defName+" com "+kindLab+" limpo, "+score+" no placar e os dois querendo mais!"]:[
+    "Que troca, torcida! "+attName+" respondeu o "+prevLab+" de "+defName+" com "+kindLab+" limpo, "+score+" no placar e os dois querendo mais!"]:[
     "Resposta imediata de "+attName+"! "+defName+" veio de "+prevLab+" e tomou o "+kindLab+" de volta, "+score+" no round!",
     attName+" devolveu na mesma moeda: "+kindLab+" depois do "+prevLab+" de "+defName+", placar "+score+"!",
     "Não ficou por baixo! "+attName+" respondeu o golpe de "+defName+" com "+kindLab+" limpo, "+score+" nos pontos!"],
@@ -19886,13 +20478,13 @@ function tvTrack(att,def,kind,dmg,blocked,ctx){
     "Pressão de "+attName+"! Sequência limpa, "+defName+" sem resposta, placar "+score+"!",
     "Não para! "+attName+" emendando golpe limpo em "+defName+" e a torcida de pé, "+score+" no round!",
     attName+" soltou a mão de vez! "+defName+" só apanha e recua, "+score+" no placar!",
-    "Sequência linda de "+attName+"! A quebrada tá gritando o nome "+poss(attObj)+", "+score+" nos pontos!"],"tvStreak"),{prio:2});
+    "Sequência linda de "+attName+"! A torcida tá gritando o nome "+poss(attObj)+", "+score+" nos pontos!"],"tvStreak"),{prio:2});
    return;
   }
   if((dmg>=11||ctx.pts>=3)&&canCall("big",12)){
    tvSay("narrador",tvPick([
     A.label.toUpperCase()+" LIMPO de "+attName+"! "+defName+" sentiu o golpe, "+score+" no round!",
-    "Entrou pesado! "+A.label+" de "+attName+" em "+defName+", a quebrada reagiu na hora, placar "+score+"!",
+    "Entrou pesado! "+A.label+" de "+attName+" em "+defName+", a torcida reagiu na hora, placar "+score+"!",
     "Que pancada de "+attName+"! "+defName+" balançou e a arena explodiu no round "+G.round+"!",
     A.label+" seco de "+attName+"! Esse entrou sem pedir licença em "+defName+", "+score+" nos pontos!"],"tvBig"),{prio:2});
    return;
@@ -20016,7 +20608,7 @@ function tvTick(){
    tvShortName(totP>totE?"p":"e")+" na frente nos pontos da luta, "+totP+" a "+totE;
   tvSay("comentarista",tvPick(G.round===3?[
    "Último round! "+ptsTxt.charAt(0).toUpperCase()+ptsTxt.slice(1)+"; "+cardsTxt+". Quem fechar agora leva a noite, "+tvShortName("p")+" contra "+tvShortName("e")+"!",
-   "Round final, quebrada! Na luta: "+ptsTxt+"; "+cardsTxt+". Três minutos de verdade em quarenta segundos!",
+   "Round final, torcida! Na luta: "+ptsTxt+"; "+cardsTxt+". Três minutos de verdade em quarenta segundos!",
    "É o último! "+tvShortName("p")+" e "+tvShortName("e")+" com "+cardsTxt+" — o cartão deste round decide tudo!"]:[
    "Segundo round! "+ptsTxt.charAt(0).toUpperCase()+ptsTxt.slice(1)+"; "+cardsTxt+". O corner já deu o recado, agora é executar.",
    "Volta pro round 2: "+ptsTxt+", "+cardsTxt+". "+tvShortName("p")+" contra "+tvShortName("e")+", olho no ajuste dos corners!",
@@ -20180,7 +20772,7 @@ function tvRoundRead(card){
    (G.watching?nomeE+" morou no centro":pron(oE)+" morou no centro")+", "+card.ctrlE+" a "+card.ctrlP+" de controle");
  var zw=[["leg","perna"],["body","corpo"],["head","cabeça"]]
   .sort(function(a,b){return zoneLvl(E,b[0])-zoneLvl(E,a[0]);})[0];
- if(zoneLvl(E,zw[0])>=.5)facts.push("a "+zw[1]+" "+(G.watching?"de "+nomeE:poss(oE))+" tá quebrada");
+ if(zoneLvl(E,zw[0])>=.5)facts.push("a "+zw[1]+" "+(G.watching?"de "+nomeE:poss(oE))+" tá detonada");
  else if(st.bigP>=13&&st.bigKindP)
   facts.push("o golpe mais pesado do round foi "+(G.watching?"de "+nomeP:"teu")+" "+
    ATTACKS[st.bigKindP].label.toLowerCase());
@@ -20221,7 +20813,7 @@ function tvKnockdown(att,def){
    "tvKdWatch"),{prio:3,force:true});
  else if(att.isPlayer)
   tvSay("narrador",tvPick([
-   "KNOCKDOWN! "+defName+" caiu! "+attName+" derrubou e a quebrada tá de pé, pontos "+score+"!"+kdTxt,
+   "KNOCKDOWN! "+defName+" caiu! "+attName+" derrubou e a torcida tá de pé, pontos "+score+"!"+kdTxt,
    "Caiu! "+defName+" foi pro chão no round "+G.round+"! Mergulha por cima ou deixa levantar, tá "+score+"!",
    "DERRUBOU! "+attName+" mandou "+defName+" pro chão e a arena veio abaixo! Fecha a luta, placar "+score+"!"+kdTxt],
    "kdP"),{prio:3,force:true});
@@ -20237,19 +20829,19 @@ function tvKnockout(winner,loser){
  var wName=tvShortName(wSide),lName=tvShortName(lSide);
  if(G.watching)
   tvSay("narrador",tvPick([
-   "NOCAUTE! Acabou! "+wName+" apagou "+lName+" no round "+G.round+"! Que final, quebrada!",
+   "NOCAUTE! Acabou! "+wName+" apagou "+lName+" no round "+G.round+"! Que final, torcida!",
    "É NOCAUTE! "+lName+" não levanta! Vitória gigante de "+wName+" no round "+G.round+"!",
    "APAGOU! "+wName+" desligou "+lName+" e a noite é toda "+poss(tvObj(wSide))+"! Nocaute no round "+G.round+"!"],
    "tvKoWatch"),{prio:3,force:true});
  else if(winner.isPlayer)
   tvSay("narrador",tvPick([
-   "NOCAUTE! Acabou! "+tvName("p")+" apagou "+lName+" no round "+G.round+"! A quebrada explode!",
-   "É NOCAUTE! "+lName+" não levanta! Vitória gigante de "+wName+" pra quebrada inteira!",
+   "NOCAUTE! Acabou! "+tvName("p")+" apagou "+lName+" no round "+G.round+"! A torcida explode!",
+   "É NOCAUTE! "+lName+" não levanta! Vitória gigante de "+wName+" pra torcida inteira!",
    "APAGOU! Nocaute de "+wName+" no round "+G.round+" e a noite é toda tua! Que final!"],"koP"),{prio:3,force:true});
  else
   tvSay("narrador",tvPick([
    "Nocaute de "+wName+" no round "+G.round+". O Mestre jogou a toalha pra proteger "+lName+". Cabeça erguida: a revanche vem.",
-   "Acabou pra "+lName+": "+wName+" apagou no round "+G.round+". O corner protegeu — volta mais forte, quebrada."],
+   "Acabou pra "+lName+": "+wName+" apagou no round "+G.round+". O corner protegeu — volta mais forte, torcida."],
    "koE"),{prio:3,force:true});
 }
 function tvSubmission(winner,loser){
@@ -20297,34 +20889,61 @@ function tvDecisionLine(v){
  if(!v||!v.cards)return "Decisão dos juízes!";
  var nameP=tvName("p"),nameE=tvName("e");
  var shortP=tvShortName("p"),shortE=tvShortName("e");
- var cardsTxt=v.cards.map(function(c){return c[0]+" a "+c[1];}).join(", ");
  var pts=v.pts||[totalPts("p"),totalPts("e")];
- var ptsTxt="Pontos na luta: "+pts[0]+" a "+pts[1]+".";
- if(v.draw||v.tiebreak==="empate")
+ if(v.draw||v.tiebreak==="empate"){
+  var drawCards=v.cards.map(function(c){return c[0]+" a "+c[1];}).join(", ");
+  var drawPts="Pontos na luta: "+shortP+" "+pts[0]+", "+shortE+" "+pts[1]+".";
   return tvPick([
-   "Decisão dos juízes: EMPATE! Cartões de "+shortP+" e "+shortE+": "+cardsTxt+". "+ptsTxt+" Ninguém levou essa!",
-   "Empate nos cartões, quebrada! "+cardsTxt+" pra "+shortP+" e "+shortE+". "+ptsTxt+" A revanche já nasce pedida!"],
-   "tvDecisionDraw")||"Decisão dos juízes: empate! Cartões: "+cardsTxt+". "+ptsTxt;
+   "Decisão dos juízes: EMPATE! Cartões de "+shortP+" e "+shortE+": "+drawCards+". "+drawPts+" Ninguém levou essa!",
+   "Empate nos cartões, torcida! "+drawCards+" pra "+shortP+" e "+shortE+". "+drawPts+" A revanche já nasce pedida!"],
+   "tvDecisionDraw")||"Decisão dos juízes: empate! Cartões: "+drawCards+". "+drawPts;
+ }
  var winSide=v.win?"p":"e";
  var winName=v.win?nameP:nameE,winShort=v.win?shortP:shortE;
+ var loseShort=v.win?shortE:shortP;
  var winObj=tvObj(winSide);
+ /* dono de cada número dito pelo nome, vencedor primeiro
+    (playtest 2026-12-29: Larissa liderou 13 a 2 e levou os
+    cartões por 30 a 27, mas a frase listava o jogador primeiro
+    e creditava os pontos ao cria do Bairro) */
+ var winPts=v.win?pts[0]:pts[1],losePts=v.win?pts[1]:pts[0];
+ var cardsTxt=v.cards.map(function(c){
+  return v.win?c[0]+" a "+c[1]:c[1]+" a "+c[0];}).join(", ");
+ var ptsTxt="Pontos na luta: "+winShort+" "+winPts+", "+
+  loseShort+" "+losePts+".";
+ var tbTxt="";
+ if(v.tiebreak==="pontos")
+  tbTxt="nos pontos totais: "+winPts+" a "+losePts;
+ else if(v.tiebreak==="dano"){
+  var _dmg=v.dmg||[totalDmg("p"),totalDmg("e")];
+  tbTxt="no dano total: "+Math.round(v.win?_dmg[0]:_dmg[1])+
+   " a "+Math.round(v.win?_dmg[1]:_dmg[0]);
+ }else if(v.tiebreak==="vida"){
+  var _vida=v.vidaPct||[0,0];
+  tbTxt="na % de vida restante: "+
+   Math.round((v.win?_vida[0]:_vida[1])*100)+"% a "+
+   Math.round((v.win?_vida[1]:_vida[0])*100)+"%";
+ }
  var wCards=v.win?v.pCards:v.eCards,lCards=v.win?v.eCards:v.pCards;
- var tipo=v.tiebreak?"no desempate "+tiebreakLabel(v):
+ var tipo=v.tiebreak?"no desempate "+tbTxt:
   wCards===3?"por decisão unânime":
   (wCards===2&&lCards===1)?"por decisão dividida":
   (wCards===2&&lCards===0)?"por decisão majoritária":"nos cartões";
  var cardsIntro=v.tiebreak?
-  "Cartões empatados, "+(v.cardPts?v.cardPts[0]+" a "+v.cardPts[1]:cardsTxt)+
+  "Cartões empatados de "+winShort+" e "+loseShort+", "+
+  (v.cardPts?(v.win?v.cardPts[0]:v.cardPts[1])+" a "+
+   (v.win?v.cardPts[1]:v.cardPts[0]):cardsTxt)+
   " ("+cardsTxt+")":
-  "Cartões de "+shortP+" e "+shortE+": "+cardsTxt;
+  "Cartões de "+winShort+" e "+loseShort+": "+cardsTxt;
  return tvPick([
   "Decisão dos juízes! "+cardsIntro+". Vitória de "+winName+" "+tipo+"! "+ptsTxt,
   "Decisão dos juízes, acabou a espera: "+cardsIntro+". "+winName+" vence "+tipo+", "+adjW(winObj,"vencedor")+" da noite! "+ptsTxt,
-  "O narrador anuncia: "+winShort+" leva "+tipo+"! "+cardsIntro+". "+ptsTxt+" Que luta, quebrada!"],
+  "O narrador anuncia: "+winShort+" leva "+tipo+"! "+cardsIntro+". "+ptsTxt+" Que luta, torcida!"],
   "tvDecision")||"Decisão dos juízes! "+cardsIntro+". Vitória de "+winName+" "+tipo+"! "+ptsTxt;
 }
 function tvAnnounceDecision(v){
- return tvSay("narrador",tvDecisionLine(v),{prio:3,force:true});
+ return tvSay("narrador",tvDecisionLine(v),
+  {prio:3,force:true,full:true});
 }
 function announcer(o){ /* apresentacao da transmissao + leitura do rival */
  var _fv=G.fightVenue&&VENUE_BY_ID[G.fightVenue.venue];
@@ -20353,7 +20972,7 @@ function announcer(o){ /* apresentacao da transmissao + leitura do rival */
    são três jeitos de chegar — respeitar, silêncio ou provocar — e
    o efeito muda pelo temperamento dele, não é botão genérico.
    Na pesagem dá pra fazer PROMESSA PÚBLICA no cartaz do feed:
-   fama na hora, mas depois da luta a quebrada cobra — cumpriu,
+   fama na hora, mas depois da luta a torcida cobra — cumpriu,
    fama e respeito sobem; quebrou, os dois caem e ele zoa no feed.
    Pós-luta o celular vibra dentro do jogo: a Dupla posta o
    resultado, o rival responde pelo temperamento e a promessa é
@@ -20366,7 +20985,7 @@ var TEMPERS={
  orgulhoso:{id:"orgulhoso",label:"👑 orgulhoso",
   hint:"provocação fere o orgulho e expõe a guarda; silêncio também fere (ignorou ele); respeito faz ele relaxar confiante."},
  respeitador:{id:"respeitador",label:"🤝 respeitador",
-  hint:"respeito rende: ele entra cauteloso e a quebrada aprova; provocação decepciona e foca ele um pouco."}};
+  hint:"respeito rende: ele entra cauteloso e a torcida aprova; provocação decepciona e foca ele um pouco."}};
 function temperOf(o){
  if(!o)return TEMPERS.respeitador;
  if(o.temper&&TEMPERS[o.temper])return TEMPERS[o.temper];
@@ -20397,7 +21016,7 @@ function promiseRivalReply(temper,o){
   "Prometeu. Eu não prometo nada: eu executo."]);
  return pick([
   "Prometeu, agora sustenta. Que seja uma luta à altura do cartaz.",
-  "Palavra dada é palavra cobrada. A quebrada anotou, eu também."]);
+  "Palavra dada é palavra cobrada. A torcida anotou, eu também."]);
 }
 function syncPromiseUi(){
  var locked=!!(G.promise&&G.promise.oppId===currentOppId());
@@ -20419,8 +21038,8 @@ function makePromise(kind,o){
  var temper=temperOf(o);
  G.promise={kind:kind,oppId:currentOppId(),oppName:o.name};
  G.fame+=2;G.posts++;
- feedAdd({who:(G.fighterName||"Cria da Quebrada"),me:true,
-  text:"📣 PROMESSA PÚBLICA: "+promiseSay(kind,o)+" Anota aí, quebrada — depois da luta vocês cobram.",
+ feedAdd({who:(G.fighterName||"Cria do Ringue"),me:true,
+  text:"📣 PROMESSA PÚBLICA: "+promiseSay(kind,o)+" Anota aí, torcida — depois da luta vocês cobram.",
   poster:"PROMESSA PÚBLICA — "+PROMISES[kind].label.toUpperCase()+" · VOCÊ × "+o.name.toUpperCase(),
   comments:[{who:o.name+(o.nick?" “"+o.nick+"”":""),text:promiseRivalReply(temper,o)},
    {who:"Molecada da academia",text:"ANOTADO! A gente cobra depois da luta! 👀🔥"}]});
@@ -20461,9 +21080,9 @@ function faceoffEffect(mode,temper,o){o=o||opp();
    e.line="Teu respeito fez "+pron(o)+" relaxar confiante: guarda um pouco mais solta que o normal.";}
  }else{
   if(mode==="respeitar"){e.eAggro*=.88;e.pDmg*=1.02;e.respect+=2;e.head-=4;
-   e.line="Respeito rendeu: "+pron(o)+" entra cautelos"+adjG(o,"o","a")+", tu entra focad"+adjG(meG(),"o","a")+" e a quebrada aprovou.";}
+   e.line="Respeito rendeu: "+pron(o)+" entra cautelos"+adjG(o,"o","a")+", tu entra focad"+adjG(meG(),"o","a")+" e a torcida aprovou.";}
   else if(mode==="provocar"){e.eAggro*=1.05;e.eBlock*=1.08;e.head+=3;e.respect-=2;
-   e.line=pronCap(o)+" se decepcionou contigo e focou um pouco mais. A quebrada também não gostou.";}
+   e.line=pronCap(o)+" se decepcionou contigo e focou um pouco mais. A torcida também não gostou.";}
   else{e.line="Silêncio respeitoso: ninguém ganhou nada na encarada. Resolve na luta.";}
  }
  return e;
@@ -20476,7 +21095,7 @@ function postFightRivalLines(o,win,temper,face,promState,info){
   if(promState==="cumprida")return pick([
    {post:"Prometeu no cartaz e cumpriu na minha cara. Dói admitir: tu é de verdade. Revanche por contrato, eu quero.",
     chat:"Tu cumpriu a promessa. Não vou esquecer. Na revanche por contrato eu volto ajustad"+a+"."},
-   {post:"Falou, prometeu e fez. A quebrada viu, eu senti. Revanche: eu preciso dessa.",
+   {post:"Falou, prometeu e fez. A torcida viu, eu senti. Revanche: eu preciso dessa.",
     chat:"Promessa cumprida em cima de mim. Tá bom. Na revanche eu cobro com juros."}]);
   if(info.kind==="ko"&&info.round===1)return pick([
    {post:"Um round. UM. Eu nem entrei na luta. Isso não fica assim: revanche, já.",
@@ -20509,7 +21128,7 @@ function postFightRivalLines(o,win,temper,face,promState,info){
    {post:"Apanhei e tô furios"+a+". Quem me conhece sabe: eu volto pior.",
     chat:"Tu venceu hoje. Hoje. Na revanche eu entro pegando fogo."}]);
   return pick([
-   {post:"Respeito total: tu foi melhor hoje. A quebrada tem "+art(meG())+" lutador"+(isFemaleFighter()?"a":"")+" de verdade. Revanche um dia, sem desculpa.",
+   {post:"Respeito total: tu foi melhor hoje. A torcida tem "+art(meG())+" lutador"+(isFemaleFighter()?"a":"")+" de verdade. Revanche um dia, sem desculpa.",
     chat:"Parabéns pela luta. Treina que eu vou treinar o dobro pra revanche."},
    {post:"Perdi pra quem mereceu. Cabeça erguida e de volta pra academia amanhã cedo.",
     chat:"Valeu pela luta limpa. Na revanche eu tento devolver na mesma moeda."}]);
@@ -20520,14 +21139,14 @@ function postFightRivalLines(o,win,temper,face,promState,info){
   {post:"Empate é o pior resultado: ninguém comemora. Assina a revanche e a gente resolve.",
    chat:"A gente se anulou. Na revanche alguém cai — e não vou ser eu."}]);
  if(promState==="quebrada")return pick([
-  {post:"E a promessa do cartaz, "+adjW(meG(),"campeão")+"? 😂 A quebrada anotou, eu também. Fala menos da próxima.",
+  {post:"E a promessa do cartaz, "+adjW(meG(),"campeão")+"? 😂 A torcida anotou, eu também. Fala menos da próxima.",
    chat:"Prometeu no cartaz e quebrou na grade. Da próxima, promete só o que aguenta."},
   {post:"Prometeu no cartaz, quebrou na grade. Eu avisei que o cartaz ia virar arrependimento. 😂",
    chat:"O cartaz tá lá, tua promessa também. Pena que a luta foi outra história."}]);
  if(info.kind==="ko"&&info.round===1)return pick([
   {post:"Um round foi o bastante. Fala menos e treina mais, "+adjW(meG(),"parceiro")+".",
    chat:"Apagou no 1º round. Da próxima, guarda alta desde o sino."},
-  {post:"Eu avisei que acabava cedo. A quebrada viu quem manda.",
+  {post:"Eu avisei que acabava cedo. A torcida viu quem manda.",
    chat:"Rápido, né? Meu golpe não espera ninguém se ajeitar."}]);
  if(face==="provocar")return pick([
   {post:"Falou demais na encarada, né? No octógono quem falou fui eu. 😤",
@@ -20552,15 +21171,15 @@ function postFightRivalLines(o,win,temper,face,promState,info){
  return pick([
   {post:"Hoje quem manda na grade sou eu. Treina, volta e tenta de novo — se aguentar.",
    chat:"Foi boa a luta pra mim. Pra ti, lição. Até a próxima."},
-  {post:"A quebrada viu quem é "+art(o)+" "+nick+". O resto é conversa.",
+  {post:"A torcida viu quem é "+art(o)+" "+nick+". O resto é conversa.",
    chat:"Venci do meu jeito. Quer revanche, assina o contrato e treina a defesa."}]);
 }
-/* comentarios da quebrada no pos-luta: pool por resultado */
+/* comentarios do bairro no pos-luta: pool por resultado */
 function postFightComments(win){
  function pick(arr){return arr[(Math.random()*arr.length)|0];}
  if(win)return {
   molecada:pick(["CHORA MAIS! "+artCap(meG())+" "+adjW(meG(),"campeão").toUpperCase()+" É NOSS"+adjG(meG(),"O","A")+"! 🔥",
-   "EU SABIA! A QUEBRADA INTEIRA SABIA! 🔥🔥",
+   "EU SABIA! A TORCIDA INTEIRA SABIA! 🔥🔥",
    "É cria daqui, é nosso, é vitória nossa!",
    "Alguém avisa o próximo da chave pra ir treinando 👀",
    "A academia vai estar cheia amanhã, todo mundo querendo ser igual!"]),
@@ -20577,15 +21196,15 @@ function postFightComments(win){
    "Empate não resolve nada! Assina a revanche! 🔥",
    "Os dois lutaram demais pra empatar. Quero a segunda!"]),
   cida:pick(["Empate também é luta boa, meu "+adjW(meG(),"filho")+". Cabeça erguida. 🙏",
-   "Ninguém perdeu, e isso já é vitória pra quebrada."]),
+   "Ninguém perdeu, e isso já é vitória pra torcida."]),
   tonho:pick(["Empate? Suco pros dois, então. Metade do preço pra cada um! 🍊",
    "Sem vencedor, sem suco grátis. Assina a revanche que eu pago o do vencedor."])};
  return {
   molecada:pick(["Calma, "+adjW(meG(),"campeão")+". A gente tá contigo na volta. 🙏",
-   "Perdeu hoje, ganha amanhã. A quebrada não abandona os dela!",
+   "Perdeu hoje, ganha amanhã. A torcida não abandona os dela!",
    "Cabeça erguida! Quem nunca caiu não sabe levantar.",
    "A revanche vem e a gente vai estar lá gritando mais alto."]),
-  cida:pick(["Levanta a cabeça, meu "+adjW(meG(),"filho")+". A quebrada não abandona os dela.",
+  cida:pick(["Levanta a cabeça, meu "+adjW(meG(),"filho")+". A torcida não abandona os dela.",
    "Hoje doeu, mas tu lutou com coração. Isso a rua não esquece. 🙏",
    "Passa aqui em casa que tem comida e abraço. Amanhã é outro dia."]),
   tonho:pick(["Suco por conta da casa pra recuperar, "+adjW(meG(),"campeão")+". 🍊",
@@ -20608,9 +21227,9 @@ function postFightPhone(o,oppId,win,method,ko,tko,sub,dq){
   if(met){G.fame+=10;G.respect=clamp(G.respect+4,0,100);}
   else{G.fame=Math.max(0,G.fame-4);G.respect=clamp(G.respect-4,0,100);}
   rows+="<div class='earnRow'><span>📣 Promessa do cartaz: "+PROMISES[prom.kind].label+"</span>"+
-   "<span class='amt'>"+(met?"CUMPRIDA · fama +10 · respeito +4":"QUEBRADA · fama −4 · respeito −4")+"</span></div>";
-  coach+=met?" E a promessa do cartaz? CUMPRIDA na frente da quebrada inteira — fama e respeito lá em cima. Olha teu celular.":
-   " A promessa do cartaz quebrou, e a quebrada tá cobrando no teu celular. Da próxima promete só o que tu sustenta.";
+   "<span class='amt'>"+(met?"CUMPRIDA · fama +10 · respeito +4":"NÃO CUMPRIDA · fama −4 · respeito −4")+"</span></div>";
+  coach+=met?" E a promessa do cartaz? CUMPRIDA na frente do bairro inteiro — fama e respeito lá em cima. Olha teu celular.":
+   " A promessa do cartaz quebrou, e a torcida tá cobrando no teu celular. Da próxima promete só o que tu sustenta.";
   G.promise=null;
  }else if(G.promise)G.promise=null; /* promessa velha de outro rival não cobra */
  var lines=postFightRivalLines(o,win,temper,face,promState,
@@ -20620,19 +21239,19 @@ function postFightPhone(o,oppId,win,method,ko,tko,sub,dq){
  var rivalWho=o.name+(o.nick?" “"+o.nick+"”":"");
  feedAdd({who:rivalWho,me:false,text:lines.post,poster:"",
   comments:[{who:"Molecada da academia",text:_pfc.molecada}]});
- feedAdd({who:"Dupla da Quebrada 🎙",me:false,
-  text:(win?"VITÓRIA DO CRIA! ":win===null?"EMPATE NA QUEBRADA! ":"NOITE DURA NA QUEBRADA. ")+method+" contra "+rivalWho+
+ feedAdd({who:"Dupla do Ringue 🎙",me:false,
+  text:(win?"VITÓRIA DO CRIA! ":win===null?"EMPATE NO RINGUE! ":"NOITE DURA NO RINGUE. ")+method+" contra "+rivalWho+
    (promState==="cumprida"?" — E A PROMESSA DO CARTAZ FOI CUMPRIDA! 📣":
     promState==="quebrada"?" — e a promessa do cartaz ficou pelo caminho… 👀":"")+
-   " Comenta aí, quebrada!",
+   " Comenta aí, torcida!",
   poster:"",
   comments:[{who:"Dona Cida",text:_pfc.cida},
    {who:"Seu Tonho · Mercadinho",text:_pfc.tonho}]});
- if(promState)feedAdd({who:(G.fighterName||"Cria da Quebrada"),me:true,
+ if(promState)feedAdd({who:(G.fighterName||"Cria do Ringue"),me:true,
   text:promState==="cumprida"?
    "📣 PROMETI E CUMPRI. O cartaz não mente: "+PROMISES[prom.kind].label.toLowerCase()+" — feito. Quem é o próximo?":
-   "📣 A promessa quebrou dessa vez. Sem desculpa: a quebrada cobrou, eu ouvi. Volto mais forte.",
-  poster:(promState==="cumprida"?"PROMESSA CUMPRIDA":"PROMESSA QUEBRADA")+" — "+
+   "📣 A promessa quebrou dessa vez. Sem desculpa: a torcida cobrou, eu ouvi. Volto mais forte.",
+  poster:(promState==="cumprida"?"PROMESSA CUMPRIDA":"PROMESSA NÃO CUMPRIDA")+" — "+
    PROMISES[prom.kind].label.toUpperCase()+" · VOCÊ × "+o.name.toUpperCase(),
   comments:[{who:rivalWho,text:promState==="cumprida"?"Cumpriu mesmo. Revanche por contrato, quero ver de novo.":"Eu avisei que o cartaz ia virar arrependimento. 😂"},
    {who:"Molecada da academia",text:promState==="cumprida"?pronCap(meG()).toUpperCase()+" FALOU E FEZ! ÍDOL"+adjG(meG(),"O","A")+"! 🔥🔥":"A gente cobra porque acredita. Volta logo!"}]});
@@ -20642,7 +21261,7 @@ function postFightPhone(o,oppId,win,method,ko,tko,sub,dq){
  coach+=" Teu celular tá vibrando: olha o pós-luta no feed.";
  return {rows:rows,coach:coach,
   label:promState==="cumprida"?"📱 Celular pós-luta · promessa cumprida no feed!":
-   promState==="quebrada"?"📱 Celular pós-luta · a quebrada tá cobrando a promessa":
+   promState==="quebrada"?"📱 Celular pós-luta · a torcida tá cobrando a promessa":
    "📱 Celular pós-luta · o feed tá bombando"};
 }
 /* ===== pesagem jogável: leitura do rival + encarada ===== */
@@ -20696,8 +21315,8 @@ function openWeigh(){
    Math.round((currentCageDeal().mult-1)*100)+"% e fama +"+currentCageDeal().fame+".":".")+
    "<br>🧠 <b>Temperamento "+poss(o)+": "+temperLabel(o)+"</b> — "+temperHint(o)+
    ((G.promise&&G.promise.oppId===currentOppId())?
-    "<br>📣 <b>Tua promessa já tá no cartaz:</b> "+PROMISES[G.promise.kind].label+" — depois da luta a quebrada cobra no teu celular.":"")+
-   "<br>O repórter vai te perguntar e tu responde <b>falando no microfone</b> (ou digitando, se preferir): <b>provocação</b> enche especial e fama, <b>respeito</b> foca teu dano, <b>promessa</b> vai pro cartaz e a quebrada cobra depois, <b>silêncio</b> (responder vazio) também fala. O efeito de verdade depende do temperamento "+poss(o)+", aqui em cima. Na luta, lê o degrau no corpo "+poss(o)+" (Firme → Abalado → Quebrado) e provoca de perto com o botão roxo, de guarda aberta.";
+    "<br>📣 <b>Tua promessa já tá no cartaz:</b> "+PROMISES[G.promise.kind].label+" — depois da luta a torcida cobra no teu celular.":"")+
+   "<br>O repórter vai te perguntar e tu responde <b>falando no microfone</b> (ou digitando, se preferir): <b>provocação</b> enche especial e fama, <b>respeito</b> foca teu dano, <b>promessa</b> vai pro cartaz e a torcida cobra depois, <b>silêncio</b> (responder vazio) também fala. O efeito de verdade depende do temperamento "+poss(o)+", aqui em cima. Na luta, lê o degrau no corpo "+poss(o)+" (Firme → Abalado → Quebrado) e provoca de perto com o botão roxo, de guarda aberta.";
  syncPromiseUi();
  /* cena 3D da entrevista entra: entrevistador, tu e o rival */
  G.phase="menu";
@@ -20722,7 +21341,7 @@ function faceQuestion(o,temper){
  var qs=[
   "Olho no olho com "+o.name+nick+". O que tu tem pra falar pra "+pron(o)+" antes de fechar a grade?",
   o.name+nick+" disse que tu não aguenta o ritmo "+poss(o)+". Responde aí, na frente de todo mundo:",
-  "A quebrada inteira tá olhando. Qual é o recado pra "+o.name+nick+"?",
+  "A torcida inteira tá olhando. Qual é o recado pra "+o.name+nick+"?",
   "Última palavra antes da pesagem acabar: tu respeita, provoca ou promete o quê pra "+pron(o)+"?"];
  if(o.belt)qs.push("É pelo cinturão. "+o.name+nick+" tá te encarando — fala alguma coisa pra "+pron(o)+":");
  if(temper.id==="esquentado")qs.push(pronCap(o)+" já tá fervendo só de te olhar. Vai apaziguar ou jogar gasolina?");
@@ -20815,9 +21434,9 @@ function faceRivalReplyBase(o,temper,ans){
  if(ans.mode==="provocar"){
   if(temper.id==="esquentado")return pick([
    "REPETE ISSO LÁ DENTRO! Tu vai engolir cada palavra na grade, ouviu?!",
-   "TU TÁ MALUCO?! Eu vou te apagar na frente da quebrada inteira!"]);
+   "TU TÁ MALUCO?! Eu vou te apagar na frente do bairro inteiro!"]);
   if(temper.id==="orgulhoso")return pick([
-   "Tu ousou falar assim comigo? Eu vou te vencer na frente da quebrada inteira.",
+   "Tu ousou falar assim comigo? Eu vou te vencer na frente do bairro inteiro.",
    "Essa ousadia tu paga com o queixo. Anota aí."]);
   if(temper.id==="frio")return pick([
    "Falou. Agora sustenta. Eu não caio em pilha — eu estudo e cobro.",
@@ -20827,7 +21446,7 @@ function faceRivalReplyBase(o,temper,ans){
    "Decepção, "+adjW(meG(),"parceiro")+". Agora eu luto com um motivo a mais."]);}
  if(ans.mode==="promessa"){
   if(temper.id==="esquentado")return pick([
-   "PROMETEU?! A quebrada anotou e eu também. Tu vai engolir essa promessa!",
+   "PROMETEU?! A torcida anotou e eu também. Tu vai engolir essa promessa!",
    "Promessa no cartaz?! Eu vou rasgar esse cartaz com a tua cara!"]);
   if(temper.id==="orgulhoso")return pick([
    "Promessa no cartaz... corajos"+adjG(meG(),"o","a")+". Pena que vai virar teu arrependimento.",
@@ -20868,13 +21487,13 @@ function faceRivalReply(o,temper,ans){
   if(/cinturao|campeao|campea/.test(t))
    hook="Cinturão não se ganha no microfone, "+adjW(meG(),"parceiro")+".";
   else if(/medo|tremendo|suando/.test(t))
-   hook="Medo? Quando a grade fechar, a quebrada vê quem treme.";
+   hook="Medo? Quando a grade fechar, a torcida vê quem treme.";
   else if(/nocaute|nocautear|primeiro round|round 1|apagar/.test(t))
-   hook="Nocaute prometido é dívida — e a quebrada cobra com juros.";
+   hook="Nocaute prometido é dívida — e a torcida cobra com juros.";
   else if(/respeito|honra|admiro|guerreir/.test(t))
    hook="Respeito eu reconheço. Só não confunde com moleza.";
   else if(/quebrada|familia|minha mae|meu pai/.test(t))
-   hook="A quebrada inteira tá ouvindo, então sustenta cada palavra.";
+   hook="A torcida inteira tá ouvindo, então sustenta cada palavra.";
   else if(/deus|abencoe|amem/.test(t))
    hook="Amém pra ti também. Lá dentro é mão, coração e cabeça fria.";
   else if(/prometo|promessa|garanto|juro/.test(t))
@@ -21028,7 +21647,7 @@ function answerFaceoff(){
  if(fr){fr.style.display="block";
   $("faceReplyWho").textContent=o.name+(o.nick?" “"+o.nick+"”":"")+" responde";
   $("faceReplyText").textContent="“"+reply+"”";}
- var ff=$("faceFx");if(ff)ff.textContent=faceFxSummary(o,temper,ans)+(ans.cleaned?" Sem palavra feia aqui: tua fala foi limpa pra tela — provoca forte sem xingar que a quebrada respeita mais.":"");
+ var ff=$("faceFx");if(ff)ff.textContent=faceFxSummary(o,temper,ans)+(ans.cleaned?" Sem palavra feia aqui: tua fala foi limpa pra tela — provoca forte sem xingar que a torcida respeita mais.":"");
  var frow=$("faceRow");if(frow)frow.style.display="none";
  var fskip=$("faceSkip");if(fskip)fskip.style.display="none";
  faceVoiceStatus("");
@@ -21075,10 +21694,10 @@ function chooseFaceoff(mode){
  }
  G.fame=Math.max(0,G.fame+fx.fame);
  G.respect=clamp(G.respect+fx.respect,0,100);
- /* a frase exata vai pro feed e pro celular: a quebrada viu */
+ /* a frase exata vai pro feed e pro celular: a torcida viu */
  if(ans){
   var reply=ans.reply||faceRivalReply(o,temper,ans);
-  feedAdd({who:(G.fighterName||"Cria da Quebrada"),me:true,
+  feedAdd({who:(G.fighterName||"Cria do Ringue"),me:true,
    text:ans.mode==="silencio"?"🤐 Na encarada com "+o.name+", eu não falei nada. Só olhei.":
     "🎤 Na encarada com "+o.name+": “"+ans.text+"”",
    poster:"ENCARADA — VOCÊ × "+o.name.toUpperCase(),
@@ -21086,7 +21705,7 @@ function chooseFaceoff(mode){
     {who:"Molecada da academia",text:ans.mode==="provocar"||ans.mode==="promessa"?
      "EITA! Falou na cara! Agora sustenta lá dentro! 🔥🔥":
      ans.mode==="silencio"?"Silêncio pesado... esse aí tá focado. 👀":
-     "Respeito na encarada. A quebrada aprovou. 🙏"}]});
+     "Respeito na encarada. A torcida aprovou. 🙏"}]});
   var th=phoneThread("opp:"+currentOppId());
   th.log.push({who:"sys",text:"🎤 Encarada: "+(ans.mode==="silencio"?"tu ficou em silêncio.":"tu falou: “"+ans.text+"”")});
   th.log.push({who:"him",text:reply});
@@ -21416,8 +22035,8 @@ window.__rdqVariantesTest=function(){
  exitWeighScene();
  gym.visible=false;setArenaVisible(true);setStationLabelsVisible(false);
  var cfgs=[
-  {gender:"m",skin:0xe8b08a,hair:0x8a6d2f,hairStyle:"spiky",beard:"none",tattoo:"none",build:.88,shorts:0x16265c,gloves:0xe01b24,word:"QUEBRADA",evo:0},
-  {gender:"m",skin:0xa0662c,hair:0x120b06,hairStyle:"fade",beard:"trimmed",tattoo:"arm",build:1.02,shorts:0xc21835,gloves:0xe01b24,word:"QUEBRADA",evo:.45},
+  {gender:"m",skin:0xe8b08a,hair:0x8a6d2f,hairStyle:"spiky",beard:"none",tattoo:"none",build:.88,shorts:0x16265c,gloves:0xe01b24,word:"RINGUE",evo:0},
+  {gender:"m",skin:0xa0662c,hair:0x120b06,hairStyle:"fade",beard:"trimmed",tattoo:"arm",build:1.02,shorts:0xc21835,gloves:0xe01b24,word:"RINGUE",evo:.45},
   {gender:"m",skin:0x54331d,hair:0x0a0a0a,hairStyle:"mohawk",beard:"goatee",tattoo:"sleeve",build:1.1,shorts:0x0c3d24,gloves:0xffd23e,word:"",evo:0},
   {gender:"m",skin:0x7a4a21,hair:0x222222,hairStyle:"bald",beard:"full",tattoo:"chest",build:1.24,shorts:0x23252e,gloves:0xff8a1f,word:"",evo:0}];
  var fs=[P,E,COACH,CUT_F];
@@ -21538,7 +22157,7 @@ window.__rdqEntradaTest=function(name){
    O BICO é identidade, não só grana: entregador, ajudante de obra
    ou segurança de festa — cada um paga, cansa e aparece no nome
    dele na entrada. Dá pra LARGAR O BICO quando a bolsa sustentar:
-   o patrão fica bravo, a quebrada respeita, e o corpo agradece.
+   o patrão fica bravo, a torcida respeita, e o corpo agradece.
    Uma semana por luta: fechou, vale pra próxima; depois da luta
    abre semana nova. Sem farm infinito de bico. */
 function lifeBlank(){return {body:82,job:null,slots:[null,null,null],
@@ -21556,7 +22175,7 @@ function lifeSanitize(x){
 }
 function life(){if(!G.life)G.life=lifeBlank();return G.life;}
 var LIFE_JOBS=[
- {id:"entregador",label:"🛵 Entregador",tag:"entregador da quebrada",
+ {id:"entregador",label:"🛵 Entregador",tag:"entregador do bairro",
   desc:"R$ 70 por dia de bico · Corpo −7 · perna calejada de moto",
   pay:70,body:-7,perk:"perna"},
  {id:"obra",label:"🧱 Ajudante de obra",tag:"ajudante de obra",
@@ -21567,7 +22186,7 @@ var LIFE_JOBS=[
   pay:80,body:-10,perk:"fama"}];
 function lifeJob(){var id=life().job;
  return LIFE_JOBS.filter(function(j){return j.id===id;})[0]||null;}
-function lifeTag(){var j=lifeJob();return j?j.tag:"da Quebrada";}
+function lifeTag(){var j=lifeJob();return j?j.tag:"do Bairro";}
 function bodyLabel(b){return b>=85?"No auge":b>=65?"Inteiro":
  b>=45?"Cansado":b>=25?"Moído":"Quebrado";}
 function lifeCount(kind){return life().slots.filter(function(x){
@@ -21640,7 +22259,7 @@ function bindLife(){
   L.job=null;L.quitN++;L.jobWeeks=0;
   L.body=clamp(L.body+6,0,100); /* largou: dormiu uma noite inteira */
   G.respect=clamp(G.respect+2,0,100);
-  pushNews(pronCap(meG())+" largou o bico de "+j.tag+"! O patrão ficou bravo; a quebrada respeitou: agora é só luta.");
+  pushNews(pronCap(meG())+" largou o bico de "+j.tag+"! O patrão ficou bravo; a torcida respeitou: agora é só luta.");
   showBanner("LARGOU O BICO","Sem patrão: corpo +6, respeito +2. A bolsa agora tem que sustentar.",2.4);
   sfx("good");buzz(35);saveGame();renderMenu();
  });
@@ -21686,7 +22305,7 @@ function lifeAfterFight(){
 var WEEK=[
  {id:"sparring",day:"Seg",opts:[{id:"forte",label:"Sparring forte",desc:"R$ 80 · +8% dano",cost:80},{id:"tecnica",label:"Técnica leve",desc:"grátis · especial +25",cost:0},{id:"canhoto",label:"🔀 Sparring canhoto",desc:"R$ 60 · lê canhoto, troca rápida",cost:60}]},
  {id:"descanso",day:"Qua",opts:[{id:"sono",label:"Dormir cedo",desc:"R$ 50 · +30 vida",cost:50},{id:"midia",label:"Fazer mídia",desc:"grátis · bolsa +15%, fama +4",cost:0}]},
- {id:"vespera",day:"Sex",opts:[{id:"foco",label:"Foco total",desc:"grátis · respeito +2",cost:0},{id:"festa",label:"Rolê com a quebrada",desc:"R$ 40 · fama +6, especial −",cost:40}]}
+ {id:"vespera",day:"Sex",opts:[{id:"foco",label:"Foco total",desc:"grátis · respeito +2",cost:0},{id:"festa",label:"Rolê com a torcida",desc:"R$ 40 · fama +6, especial −",cost:40}]}
 ];
 var SPONSORS=[
  {id:"tonho",label:"Mercadinho do Seu Tonho",desc:"+R$ 60 por luta",need:function(){return G.fame>=20;},needTxt:"fama 20"},
@@ -21817,7 +22436,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-cfseg]"),function(
    else if(key==="vib")buzz(70);
    else if(key==="caption"&&G.comfort.caption)showCaption("<span class='tvWho narrador'>🎙 Narrador</span>Legenda ligada!",2,"narrador");
    else if(key==="locucao"){
-    if(G.comfort.locucao==="completa")tvSay("comentarista","Dupla da Quebrada completa: eu leio a luta, meu parceiro grita o momento grande.",{prio:3,force:true});
+    if(G.comfort.locucao==="completa")tvSay("comentarista","Dupla do Ringue completa: eu leio a luta, meu parceiro grita o momento grande.",{prio:3,force:true});
     else if(G.comfort.locucao==="momentos")tvSay("narrador","Só momento grande comigo: knockdown, queda e nocaute!",{prio:3,force:true});
     else{tvStop();showCaption("<span class='tvWho mestre'>🧢 Mestre</span>Locução desligada. Só eu no teu corner agora.",2.4,"mestre");}
    }
@@ -21839,7 +22458,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-cfvol]"),function(
   else if(key==="volCrowd")noiseBurst(.7,.22,1200,"crowd");
   else{
    tone(105,82,.16,"sawtooth",.06,"voice");
-   try{speakHuman("Fala, quebrada! Aqui é a Dupla da Quebrada, testando a voz da transmissão.","narrador",{exc:.5});}catch(e){}
+   try{speakHuman("Fala, torcida! Aqui é a Dupla do Ringue, testando a voz da transmissão.","narrador",{exc:.5});}catch(e){}
   }
  });
 });
@@ -23085,6 +23704,133 @@ window.__rdqCoerenciaTest=function(){
  out.passou=!out.falhas;
  return out;
 };
+/* persistência da chave: vencer avança e o reload (loadGame do
+   save gravado) continua na fase seguinte contra o adversário
+   certo, sem refazer a luta; perder continua eliminado da
+   edição; save antigo (fase atrás do resultado / mínimo) carrega
+   sem quebrar; contrato fora da chave não mexe na chave.
+   Restaura o save original no fim.
+   Rodar: __rdqChavePersistTest() */
+window.__rdqChavePersistTest=function(){
+ var out={checks:{}};
+ function chk(name,ok,det){out.checks[name]=!!ok;
+  if(!ok)out.falhas=(out.falhas||[]).concat(name+(det?": "+det:""));}
+ var backupRaw=null;
+ try{backupRaw=localStorage.getItem(SAVE_KEY);}catch(e){}
+ function idOf(name){for(var i=0;i<OPPONENTS.length;i++)
+  if(OPPONENTS[i].name===name)return i;return 0;}
+ var ricardo=idOf("Ricardo"),jessica=idOf("Jéssica");
+ function mm(a,b,w){return {a:a,b:b,w:w,m:w==null?"":"Decisão 29–28",news:""};}
+ function seedBracket(){
+  G.edition=48;G.league="quebrada";G.champion=false;G.defenses=0;
+  G.gp=null;G.gpNext=false;G.contract=null;G.lastElim=null;
+  G.money=37142;G.wins=13;G.losses=2;G.fame=60;G.respect=50;
+  G.watching=false;G.ghostFight=false;G.exFight=false;
+  G.exMode=null;G.exOpp=null;G.week={};G.camp=null;
+  G.planKey=null;G.planOpp=-1;G.sponsor=null;G.cageDeal=null;
+  G.fightVenue=null;G.selectedFighter=-2;
+  G.tourney={round:0,attempts:0,news:[],seeds:{},hurt:{},matches:[
+   [mm(-1,ricardo,null),mm(jessica,20,jessica),mm(21,22,22),
+    mm(23,24,24),mm(25,26,25),mm(27,28,28),mm(29,30,29),
+    mm(31,32,32)],[],[],[]]};
+  resetScore();G.score.card=[];
+  G.objStats={headKicks:0,kdTaken:0,maxRoundPts:0,takedowns:0};
+  G.fightObjective=null;G.fightBonus=0;G.maxCombo=0;
+  G.adaptHistory=[];G.round=2;G.roundTime=10;
+  P.hp=P.maxHp;E.hp=0;saveGame();
+ }
+ try{
+  /* (1) vencer as oitavas, avançar e recarregar do save */
+  seedBracket();
+  out.bolsaOitavas=currentPrize();
+  G.result={win:true,how:"KO"};finishFight();
+  var st1=tourneyState(),moneyWin=G.money,winsWin=G.wins;
+  out.aposVitoria={st:st1,money:moneyWin,wins:winsWin,
+   bolsaQuartas:currentPrize()};
+  chk("avancouQuartasVsJessica",st1.round===1&&
+   st1.oppId===jessica&&st1.phase==="Quartas",JSON.stringify(st1));
+  var okLoad=loadGame(),st2=tourneyState();
+  updateGymHint();
+  out.aposReload={st:st2,money:G.money,wins:G.wins,
+   edition:G.edition,bolsa:currentPrize(),
+   banner:$("gymHint").textContent||""};
+  chk("reloadContinuaQuartas",okLoad&&st2.round===1&&
+   st2.oppId===jessica&&G.edition===48&&
+   G.money===moneyWin&&G.wins===winsWin,
+   JSON.stringify(out.aposReload));
+  chk("reloadNaoRefazOitavas",
+   G.tourney.matches[0][0].w===-1&&st2.phase==="Quartas"&&
+   /Quartas/.test(out.aposReload.banner)&&
+   /Jéssica/.test(out.aposReload.banner),out.aposReload.banner);
+  /* (2) perder na chave: eliminado, e o reload mantém */
+  seedBracket();
+  G.result={win:false,how:"KO"};finishFight();
+  var st3=tourneyState();
+  out.aposDerrota={st:st3,edition:G.edition,lastElim:G.lastElim};
+  chk("eliminadoDaEdicao",st3.eliminated&&!st3.alive&&
+   st3.edition===48&&G.lastElim&&G.lastElim.edition===48,
+   JSON.stringify(out.aposDerrota));
+  loadGame();var st4=tourneyState();updateGymHint();
+  out.eliminadoAposReload={st:st4,edition:G.edition,
+   banner:$("gymHint").textContent||""};
+  chk("reloadContinuaEliminado",st4.eliminated&&!st4.alive&&
+   G.edition===48&&/eliminad/i.test(out.eliminadoAposReload.banner),
+   JSON.stringify(out.eliminadoAposReload));
+  /* (3) save antigo: fase atrás do resultado já disputado */
+  seedBracket();
+  G.tourney.matches[0][0].w=-1;G.tourney.round=0;
+  G.tourney.matches[1]=[mm(-1,jessica,null),mm(22,24,24),
+   mm(25,28,25),mm(29,32,32)];
+  G.money=39022;G.wins=14;saveGame();loadGame();
+  var st5=tourneyState();
+  out.saveAntigoFaseAtrasada={st:st5,money:G.money,wins:G.wins};
+  chk("saveAntigoReconciliaFase",st5.round===1&&
+   st5.oppId===jessica&&G.money===39022&&G.wins===14,
+   JSON.stringify(out.saveAntigoFaseAtrasada));
+  /* save antigo mínimo, sem chave: carrega sem quebrar */
+  localStorage.setItem(SAVE_KEY,JSON.stringify(
+   {v:1,money:1234,wins:3,losses:1,edition:5}));
+  var okOld=loadGame();
+  out.saveAntigoMinimo={ok:okOld,money:G.money,wins:G.wins,
+   edition:G.edition};
+  chk("saveAntigoMinimoCarrega",okOld&&G.money===1234&&
+   G.wins===3&&G.edition===5,JSON.stringify(out.saveAntigoMinimo));
+  /* contrato fora da chave não avança nem regride a chave */
+  seedBracket();
+  var snapChave=JSON.stringify(G.tourney);
+  callContract(ricardo,"celular");
+  chk("contratoNaoMexeNaChave",
+   JSON.stringify(G.tourney)===snapChave&&
+   tourneyState().round===0);
+  G.exFight=true;G.exOpp=OPPONENTS[ricardo];
+  G.exMode={type:"contrato",oppId:ricardo,purse:1000,
+   meetings:0,trilogy:false};
+  G.result={win:true,how:"KO"};finishExtraFight();
+  loadGame();var st6=tourneyState();
+  var vencedores=G.tourney.matches.map(function(rd){
+   return rd.map(function(m){return m.w;});});
+  var vencedoresAntes=JSON.parse(snapChave).matches.map(
+   function(rd){return rd.map(function(m){return m.w;});});
+  chk("lutaDeContratoNaoMexeNaChave",
+   G.tourney.round===0&&
+   JSON.stringify(vencedores)===JSON.stringify(vencedoresAntes)&&
+   st6.round===0&&st6.oppId===ricardo,JSON.stringify(st6));
+ }catch(e){
+  out.erro=String(e&&e.stack||e);
+  chk("semExcecao",false,out.erro);
+ }
+ try{
+  if(backupRaw!=null)localStorage.setItem(SAVE_KEY,backupRaw);
+  else localStorage.removeItem(SAVE_KEY);
+  if(!loadGame()&&backupRaw==null){
+   resetCareer();localStorage.removeItem(SAVE_KEY);}
+  ["resultOverlay","koCardOverlay","phoneOverlay"].forEach(
+   function(id){var el=$(id);if(el)el.classList.remove("open");});
+  G.result=null;enterGym(true);renderMenu();updateChips();
+ }catch(e2){out.restauracao=String(e2&&e2.message||e2);}
+ out.passou=!out.falhas;
+ return out;
+};
 /* monta a cena do corner e deixa aberta (foto/prova externa) */
 window.__rdqCornerFotoTest=async function(){
  var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
@@ -23286,7 +24032,7 @@ function watchFight(nextRival){
  setPhase("entrance");setActLight("entrada");G.crowdHype=1;snapEntranceCam();COACH.model.root.visible=false;
  ["menuOverlay","resultOverlay","bracketOverlay","phoneOverlay","ghostOverlay","pauseOverlay"]
   .forEach(function(id){$(id).classList.remove("open");});
- $("hud").style.display="block";$("controls").classList.remove("open");
+ $("hud").style.display="block";$("controls").classList.remove("open","trainingMode");delete $("controls").dataset.station;
  $("pauseBtn").style.display="block";$("pauseBtn").textContent="⏸ PAUSAR";
  $("playerNameHud").textContent=a.name+(a.nick?" “"+a.nick+"”":"");
  $("enemyNameHud").textContent=b.name+(b.nick?" “"+b.nick+"”":"");
@@ -23645,7 +24391,7 @@ function renderTapeCamp(o){
  $("tapeBox").innerHTML=
   "<div class='tapeHead'><span>Você · "+playerPower()+"</span><span class='vs'>vestiário · tale of the tape</span><span>"+o.name+" · "+(o.power||60)+"</span></div>"+
   tapeRows(o)+bodyTapeLine(o)+
-  "<div class='cObj' style='font-size:12px;margin-top:7px;color:#c9c3ee;font-weight:700'>Cartel <b style='color:#fff'>"+G.wins+"V · "+G.losses+"D</b> · Respeito da quebrada <b style='color:#ffd23e'>"+G.respect+"</b> · Fama <b style='color:#ff8fa3'>"+G.fame+"</b>"+(G.sponsor?" · patrocínio <b style='color:#7df0b2'>"+SPONSORS.filter(function(x){return x.id===G.sponsor;})[0].label+"</b>":"")+learned+"</div>"+
+  "<div class='cObj' style='font-size:12px;margin-top:7px;color:#c9c3ee;font-weight:700'>Cartel <b style='color:#fff'>"+G.wins+"V · "+G.losses+"D</b> · Respeito do bairro <b style='color:#ffd23e'>"+G.respect+"</b> · Fama <b style='color:#ff8fa3'>"+G.fame+"</b>"+(G.sponsor?" · patrocínio <b style='color:#7df0b2'>"+SPONSORS.filter(function(x){return x.id===G.sponsor;})[0].label+"</b>":"")+learned+"</div>"+
   "<div class='cObj' style='font-size:12px;margin-top:5px;color:#c9c3ee;font-weight:700'>🧑‍⚖️ Árbitro da noite: <b style='color:#fff'>"+escHtml(refPreview().name)+"</b> · "+escHtml(refPreview().style)+" — "+escHtml(refPreview().desc)+". Knockdown sem contagem: sufoco ou levanta.</div>";
  var obj=currentObjective();
  var btns=Object.keys(CAMP).map(function(id){
@@ -23960,7 +24706,7 @@ function renderLook(){
  if(_fns)_fns.addEventListener("click",function(){
   var v=cleanWords(($("fighterNameInput").value||"").trim()).slice(0,28);
   G.fighterName=v;saveGame();sfx("good");buzz(15);
-  showCoachHint(v?"🎙 A narração agora chama: <b>"+escHtml(v)+"</b>!":"Nome apagado: volta o “Você” da quebrada.",2.6);
+  showCoachHint(v?"🎙 A narração agora chama: <b>"+escHtml(v)+"</b>!":"Nome apagado: volta o “Você” do bairro.",2.6);
   renderMenu();});
  var _fni=$("fighterNameInput");
  if(_fni)_fni.addEventListener("keydown",function(e){e.stopPropagation();
@@ -23978,7 +24724,7 @@ function renderLook(){
 /* ================= chave do torneio (tela) ================= */
 function fighterDetailHtml(id){
  if(id===-1){
-  return "<span class='fdName'>"+(G.fighterName||"Você")+" · da Quebrada</span><br>"+
+  return "<span class='fdName'>"+(G.fighterName||"Você")+" · do Bairro</span><br>"+
    "Treinador: <b>o Mestre</b> · "+ageInt()+" anos ("+agePhase()+") · Assinatura: <b>sequência especial ★</b><br>"+
    "Cartel: <b>"+G.wins+"V · "+G.losses+"D</b> · Seed <b>#"+(seedOf(-1)||"—")+"</b> · Classificação <b>"+((G.points&&G.points[-1])||0)+" pts</b>"+
    (G.champion?" · <b>"+adjCapW(meG(),"campeão")+"</b> com "+G.defenses+" defesa(s) de cinturão":" · "+phaseLabel());
@@ -23998,6 +24744,7 @@ function fighterDetailHtml(id){
      ATTACKS[b.topKind].label.toLowerCase()+"</b>":"");})();
 }
 function renderBracket(){
+ fixTourneySeeds(); /* mostrar a chave nunca exibe seed duplicado */
  var T=G.tourney,st=tourneyState();
  if(G.selectedFighter===-2)G.selectedFighter=currentOppId();
  $("bracketSub").textContent=G.champion?
@@ -24058,7 +24805,7 @@ function renderBracket(){
   }).join(" · ")+
   "<br>Tu tá em <b>"+myPos+"º</b> com "+((G.points&&G.points[-1])||0)+" pts. Vitória 3 · KO +2 · zebra +2. Pontos e cartel definem teu seed na próxima edição."+
   (G.gp&&G.gp.active?"<br><b>🥊 GP de uma noite em andamento:</b> "+GP_PHASES[G.gp.round]+" vs "+entrantName(currentOppId())+" — dano carregando 🩹.":"");
- $("hallBox").innerHTML="<span class='fdName'>🏅 Hall da Quebrada · lendas de todos os tempos</span><br>"+
+ $("hallBox").innerHTML="<span class='fdName'>🏅 Hall das Lendas · lendas de todos os tempos</span><br>"+
   hallHtml(8)+
   "<div class='nItem' style='margin-top:5px'>Teus recordes: "+recordsLine()+
   " · "+ageInt()+" anos ("+agePhase()+") · "+bodyLine()+
@@ -24307,6 +25054,7 @@ function startFight(){
  $("menuOverlay").classList.remove("open");
  $("resultOverlay").classList.remove("open");
  $("hud").style.display="block";
+ $("controls").classList.remove("trainingMode");delete $("controls").dataset.station;
  $("controls").classList.add("open");
  $("pauseBtn").style.display="block";
  $("playerNameHud").innerHTML=escHtml(G.fighterName||"Você")+' <span class="tag">· '+escHtml(lifeTag())+'</span>';
@@ -24557,7 +25305,7 @@ function finishFight(){
   wasChampion?"Defesa de cinturão":
   PHASE_NAMES[roundBefore]+" do torneio"+(G.league!=="quebrada"?" · "+LEAGUES[G.league].label:"");
  var _koBadge=!win?null:(G.gp&&G.gp.active&&G.gp.round>=2)?"🥊 "+adjW(meG(),"campeão").toUpperCase()+" DO GP DE UMA NOITE":
-  (!wasChampion&&roundBefore>=3)?"🏆 "+adjW(meG(),"campeão").toUpperCase()+" DA QUEBRADA":
+  (!wasChampion&&roundBefore>=3)?"🏆 "+adjW(meG(),"campeão").toUpperCase()+" DO RINGUE":
   wasChampion?"🏆 CINTURÃO DEFENDIDO":
   (entrantPower(oppIdBefore)>entrantPower(-1)+7)?"🦓 ZEBRA!":null;
  var method=ko?"KO · round "+G.round:(tko?"TKO · round "+G.round:
@@ -24636,10 +25384,10 @@ function finishFight(){
    if(G.gp.round>=2){
     var gpBonus=2500;G.money+=gpBonus;total+=gpBonus;G.fame+=15;
     rows+="<div class='earnRow total'><span>🥊 "+adjW(meG(),"campeão").toUpperCase()+" DO GP DE UMA NOITE</span><span class='amt'>+"+fmt(gpBonus)+"</span></div>";
-    coachMsg="Mestre: “Três lutas numa noite e tu levantou o GP! Isso é coração de "+adjW(meG(),"campeão")+". Descansa, que a quebrada tá falando teu nome.”";
-    G.gp.active=false;
+    coachMsg="Mestre: “Três lutas numa noite e tu levantou o GP! Isso é coração de "+adjW(meG(),"campeão")+". Descansa, que a torcida tá falando teu nome.”";
+    G.gp.active=false;saveGame();
    }else{
-    gpAdvance();
+    gpAdvance();saveGame(); /* fase do GP salva no ato do avanço */
     var nextHurt=hurtOf(currentOppId());
     rows+="<div class='earnRow'><span>GP · próxima luta HOJE</span><span class='amt'>"+GP_PHASES[G.gp.round]+" vs "+entrantName(currentOppId())+(nextHurt>=.18?" 🩹 machucad"+adjG(opp(),"o","a"):"")+"</span></div>";
     coachMsg="Mestre: “Gelo, água e respiração: a próxima do GP é hoje ainda, contra "+entrantName(currentOppId())+
@@ -24651,6 +25399,7 @@ function finishFight(){
    pushNews("Você defendeu o cinturão contra "+entrantName(currentOppId())+" ("+method.toLowerCase()+"). Defesa nº "+G.defenses+".");
    var ci=CHALLENGERS.indexOf(G.challengerId);
    G.challengerId=CHALLENGERS[(ci+1)%CHALLENGERS.length];
+   saveGame(); /* defesa e próximo desafiante salvos no ato */
    coachMsg="Mestre: “Cinturão defendido! Próximo desafiante: "+entrantName(G.challengerId)+", do treinador "+opp().coach+". Ou entra em <b>outro campeonato</b> no vestiário — chave nova, gente nova. Tu escolhe, "+adjW(meG(),"campeão")+".”";
    if(G.defenses>=2&&!(G.heavy&&G.heavy.invited)){
     heavyState().invited=true;
@@ -24669,12 +25418,16 @@ function finishFight(){
     G.challengerId=m?m.b:6;
     var _nl2=nextLeagueId();
     pushNews(adjW(meG(),"campeão").toUpperCase()+"! Você levantou o cinturão da "+LEAGUES[G.league].label+". "+entrantName(G.challengerId)+" já pediu a revanche."+(_nl2?" E o "+LEAGUES[_nl2].label+" abriu pra ti: outro campeonato, gente nova.":""));
+    saveGame(); /* campeão salvo no ato: reload não desfaz a final */
     coachMsg="Mestre: “"+adjW(meG(),"campeão").toUpperCase()+" DA "+LEAGUES[G.league].label.toUpperCase()+"! O cinturão é teu. Agora tu escolhe no vestiário: <b>defender o cinturão</b> contra "+entrantName(G.challengerId)+", entrar em <b>outra edição</b> com gente nova"+(_nl2?" ou subir pro <b>"+LEAGUES[_nl2].label+"</b> (bolsa "+LEAGUES[_nl2].prize+"x, elite nova)":"")+" — e com a bolsa, passa na <b>loja</b>: luva melhor, carro, academia.”";
     rows+="<div class='earnRow total'><span>🏆 Cinturão da "+LEAGUES[G.league].label+"</span><span class='amt'>TEU!</span></div>";
     rows+="<div class='earnRow'><span>Próximo campeonato</span><span class='amt'>"+(_nl2?LEAGUES[_nl2].label+" · bolsa "+LEAGUES[_nl2].prize+"x":"nova edição da "+LEAGUES[G.league].label)+" · no vestiário</span></div>";
    }else{
     G.tourney.round=roundBefore+1;
     ensureRound(G.tourney.round); /* outras lutas da nova fase acontecem e viram notícia */
+    saveGame(); /* avanço de fase salvo no ato, antes de qualquer
+       tela pós-luta: recarregar continua na fase seguinte, contra
+       o adversário certo, sem refazer a luta nem farmar a bolsa */
     coachMsg="Mestre: “Avançou pra "+PHASE_NAMES[G.tourney.round].toLowerCase()+"! Próximo é "+entrantName(currentOppId())+
      " ("+opp().coach+"). Assinatura: "+opp().sig.toLowerCase()+"; ponto fraco: "+opp().weak.toLowerCase()+". Olha a chave e as notícias.”";
     rows+="<div class='earnRow'><span>Avançou no torneio</span><span class='amt'>"+PHASE_NAMES[G.tourney.round]+" · vs "+entrantName(currentOppId())+"</span></div>";
@@ -24697,7 +25450,7 @@ function finishFight(){
    var gm2=gpMatch();if(gm2){gm2.w=currentOppId();gm2.m=method;}
    rows+="<div class='earnRow'><span>GP de uma noite</span><span class='amt'>eliminad"+adjG(meG(),"o","a")+" nas "+GP_PHASES[G.gp.round].toLowerCase()+"</span></div>";
    coachMsg="Mestre: “GP é cruel: três lutas numa noite cobra de todo mundo. A carreira continua — treina e volta no próximo GP.”";
-   G.gp.active=false;
+   G.gp.active=false;saveGame();
   }else if(wasChampion){
    /* perdeu o cinturão: carreira continua, nova edição pra buscar de volta */
    var beltTaker=entrantName(currentOppId());
@@ -24705,6 +25458,7 @@ function finishFight(){
    coachMsg="Mestre: “O cinturão escapou, mas a carreira não. Nova edição do torneio aberta: treina, sobe a chave e busca "+pron(o)+" de volta.”";
    newTourney();
    pushNews(beltTaker+" tomou teu cinturão. Nova edição do torneio: hora de buscar de volta.");
+   saveGame(); /* edição nova salva no ato */
    rows+="<div class='earnRow'><span>Cinturão</span><span class='amt'>nova edição do torneio</span></div>";
   }else{
    /* regra do Isaque: perdeu no torneio, tá ELIMINADO da edição.
@@ -24720,18 +25474,20 @@ function finishFight(){
     " e tá ELIMINAD"+adjG(meG(),"O","A")+" da edição "+G.edition+". Sem repescagem: a chave segue sem ti.");
    var _champId=simRestOfEdition();
     G.lastElim={edition:G.edition,round:roundBefore,oppId:_elimId,
-     champId:_champId}; /* passado com edicao: as telas nao falam
-     "ta eliminado" no presente depois que a edicao nova abre */
+     champId:_champId};
    if(_champId!=null)pushNews(entrantName(_champId)+" levantou o cinturão da edição "+
-    G.edition+" do torneio. A próxima edição já tá aberta.");
+    G.edition+" do torneio.");
    rows+="<div class='earnRow total'><span>❌ Eliminad"+adjG(meG(),"o","a")+" do torneio</span><span class='amt'>"+PHASE_NAMES[roundBefore]+" · sem repescagem</span></div>";
    if(_champId!=null)rows+="<div class='earnRow'><span>"+adjCapW(entrantObj(_champId),"campeão")+" da edição "+G.edition+"</span><span class='amt'>"+escHtml(entrantName(_champId))+"</span></div>";
-   G.edition++;newTourney();
-   pushNews("Edição "+G.edition+" do Torneio da Quebrada aberta: 16 lutadores, quatro vitórias pro cinturão. Perdeu, tá fora.");
-   rows+="<div class='earnRow'><span>Próxima edição</span><span class='amt'>edição "+G.edition+" · vs "+escHtml(entrantName(currentOppId()))+"</span></div>";
+   /* eliminado CONTINUA eliminado desta edição, salvo no ato:
+      a edição seguinte só abre quando tu entrar no novo
+      campeonato (chave/vestiário) — recarregar não ressuscita
+      ninguém na chave nem deixa refazer a luta perdida */
+   rows+="<div class='earnRow'><span>Próxima edição</span><span class='amt'>abre no novo campeonato · chave do torneio</span></div>";
    if(_offerL)rows+="<div class='earnRow'><span>📝 Contrato de revanche vs "+escHtml(OPPONENTS[_offerL.oppId].name)+"</span><span class='amt'>bolsa "+fmt(_offerL.purse)+" · celular › Contratos</span></div>";
-   coachMsg="Mestre: “Cabeça erguida, mas a regra é a regra: <b>perdeu no torneio, tá eliminad"+adjG(meG(),"o","a")+"</b> — sem repescagem, senão fica injusto com os outros da chave. A edição seguiu e coroou "+art(entrantObj(_champId))+" "+adjW(entrantObj(_champId),"campeão")+" dela. Tu volta na <b>edição "+G.edition+"</b>, que já tá aberta."+
+   coachMsg="Mestre: “Cabeça erguida, mas a regra é a regra: <b>perdeu no torneio, tá eliminad"+adjG(meG(),"o","a")+" da edição "+G.edition+"</b> — sem repescagem, senão fica injusto com os outros da chave. A edição seguiu e coroou "+art(entrantObj(_champId))+" "+adjW(entrantObj(_champId),"campeão")+" dela. Tu volta na <b>próxima edição</b>: abre o <b>novo campeonato</b> na chave quando quiser."+
     (_offerL?" E a revanche contra "+artName(OPPONENTS[_offerL.oppId])+"? <b>Só por contrato</b>, fora da chave: tá no teu celular em <b>Contratos</b>, bolsa de "+fmt(_offerL.purse)+". "+pronCap(OPPONENTS[_offerL.oppId])+" vem confiante repetindo a assinatura — treina a leitura e assina quando tiver pront"+adjG(OPPONENTS[_offerL.oppId],"o","a")+".":"”");
+   saveGame(); /* eliminação salva no ato, com a chave encerrada */
   }
   G.selectedFighter=-2;
  }
@@ -24771,9 +25527,9 @@ function finishFight(){
   if(win){G.fame+=10+((ko||sub)?8:0)+(objMet?4:0);
   var clean=(G.objStats&&G.objStats.kdTaken===0);
   G.respect=clamp(G.respect+(clean?3:1)+(objMet?2:0),0,100);
-  rows+="<div class='earnRow'><span>Fama / Respeito da quebrada</span><span class='amt'>"+G.fame+" / "+G.respect+(clean?" · vitória limpa":"")+"</span></div>";
+  rows+="<div class='earnRow'><span>Fama / Respeito do bairro</span><span class='amt'>"+G.fame+" / "+G.respect+(clean?" · vitória limpa":"")+"</span></div>";
  }else if(draw){G.fame+=5;
-  rows+="<div class='earnRow'><span>Fama / Respeito da quebrada</span><span class='amt'>"+G.fame+" / "+G.respect+" · empate respeitado</span></div>";
+  rows+="<div class='earnRow'><span>Fama / Respeito do bairro</span><span class='amt'>"+G.fame+" / "+G.respect+" · empate respeitado</span></div>";
  }else{G.respect=clamp(G.respect-1,0,100);G.fame+=2;}
  if(G.week.vespera==="foco")G.respect=clamp(G.respect+2,0,100);
  if(G.week.vespera==="festa")G.fame+=6;
@@ -24850,7 +25606,8 @@ function pausablePhase(){
 function togglePause(){
  if(G.phase==="paused"){
   G.phase=G.pausedFrom||"fighting";$("pauseOverlay").classList.remove("open");
-  $("pauseBtn").style.display="block";$("pauseBtn").textContent="⏸ PAUSAR";
+  $("pauseBtn").style.display=G.phase==="training"?"none":"block";
+  $("pauseBtn").textContent="⏸ PAUSAR";
   /* relógio de parede congela na pausa: retoma de onde parou */
   G._phaseStartAt=performance.now()-(G._phaseTAtPause||0)*1000;
   if(G._cornerDeadlineAt&&G._cornerLeftAtPause!=null)
@@ -24951,9 +25708,14 @@ $("howBtn").addEventListener("click",function(){G.tutorialReturn="menu";$("tutor
 $("tutBtn").addEventListener("click",function(){$("tutorialOverlay").classList.remove("open");audio();refreshGymControls();});
 $("onboardSkip").addEventListener("click",function(){audio();teachSkip();});
 $("warmupSkip").addEventListener("click",function(){
+ var eraReaquece=G._warmup||(TRAIN&&TRAIN.id==="reaquece");
  G._warmup=false;$("warmupSkip").style.display="none";TRAIN=null;
- enterGym(true);renderMenu();
- showBanner("ACADEMIA","Mestre: “Tu que sabe. Se o reflexo falhar, não diz que eu não avisei.”",2.2);
+ if(eraReaquece){
+  enterGym(true);renderMenu();
+  showBanner("ACADEMIA","Mestre: “Tu que sabe. Se o reflexo falhar, não diz que eu não avisei.”",2.2);
+ }else{ /* encerrar no meio: volta pra academia na estação, sem XP */
+  enterGym(false);renderMenu();refreshGymControls();
+ }
 });
 $("resultBtn").addEventListener("click",function(){
  $("resultOverlay").classList.remove("open");
@@ -25198,13 +25960,13 @@ function loop(ts){
     showBanner(nameP.toUpperCase()+(_oP&&_oP.nick?" “"+_oP.nick.toUpperCase()+"”":""),
      "CANTO AZUL · vem pelo corredor · "+(_oP?_oP.rank+" · "+_oP.style+" · treinador: "+_oP.coach:
       "base no boxe, MMA completo · "+lifeTag()+" · "+G.wins+"V · "+G.losses+"D · fama "+G.fame)+
-     ". A quebrada inteira de pé!",2.4);
+     ". A torcida inteira de pé!",2.4);
     drawScreen(nameP.toUpperCase(),
      ("CANTO AZUL · "+(_oP?_oP.rank:"BASE NO BOXE · "+G.wins+"V · "+G.losses+"D")).toUpperCase(),"#38c8ff");
     if(typeof tvSay==="function")tvSay("narrador",
      "E pelo corredor azul: "+nameP+(_oP&&_oP.nick?", "+art(_oP)+" "+_oP.nick:
-      ", base no boxe, coração da quebrada")+"! "+(_oP?_oP.style+".":
-      G.wins+" vitórias, "+G.losses+" derrotas. A quebrada tá com você!"),
+      ", base no boxe, coração de campeão")+"! "+(_oP?_oP.style+".":
+      G.wins+" vitórias, "+G.losses+" derrotas. A torcida tá com você!"),
      {prio:2,force:true});
    }
    if(et>=6.85&&!G._entSigP){ /* um-dois de boxe no tapete */
@@ -25212,7 +25974,7 @@ function loop(ts){
     G._showAtk=true;P._showOnly=true;
     startAttack(P,_oP&&_oP.fav?_oP.fav:"jab");
     G._showAtk=false;
-    drawScreen(nameP.toUpperCase(),"BASE NO BOXE · A QUEBRADA TÁ DE PÉ!","#ffd23e");
+    drawScreen(nameP.toUpperCase(),"BASE NO BOXE · A TORCIDA TÁ DE PÉ!","#ffd23e");
     sfx("cheer");G.crowdHype=1;
     spawnParticles(headPos(P),0xffd23e,26,1.8,2.2,.9);
    }
@@ -25430,7 +26192,13 @@ function loop(ts){
    }
    else if(G.result&&["KO","SUB","TKO"].indexOf(G.result.how)>=0&&!G.replayDone&&G.phaseT>.95){
     if(!startReplay())G.replayDone=true;
-   }else if(G.phaseT>3.1&&!G.watching){if(G.ghostFight)finishGhostFight();else if(G.exFight)finishExtraFight();else finishFight();}
+   /* painel de resultado espera a frase da decisão terminar:
+      ele escondia a legenda 3,1s depois do anúncio, no meio
+      da frase (playtest 2026-12-29) */
+   }else if(G.phaseT>3.1&&!G.watching&&
+    !(G.result&&G.result.how==="decisão dos juízes"&&
+      typeof TV!=="undefined"&&Date.now()<(TV.decisionUntil||0))){
+    if(G.ghostFight)finishGhostFight();else if(G.exFight)finishExtraFight();else finishFight();}
    if(G.phase==="finished"){updateFighter(P,E,dt);updateFighter(E,P,dt);recordFrame(dt);}
   }else if(G.phase==="result"){
    /* painel de resultado sobre a arena: vencedor em pé, fundo é
@@ -25489,7 +26257,7 @@ function loop(ts){
    screenT=0;
    var ri2=clamp(G.round-1,0,2);
    if(G.roundTime<=10&&G.roundTime>0)drawScreen("RETA FINAL DO ROUND "+G.round,"PONTOS "+G.score.p[ri2]+" × "+G.score.e[ri2]+" — GOLPE LIMPO DECIDE","#ff4757");
-   else if(G.crowdHype>.78)drawScreen("A QUEBRADA TÁ DE PÉ!","PONTOS "+G.score.p[ri2]+" × "+G.score.e[ri2],"#ffd23e");
+   else if(G.crowdHype>.78)drawScreen("A TORCIDA TÁ DE PÉ!","PONTOS "+G.score.p[ri2]+" × "+G.score.e[ri2],"#ffd23e");
    else drawScreen("ROUND "+G.round+" · PONTOS "+G.score.p[ri2]+" × "+G.score.e[ri2],opp().name.toUpperCase()+"  ×  VOCÊ",G.crowdHype>.6?"#ff4757":"#ffd23e");
    if(!G.lowHpHint&&P.hp<P.maxHp*.3&&P.hp>0){G.lowHpHint=true;G.crowdHype=1;sfx("cheer");
     showCoachHint("A torcida tá gritando teu nome! Guarda alta e pontua no jab!",2.4);}
@@ -25539,6 +26307,9 @@ function loop(ts){
   var phaseLock=shownPhase==="entrance"||shownPhase==="intro"||shownPhase==="roundEnd"||shownPhase==="decision";
   if(loop._phaseLock!==phaseLock){loop._phaseLock=phaseLock;
    document.body.classList.toggle("phaseLock",phaseLock);}
+  var inTraining=shownPhase==="training";
+  if(loop._inTraining!==inTraining){loop._inTraining=inTraining;
+   document.body.classList.toggle("inTraining",inTraining);}
   if(!paused)updateFootDust(dt);
   updateParticles(paused?0:dt);
   updateFloaters(paused?0:rawDt);
@@ -25636,10 +26407,10 @@ function phoneContacts(){
    name:m.name+(m.nick?" \u201c"+m.nick+"\u201d":""),
    sub:m.role+" · "+teamTierLabel(m.id),
    color:"radial-gradient(circle at 36% 30%,#ffd23e,#b35c00 74%)"});});
- list.push({id:"hood:cida",kind:"hood",group:"Quebrada",name:"Dona Cida",
+ list.push({id:"hood:cida",kind:"hood",group:"Bairro",name:"Dona Cida",
   sub:"Vizinha · torcida oficial da rua",
   color:"radial-gradient(circle at 36% 30%,#b78cff,#3d1e7a 74%)"});
- list.push({id:"hood:tonho",kind:"hood",group:"Quebrada",name:"Seu Tonho",
+ list.push({id:"hood:tonho",kind:"hood",group:"Bairro",name:"Seu Tonho",
   sub:"Mercadinho · suco de laranja do lutador",
   color:"radial-gradient(circle at 36% 30%,#2ee06f,#128c4b 74%)"});
  /* todo o elenco no celular: lutadoras e lutadores, pra falar,
@@ -25804,7 +26575,7 @@ function renderPhone(){
    [["👋 Tudo pronto?","E aí, tudo pronto pra luta?"],
     ["💡 Preciso de uma dica","Preciso de uma dica pro corner."],
     ["🙏 Obrigado","Obrigado pela força!"]]:
-   [["👋 E a quebrada?","E aí, como tá a quebrada?"],
+   [["👋 E a torcida?","E aí, como tá a torcida?"],
     ["🥊 Vou lutar","Vou lutar, torce por mim!"],
     ["🙏 Obrigado","Obrigado pela torcida!"]];
   _qr.innerHTML=quicks.map(function(q){
@@ -25830,25 +26601,25 @@ function renderPhone(){
  if(typeof renderTok==='function')renderTok();
  if(typeof renderPhoneGhost==="function")renderPhoneGhost();
 }
-/* ===== feed da quebrada: postagem vive dentro do jogo ===== */
+/* ===== feed do ringue: postagem vive dentro do jogo ===== */
 function followers(){try{return tokFol('me');}catch(e){return 120+G.fame*37+G.wins*85+G.posts*23;}}
 function feedSeed(){
  if(G.feed&&G.feed.length)return;
  G.feed=[
   {who:"Seu Tonho · Mercadinho",me:false,when:"hoje",
-   text:"Quem treina na academia da quebrada tem desconto no suco de laranja. Lutador forte é lutador alimentado! 🍊",
+   text:"Quem treina na academia do bairro tem desconto no suco de laranja. Lutador forte é lutador alimentado! 🍊",
    poster:"",likes:48,liked:false,
    comments:[{who:"Dona Cida",text:"Tonho, tu só quer vender suco, homem."}]},
   {who:"Dona Cida",me:false,when:"ontem",
-   text:"Vi "+art(meG())+" "+adjW(meG(),"menino")+" treinando cedinho hoje. Essa quebrada ainda vai ter "+art(meG())+" "+adjW(meG(),"campeão")+", anotem aí. 🙏",
+   text:"Vi "+art(meG())+" "+adjW(meG(),"menino")+" treinando cedinho hoje. Essa torcida ainda vai ter "+art(meG())+" "+adjW(meG(),"campeão")+", anotem aí. 🙏",
    poster:"",likes:96,liked:false,
    comments:[{who:"Molecada da academia",text:"É NÓS, DONA CIDA! 🔥"}]},
-  {who:"Dupla da Quebrada 🎙",me:false,when:"ontem",
+  {who:"Dupla do Ringue 🎙",me:false,when:"ontem",
    text:"Noite de luta chegando e o octógono já tá montado. Quem vocês acham que leva? Comenta aí!",
    poster:"",likes:210,liked:false,comments:[]}];
 }
 function feedComments(kind,oppName,oppId){
- /* comentarios da quebrada: pool grande, 3 por post, sem repetir
+ /* comentarios do bairro: pool grande, 3 por post, sem repetir
     os que acabaram de sair — e provocacao sabe o placar da serie */
  var rel=oppId!=null?rivalRelation(oppId):null;
  var st=rel?relationState(rel):"marcada";
@@ -25858,43 +26629,43 @@ function feedComments(kind,oppName,oppId){
    {who:"Dona Cida",text:"Treina, meu "+adjW(meG(),"filho")+", mas come direito também."},
    {who:"Seu Tonho · Mercadinho",text:"Suor de lutador vale desconto no suco. Passa aqui! 🍊"},
    {who:"Molecada da academia",text:"Esse saco de pancada tá pedindo arrego já 😂"},
-   {who:"Dupla da Quebrada 🎙",text:"Foto de treino de quem quer o cinturão. A quebrada aprova."},
+   {who:"Dupla do Ringue 🎙",text:"Foto de treino de quem quer o cinturão. A torcida aprova."},
    {who:"Dona Cida",text:"Vi tu cedinho na academia. Orgulho da rua inteira. 🙏"},
    {who:"Molecada da academia",text:"Um dia eu treino igual tu, anota aí!"},
    {who:"Seu Tonho · Mercadinho",text:"Treina, treina... e depois passa no mercadinho repor as energias."}],
   quebrada:[
    {who:"Seu Tonho · Mercadinho",text:"Essa foto vale um suco por conta da casa!"},
-   {who:"Molecada da academia",text:"A QUEBRADA TE AMA! ❤️"},
+   {who:"Molecada da academia",text:"A TORCIDA TE AMA! ❤️"},
    {who:"Dona Cida",text:"A gente acredita em ti desde o primeiro treino, meu "+adjW(meG(),"filho")+"."},
    {who:"Molecada da academia",text:"É cria daqui, é nosso! 🔥"},
-   {who:"Dupla da Quebrada 🎙",text:"Quem não esquece de onde veio, chega longe. Postagem linda."},
+   {who:"Dupla do Ringue 🎙",text:"Quem não esquece de onde veio, chega longe. Postagem linda."},
    {who:"Seu Tonho · Mercadinho",text:"A molecada da foto já tá pedindo autógrafo no mercadinho."},
    {who:"Dona Cida",text:"Que Deus te proteja dentro e fora da grade. 🙏"},
    {who:"Molecada da academia",text:"A rua inteira vai estar na arquibancada!"}],
   provocar:[
-   {who:"Dupla da Quebrada 🎙",text:"EITA! A provocação foi postada, "+(oppName||"o rival")+" vai ver isso…"},
+   {who:"Dupla do Ringue 🎙",text:"EITA! A provocação foi postada, "+(oppName||"o rival")+" vai ver isso…"},
    {who:"Molecada da academia",text:"FALOU TUDO! 😤🔥"},
    {who:"Dona Cida",text:"Provoca não, meu "+adjW(meG(),"filho")+"... tá bom, provoca só um pouquinho."},
    {who:"Seu Tonho · Mercadinho",text:"Se der briga na rua eu vendo pipoca. Se for na grade, eu torço."},
    {who:"Molecada da academia",text:"Printou, mandou pro grupo, já era. Agora sustenta! 📱"},
-   {who:"Dupla da Quebrada 🎙",text:"A quebrada adora uma rivalidade com história. Conta mais!"}]};
+   {who:"Dupla do Ringue 🎙",text:"A torcida adora uma rivalidade com história. Conta mais!"}]};
  if(kind==="provocar"&&rel){
   if(st==="perdeu")pool.provocar.push(
    {who:"Molecada da academia",text:(oppName||"Ele")+" já apanhou uma vez e ainda é provocado no feed 😂"},
-   {who:"Dupla da Quebrada 🎙",text:"Provocando quem já perdeu pra ele: a revanche vai pegar fogo!"});
+   {who:"Dupla do Ringue 🎙",text:"Provocando quem já perdeu pra ele: a revanche vai pegar fogo!"});
   else if(st==="venceu")pool.provocar.push(
    {who:"Molecada da academia",text:"Provocando quem já te venceu? Coragem ou loucura? 👀"},
-   {who:"Dupla da Quebrada 🎙",text:"Ele perdeu a última e tá provocando. A revanche promete!"});
+   {who:"Dupla do Ringue 🎙",text:"Ele perdeu a última e tá provocando. A revanche promete!"});
   else if(st==="empate")pool.provocar.push(
    {who:"Molecada da academia",text:"Empate não resolveu nada e já tão se provocando de novo 🔥"});
   else if(st==="nunca")pool.provocar.push(
-   {who:"Dupla da Quebrada 🎙",text:"Provocação antes mesmo de lutarem! A chave que se cuide."});
+   {who:"Dupla do Ringue 🎙",text:"Provocação antes mesmo de lutarem! A chave que se cuide."});
  }
  /* post também é comentado pelo povo: seguidor que gostou,
     hater que não gostou e quem chegou agora — conhecido é só
     um dos três, não todos */
  var povo=[
-  {who:"@gabi.fa.da.quebrada",text:"Gostei demais desse post, compartilhei pra rua toda 🔥"},
+  {who:"@gabi.fa.do.ringue",text:"Gostei demais desse post, compartilhei pra rua toda 🔥"},
   {who:"@bia.reage",text:"Curti! Posta mais assim que eu reajo no RingueTok"},
   {who:"@teco.semfiltro",text:"Não gostei não. Quero ver sustentar isso na grade 😤"},
   {who:"@pablo.contra",text:"Todo mundo elogiando… eu vim lembrar que ainda falta muito"},
@@ -25959,10 +26730,10 @@ function renderFeed(){
      return "<div><b>"+escHtml(c.who)+":</b> "+escHtml(c.text)+
       (c.me?"":" <button class='likeBtn' type='button' data-replyto='"+i+":"+ci+
        "' style='padding:1px 8px;font-size:11px'>Responder</button>")+"</div>";}).join("")+"</div>":"")+
-   "<div style='display:flex;gap:6px;margin-top:8px'>"+
-   "<input type='text' data-feedinput='"+i+"' maxlength='140' placeholder='Escreve tua resposta…' "+
-   "style='flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid #4a4680;background:#14132e;color:#fff;font-weight:700'>"+
-   "<button class='ghostBtn' type='button' data-feedsend='"+i+"'>Enviar</button></div>"+
+   "<div class='feedReplyRow'>"+
+   "<input class='feedReplyInput' type='text' data-feedinput='"+i+"' maxlength='140' "+
+   "placeholder='Escreve tua resposta…' aria-label='Escreve tua resposta' autocomplete='off' enterkeyhint='send'>"+
+   "<button class='ghostBtn feedReplySend' type='button' data-feedsend='"+i+"'>Enviar</button></div>"+
    "</div>";}).join("");
  Array.prototype.forEach.call(box.querySelectorAll("[data-replyto]"),function(b){
   b.addEventListener("click",function(){
@@ -25978,7 +26749,7 @@ function renderFeed(){
   f.comments=f.comments||[];
   f.comments.push({who:(G.fighterName||"Você"),text:text,me:true});
   /* quem responde de volta: rival pelo nome usa a memória da
-     série; gente da quebrada responde no tom da conversa */
+     série; gente do bairro responde no tom da conversa */
   var rival=null,rivalId=-1;
   OPPONENTS.forEach(function(o,oi){
    if(f.comments.some(function(c){return !c.me&&c.who.indexOf(o.name)===0;})){
@@ -26024,7 +26795,7 @@ function demoMove(kind){
  gym.visible=false;setArenaVisible(true);setStationLabelsVisible(false);
  COACH.model.root.visible=false;REF_F.model.root.visible=false;
  E.model.root.visible=false;
- if(!P.cfg||P.cfg.word!=="QUEBRADA")rebuildFighter(P,playerCfg());
+ if(!P.cfg||!isRingueWord(P.cfg.word))rebuildFighter(P,playerCfg());
  P.model.root.visible=true;P.attack=null;P.guard=true;P.down=false;
  P.speedNow=0;P.vel.set(0,0,0);P.pos.set(0,0,0);P.yaw=.5;P.faceYaw=.5;
  G.phase="menu";G._variantesFreeze=false;G._bonecoFreeze=true;G._bonecoWalk=false;
@@ -26199,7 +26970,7 @@ var TOK_TYPES={
  desafio:{label:"Desafio aberto",icon:"🔥"},
  humor:{label:"Momento engraçado",icon:"😂"},
  rotina:{label:"Dia de lutador",icon:"🌅"},
- ranking:{label:"Ranking da quebrada",icon:"🏆"},
+ ranking:{label:"Ranking do bairro",icon:"🏆"},
  fanreacao:{label:"Fã reagindo",icon:"📱"},
  arquibancada:{label:"Da arquibancada",icon:"👀"},
  perdeu:{label:"Perdeu a luta",icon:"😴"},
@@ -26228,19 +26999,19 @@ var TOK_PEOPLE=[
   bio:"Tava na grade em toda luta grande. Gravo da arquibancada e posto o que a TV não mostra.",
   fol:18400,skin:0xa0662c,shorts:0xc21835,gloves:0xffd23e,hair:0x120b06,female:false},
  {name:"Bia Reage",handle:"@bia.reage",role:"fa",roleTxt:"🔥 FÃ",
-  bio:"Reajo a cada luta da quebrada gritando igual torcida. Se eu não gritei, a luta foi fraca.",
+  bio:"Reajo a cada luta do bairro gritando igual torcida. Se eu não gritei, a luta foi fraca.",
   fol:32700,skin:0xd99a63,shorts:0xff5d8f,gloves:0xb78cff,hair:0x3a1408,female:true},
  {name:"Teco Sem Filtro",handle:"@teco.semfiltro",role:"hater",roleTxt:"😤 HATER",
   bio:"Falo o que ninguém tem coragem. Lutador bom de verdade não precisa de fã passando pano.",
   fol:21900,skin:0xe8b08a,shorts:0x232946,gloves:0x141414,hair:0x241206,female:false},
  {name:"Luan Edits",handle:"@luan.edits.luta",role:"fa",roleTxt:"🎞️ EDIT DE FÃ",
-  bio:"Faço edit em câmera lenta dos golpes mais bonitos da quebrada. Aceito pedido nos comentários.",
+  bio:"Faço edit em câmera lenta dos golpes mais bonitos do bairro. Aceito pedido nos comentários.",
   fol:45600,skin:0x7a4a21,shorts:0x14335c,gloves:0x38c8ff,hair:0x0a0a0a,female:false},
  {name:"Vó Lurdes",handle:"@vo.lurdes.torce",role:"seguidor",roleTxt:"🙏 SEGUIDORA",
   bio:"Comecei a assistir por causa do neto e agora não perco uma. Torço, rezo e comento tudo.",
   fol:6800,skin:0xc68642,shorts:0x8a6d00,gloves:0xff8a1f,hair:0xd8d8d8,female:true},
  {name:"Caio Perdeu",handle:"@caio.perdeu.a.luta",role:"perdeu",roleTxt:"😴 PERDEU A LUTA",
-  bio:"Sempre trabalhando na hora da luta. Chego aqui pedindo replay e resumo pra quebrada.",
+  bio:"Sempre trabalhando na hora da luta. Chego aqui pedindo replay e resumo pra torcida.",
   fol:9200,skin:0xe8b08a,shorts:0x0c4a3a,gloves:0x37e08b,hair:0x8a6d2f,female:false},
  {name:"Nati da Arquibancada",handle:"@nati.arquibancada",role:"viu",roleTxt:"👀 VIU AO VIVO",
   bio:"Arquibancada é meu lugar. Filmo a entrada, a torcida e a cara de quem perdeu.",
@@ -26251,7 +27022,7 @@ var TOK_PEOPLE=[
  {name:"Pablo Contra",handle:"@pablo.contra",role:"hater",roleTxt:"😤 HATER",
   bio:"Torço contra o favorito sempre. Se todo mundo tá elogiando, eu venho lembrar o defeito.",
   fol:12800,skin:0xa0662c,shorts:0x57132e,gloves:0xe01b24,hair:0x180c04,female:false},
- {name:"Gabi da Quebrada",handle:"@gabi.fa.da.quebrada",role:"fa",roleTxt:"🔥 FÃ",
+ {name:"Gabi do Bairro",handle:"@gabi.fa.do.ringue",role:"fa",roleTxt:"🔥 FÃ",
   bio:"Fã desde a primeira luta na quadra. Posto cartaz, torcida e defesa do nosso lutador.",
   fol:19800,skin:0x9c6642,shorts:0xc21835,gloves:0xffd23e,hair:0x1a0a12,female:true},
  {name:"Seu Almeida do Bar",handle:"@bar.do.almeida",role:"viu",roleTxt:"📺 VIU NO BAR",
@@ -26261,7 +27032,7 @@ var TOK_PEOPLE=[
   bio:"Transformo cada esquiva e cada cara de susto em meme. A luta acaba, o meme fica.",
   fol:38900,skin:0xe8b08a,shorts:0xb78cff,gloves:0xff5d8f,hair:0x5c0e0e,female:true},
  {name:"Enzo Novo Aqui",handle:"@enzo.novo.aqui",role:"seguidor",roleTxt:"🆕 CHEGOU AGORA",
-  bio:"Caí num vídeo da quebrada sem conhecer ninguém e fiquei. Tô aprendendo quem é quem.",
+  bio:"Caí num vídeo do bairro sem conhecer ninguém e fiquei. Tô aprendendo quem é quem.",
   fol:3100,skin:0xd99a63,shorts:0x232946,gloves:0x2e6ff2,hair:0x241206,female:false},
  {name:"Júlia Analisa",handle:"@julia.analisa.luta",role:"seguidor",roleTxt:"📊 ANÁLISE",
   bio:"Número, round a round e leitura de golpe. Torço com a cabeça, comemoro com o coração.",
@@ -26271,9 +27042,9 @@ function tokPerson(id){
  return m?TOK_PEOPLE[+m[1]]||null:null;
 }
 function tokPersonId(i){return "p"+i;}
-/* marcas da quebrada que fecham parceria e patrocínio */
+/* marcas do bairro que fecham parceria e patrocínio */
 var TOK_BRANDS=["Mercadinho do Seu Tonho","Barbearia Navalha",
- "Energético Raiz","Luvas Topo da Quebrada","Suco da Esquina",
+ "Energético Raiz","Luvas Topo do Bairro","Suco da Esquina",
  "Academia Central","Roupa de Treino Beco 7","Pizzaria da Praça"];
 var TOK_KINDS=["jab","direto","cruzado","gancho","cotovelada",
  "chutePerna","chuteCabeca","joelhada"];
@@ -26394,12 +27165,12 @@ function tokFol(id){
  return Math.max(0,Math.round(t.fol[id]==null?tokBaseFol(id):t.fol[id]));
 }
 function tokName(id){
- if(id==="me")return G.fighterName||"Cria da Quebrada";
+ if(id==="me")return G.fighterName||"Cria do Ringue";
  var per=tokPerson(id);if(per)return per.name;
  var o=OPPONENTS[id];return o?o.name:"Lutador";
 }
 function tokNick(id){
- if(id==="me")return G.champion?"campeão da quebrada":"cria da quebrada";
+ if(id==="me")return G.champion?"campeão do bairro":"cria do ringue";
  if(tokPerson(id))return "";
  var o=OPPONENTS[id];return o?(o.nick||""):"";
 }
@@ -26436,12 +27207,12 @@ function tokCfg(id){
 }
 function tokHex(c){return "#"+("000000"+((c||0)>>>0).toString(16)).slice(-6);}
 function tokBio(id){
- if(id==="me")return (G.champion?"🏆 Campeão da quebrada · ":"")+
+ if(id==="me")return (G.champion?"🏆 Campeão do bairro · ":"")+
   "Cartel "+G.wins+"V · "+G.losses+"D · treino, luta e bastidores da academia.";
  var per=tokPerson(id);if(per)return per.bio;
  var o=OPPONENTS[id];if(!o)return "";
  return (o.belt?"🏆 Dono do cinturão · ":"")+o.style+" · assinatura: "+
-  (o.sig||"golpe limpo")+" · treinador: "+(o.coach||"equipe da quebrada");
+  (o.sig||"golpe limpo")+" · treinador: "+(o.coach||"equipe do bairro");
 }
 function tokVerified(id){
  if(id==="me")return G.champion||G.fame>=80||tokFol(id)>=50000;
@@ -26490,7 +27261,7 @@ function tokStreamerId(){
 }
 /* comentários do vídeo: seguidor de verdade, não só conhecido.
    Mistura fã que gostou, hater que não gostou, quem viu ao vivo,
-   quem perdeu, quem chegou agora e a quebrada conhecida — cada
+   quem perdeu, quem chegou agora e a torcida conhecida — cada
    um falando do vídeo, com curtida no comentário. */
 function tokCmOf(per,text,seed){
  return {who:per.handle,text:text,tag:per.roleTxt,
@@ -26502,7 +27273,7 @@ function tokCommentsFor(ty,aName,bName,seed){
   "Gostei demais desse vídeo, assisti três vezes seguidas 🔥",
   "Esse vídeo ficou bom de verdade, melhor que a transmissão",
   "Curti! Posta mais assim que eu compartilho pra rua toda",
-  "Nota 10 pra esse vídeo, a quebrada precisava disso",
+  "Nota 10 pra esse vídeo, a torcida precisava disso",
   "Eu nem ia assistir e fiquei até o fim. Muito bom!",
   "Salvei aqui pra mostrar pro meu irmão que não viu"];
  var naoGostou=[
@@ -26525,7 +27296,7 @@ function tokCommentsFor(ty,aName,bName,seed){
   "Cheguei agora nesse perfil, quem é "+aName+"? Já virei fã",
   "O algoritmo me jogou aqui e eu fiquei. Que luta é essa?",
   "Não conhecia ninguém daqui, mas esse vídeo me prendeu",
-  "Primeiro vídeo que vejo da quebrada e já segui a conta"];
+  "Primeiro vídeo que vejo do bairro e já segui a conta"];
  var debate=[
   "Vocês acham que "+aName+" ganha de novo numa revanche? Comenta aí",
   "Eu discordo de metade dos comentários daqui 😂",
@@ -26551,7 +27322,7 @@ function tokCommentsFor(ty,aName,bName,seed){
    "Ele levantou da cadeira igual a gente aqui!",
    "Gritei junto vendo a reação, não tem jeito"],
   fanreacao:["Reagiu igualzinho a mim aqui em casa 😂",
-   "Essa reação é a quebrada inteira representada",
+   "Essa reação é a torcida inteira representada",
    "Eu gritei mais alto que ela ainda, juro"],
   arquibancada:["Esse ângulo da arquibancada é o melhor de todos",
    "Dá pra ouvir a torcida de verdade nesse vídeo 📣",
@@ -26572,7 +27343,7 @@ function tokCommentsFor(ty,aName,bName,seed){
    "Queria essa parceria faz tempo, finalmente saiu",
    "Agora quero vídeo dos dois treinando junto"],
   patrocinio:["Patrocínio merecido, quem treina merece apoio 💰",
-   "A marca escolheu bem, a quebrada aprova",
+   "A marca escolheu bem, a torcida aprova",
    "Com patrocínio o próximo vídeo tem que ser ainda melhor"],
   encarada:["Ninguém piscou, que tensão 👀",
    bName+" vai ter que responder isso aí, hein."],
@@ -26594,7 +27365,7 @@ function tokCommentsFor(ty,aName,bName,seed){
    "Bateu o peso e ainda intimidou, respeito"],
   entrada:["Essa entrada arrepia até quem torce contra 🔥",
    "A torcida gritando junto é outro nível"],
-  cinturao:["Cinturão no alto, quebrada no topo 🏆",
+  cinturao:["Cinturão no alto, torcida no topo 🏆",
    "Foto pra parede da academia, certeza"],
   sparring:["Sparring assim explica o nível dele 🥊",
    "Treino pesado de verdade, gostei de ver"],
@@ -26605,10 +27376,10 @@ function tokCommentsFor(ty,aName,bName,seed){
   ranking:["Meu favorito tá subindo, anota aí 🏆",
    "Ranking polêmico, já tô discordando nos comentários"]};
  var conhecida=[
-  {who:"Molecada da academia",text:"A QUEBRADA TÁ AQUI! 🔥🔥",tag:"🏠 DA QUEBRADA"},
-  {who:"Dona Cida",text:"Deus proteja "+art(meG())+" "+adjW(meG(),"menino")+", que treina demais. 🙏",tag:"🏠 DA QUEBRADA"},
-  {who:"Seu Tonho · Mercadinho",text:"Depois passa aqui que o suco é por conta da casa! 🍊",tag:"🏠 DA QUEBRADA"},
-  {who:"Dupla da Quebrada 🎙",text:"Isso aqui a gente mostra na transmissão, pode anotar.",tag:"🎙 TRANSMISSÃO"}];
+  {who:"Molecada da academia",text:"A TORCIDA TÁ AQUI! 🔥🔥",tag:"🏠 DO RINGUE"},
+  {who:"Dona Cida",text:"Deus proteja "+art(meG())+" "+adjW(meG(),"menino")+", que treina demais. 🙏",tag:"🏠 DO RINGUE"},
+  {who:"Seu Tonho · Mercadinho",text:"Depois passa aqui que o suco é por conta da casa! 🍊",tag:"🏠 DO RINGUE"},
+  {who:"Dupla do Ringue 🎙",text:"Isso aqui a gente mostra na transmissão, pode anotar.",tag:"🎙 TRANSMISSÃO"}];
  /* quem comenta o quê: cada papel fala do seu jeito */
  /* comentário NO CONTEXTO: "tava na arquibancada"/"perdi a luta" só
     em vídeo de luta — em treino/rotina/bastidor o povo fala do vídeo */
@@ -26699,7 +27470,7 @@ function tokGen(au,ty,ctx,at){
   nar="Olha isso aqui, gente. "+A+" contra "+B+
    ", e presta atenção nesse momento, porque a luta vira bem aqui. "+
    KL+" limpo, sem telegrafar nada, direto no alvo. "+B+
-   " até tenta responder, mas já era. É por isso que a quebrada inteira tá falando dessa luta.";
+   " até tenta responder, mas já era. É por isso que a torcida inteira tá falando dessa luta.";
  }else if(ty==="reagindo"){
   ti=tokPick([
    "Reagindo ao amasso de "+A+" em "+B+" 😱",
@@ -26715,7 +27486,7 @@ function tokGen(au,ty,ctx,at){
    KL+" em 3 passos, sem enrolação",
    "O segredo do meu "+kl+" (treina em casa)"],seed);
   cap="Aula rápida do "+kl+": guarda, quadril e volta pra guarda. Treina devagar primeiro. Salva pra treinar depois. 📌";
-  nar="Fala, quebrada. Hoje eu vou te mostrar o "+kl+
+  nar="Fala, torcida. Hoje eu vou te mostrar o "+kl+
    " do jeito certo. Primeiro, guarda alta e pé bem firme. Depois, gira o quadril junto, porque não é só o braço que bate. E volta pra guarda na hora, sem admirar o golpe. Treina devagar, que a velocidade vem depois.";
  }else if(ty==="treino"){
   ti=tokPick([
@@ -26735,12 +27506,12 @@ function tokGen(au,ty,ctx,at){
   nar="Olha essa encarada, gente. "+A+" de um lado, "+B+
    " do outro, e ninguém piscou. Dá pra sentir a tensão daqui. Quando a grade fechar, um dos dois vai ter que sustentar tudo que falou.";
  }else if(ty==="fala"){
-  ti=tokPick(["Recado direto pra quebrada 🎙️",
+  ti=tokPick(["Recado direto pra torcida 🎙️",
    A+" falou o que pensa, sem rodeio",
    "Pra câmera, olho no olho"],seed);
   cap="Falando direto com vocês, sem texto pronto. 🗣️";
   nar="Gente, presta atenção nesse recado. "+A+
-   " olhou pra câmera e falou o que pensa, sem rodeio e sem medo de resposta. Na quebrada é assim: falou, sustenta.";
+   " olhou pra câmera e falou o que pensa, sem rodeio e sem medo de resposta. Na torcida é assim: falou, sustenta.";
  }else if(ty==="bastidores"){
   ti=tokPick([
    "Bastidores: o que ninguém vê antes da luta 🎒",
@@ -26750,11 +27521,11 @@ function tokGen(au,ty,ctx,at){
   nar="Isso aqui quase ninguém mostra, gente. O vestiário antes da luta, a bandagem na mão, o coração batendo forte. Por fora parece só coragem, mas por dentro é concentração total. É aqui que a luta começa de verdade.";
  }else if(ty==="torcida"){
   ti=tokPick([
-   "A torcida da quebrada é outro nível 📣",
+   "A torcida do bairro é outro nível 📣",
    "Entrada de "+A+" com a rua inteira gritando",
    "Quem tem torcida assim não luta sozinho"],seed);
-  cap="A quebrada inteira de pé na entrada de "+A+". Isso aqui arrepia qualquer um. ❤️";
-  nar="Escuta essa torcida, gente. A quebrada inteira de pé, gritando o nome do "+A+
+  cap="A torcida inteira de pé na entrada de "+A+". Isso aqui arrepia qualquer um. ❤️";
+  nar="Escuta essa torcida, gente. A torcida inteira de pé, gritando o nome do "+A+
    ". Quem entra no octógono com esse barulho atrás não luta sozinho nunca. Isso aqui é família.";
  }else if(ty==="analise"){
   ti=tokPick([
@@ -26771,14 +27542,14 @@ function tokGen(au,ty,ctx,at){
    "Quem é o próximo? Pode vir, "+B],seed);
   cap="Desafio aberto, na frente de todo mundo. "+B+", a bola tá contigo agora. 👀";
   nar="Recado direto, sem rodeio. "+B+
-   ", eu te desafio, na frente da quebrada inteira. Tu sabe onde me encontrar, e sabe que eu não fujo de ninguém. Aceita, ou vai ficar só falando da arquibancada?";
+   ", eu te desafio, na frente do bairro inteiro. Tu sabe onde me encontrar, e sabe que eu não fujo de ninguém. Aceita, ou vai ficar só falando da arquibancada?";
  }else if(ty==="humor"){
   ti=tokPick([
    "Ele desviou e ainda fez graça 😂",
    "O golpe passou raspando e a cara dele…",
    "Quando o rival erra feio e tu aproveita"],seed);
   cap="A esquiva foi tão bonita que virou meme. Assiste de novo que piora. 😂";
-  nar="Gente, olha isso. O golpe vem com tudo, e ele simplesmente sai da frente, com uma calma absurda. A cara de quem errou diz tudo. Isso aqui já virou meme na quebrada inteira.";
+  nar="Gente, olha isso. O golpe vem com tudo, e ele simplesmente sai da frente, com uma calma absurda. A cara de quem errou diz tudo. Isso aqui já virou meme na torcida inteira.";
  }else if(ty==="rotina"){
   ti=tokPick([
    "Um dia inteiro na vida de lutador 🌅",
@@ -26792,7 +27563,7 @@ function tokGen(au,ty,ctx,at){
    A+" × "+B+" na balança: ninguém piscou",
    "Um dia antes da luta: pesagem pegando fogo"],seed);
   cap="Pesagem oficial e encarada final. Amanhã a grade fecha e a conversa muda. ⚖️";
-  nar="Pesagem oficial, quebrada. "+A+" subiu na balança, bateu o peso e já foi pra encarada com o "+B+
+  nar="Pesagem oficial, torcida. "+A+" subiu na balança, bateu o peso e já foi pra encarada com o "+B+
    ". Olha a tensão, ninguém piscou, ninguém recuou. Amanhã, quando a grade fechar, um dos dois vai ter que sustentar esse olhar.";
  }else if(ty==="entrada"){
   ti=tokPick([
@@ -26801,14 +27572,14 @@ function tokGen(au,ty,ctx,at){
    "Música alta, torcida de pé: chegou "+A],seed);
   cap="A entrada que virou marca registrada. Quem tava lá sentiu o chão tremer. 🔥";
   nar="Olha essa entrada, gente. A música sobe, a torcida levanta e o "+A+
-   " vem pelo corredor com a quebrada inteira gritando o nome dele. Antes do primeiro golpe, ele já ganhou a arquibancada. Isso aqui é espetáculo.";
+   " vem pelo corredor com a torcida inteira gritando o nome dele. Antes do primeiro golpe, ele já ganhou a arquibancada. Isso aqui é espetáculo.";
  }else if(ty==="cinturao"){
   ti=tokPick([
-   A+" levantando o CINTURÃO pra quebrada 🏆",
+   A+" levantando o CINTURÃO pra torcida 🏆",
    "O cinturão fica em casa: "+A+" campeão",
    "Foto que vale uma carreira: "+A+" com o cinturão"],seed);
-  cap="Cinturão no alto e a quebrada inteira no coração. Quem desafia agora? 🏆";
-  nar="Olha essa imagem, quebrada. "+A+" levantando o cinturão bem alto, com a torcida gritando sem parar. É o momento que todo lutador sonha desde o primeiro treino na academia. E agora fica a pergunta: quem tem coragem de desafiar?";
+  cap="Cinturão no alto e a torcida inteira no coração. Quem desafia agora? 🏆";
+  nar="Olha essa imagem, torcida. "+A+" levantando o cinturão bem alto, com a torcida gritando sem parar. É o momento que todo lutador sonha desde o primeiro treino na academia. E agora fica a pergunta: quem tem coragem de desafiar?";
  }else if(ty==="sparring"){
   ti=tokPick([
    "SPARRING pesado: "+A+" × "+B+" na academia 🥊",
@@ -26823,12 +27594,12 @@ function tokGen(au,ty,ctx,at){
    A+" respondeu sem fugir de nenhuma pergunta",
    "O que "+A+" disse sobre "+B+" vai render"],seed);
   cap="Entrevista completa, sem corte e sem fugir de pergunta. Comenta o que tu achou! 🎤";
-  nar="Entrevista direto da arena, quebrada. Perguntaram pro "+A+
+  nar="Entrevista direto da arena, torcida. Perguntaram pro "+A+
    " sobre o "+B+", sobre a próxima luta e sobre o cinturão, e ele respondeu tudo, sem fugir de nada. Presta atenção nessa resposta, porque ela vai render a semana inteira.";
  }else if(ty==="corrida"){
   ti=tokPick([
    "Corrida das 5h: "+A+" antes do sol nascer 🌅",
-   "Enquanto a quebrada dorme, "+A+" corre",
+   "Enquanto a torcida dorme, "+A+" corre",
    "O fôlego de "+A+" nasce aqui: rua vazia, 5 da manhã"],seed);
   cap="Corrida cedo, rua vazia e cabeça no lugar. O fôlego da luta nasce aqui. 🌅";
   nar="Cinco da manhã, rua vazia, e o "+A+
@@ -26841,20 +27612,20 @@ function tokGen(au,ty,ctx,at){
   cap="Gravei minha reação vendo "+A+" × "+B+". Eu avisei que ia gritar. Comenta se tu reagiu igual! 📱";
   nar="Gente, olha a minha reação vendo o "+A+" contra o "+B+
    ". Eu tava quietinha no sofá, aí vem esse "+kl+
-   " e eu levantei gritando igual torcida na grade. Não tem como assistir luta da quebrada calmo, não tem.";
+   " e eu levantei gritando igual torcida na grade. Não tem como assistir luta do bairro calmo, não tem.";
  }else if(ty==="arquibancada"){
   ti=tokPick([
    "EU TAVA LÁ! "+A+" × "+B+" da arquibancada 👀",
    "Gravado da grade: o momento que a torcida explodiu",
    "Da arquibancada é outro jogo: "+A+" de pertinho"],seed);
-  cap="Filmei da arquibancada, no meio da torcida. O barulho que tu ouve é a quebrada inteira de pé. 📣";
+  cap="Filmei da arquibancada, no meio da torcida. O barulho que tu ouve é a torcida inteira de pé. 📣";
   nar="Isso aqui eu gravei da arquibancada, gente, no meio da torcida. Olha o "+A+
    " entrando, olha a rua inteira gritando. Na televisão é bonito, mas ao vivo, com a grade tremendo, é outra coisa. Quem tava lá sabe.";
  }else if(ty==="perdeu"){
   ti=tokPick([
    "PERDI A LUTA 😭 me conta como foi "+A+" × "+B+"?",
    "Trabalhando na hora da luta de novo… cadê o replay?",
-   "Não vi nada! A quebrada me atualiza nos comentários?"],seed);
+   "Não vi nada! A torcida me atualiza nos comentários?"],seed);
   cap="Não consegui assistir ao vivo, então juntei os melhores momentos que o povo postou. Me conta nos comentários o que eu perdi! 😴";
   nar="Gente, eu perdi a luta de novo, tava trabalhando. Acordei com todo mundo falando do "+A+
    " contra o "+B+", então juntei aqui os momentos que o povo postou. Olha esse "+kl+
@@ -26871,11 +27642,11 @@ function tokGen(au,ty,ctx,at){
  }else if(ty==="edit"){
   ti=tokPick([
    "EDIT: "+KL+" do "+A+" em câmera lenta 🎞️🔥",
-   A+" × "+B+" — o edit que a quebrada pediu",
+   A+" × "+B+" — o edit que a torcida pediu",
    "Montei os melhores momentos de "+A+" (assistam até o fim)"],seed);
   cap="Edit feito por fã, com replay em câmera lenta do golpe mais bonito. Salva e compartilha! 🎞️";
   nar="Montei esse edit com os melhores momentos do "+A+", gente. Olha esse "+kl+
-   " em câmera lenta, quadro a quadro, do jeito que ele merece ser visto. Isso aqui é arte da quebrada. Se bater muita curtida, eu faço a parte dois.";
+   " em câmera lenta, quadro a quadro, do jeito que ele merece ser visto. Isso aqui é arte do bairro. Se bater muita curtida, eu faço a parte dois.";
  }else if(ty==="opiniao"){
   ti=tokPick([
    "Minha opinião sincera sobre "+A+" × "+B+" 🗣️",
@@ -26889,11 +27660,11 @@ function tokGen(au,ty,ctx,at){
   var marca=ctx.brand||tokPick(TOK_BRANDS,seed+3);
   ti=tokPick([
    "PARCERIA FECHADA: "+A+" × "+B+" 🤝🔥",
-   A+" e "+B+" juntos! A quebrada venceu",
+   A+" e "+B+" juntos! A torcida venceu",
    "Anúncio oficial: "+A+" fechou parceria com "+B],seed);
   cap="Parceria fechada com apoio de "+marca+
    ". Vídeo junto, treino junto e a torcida dos dois lados unida. Comenta o que tu achou! 🤝";
-  nar="Anúncio oficial, quebrada. "+A+" e "+B+
+  nar="Anúncio oficial, torcida. "+A+" e "+B+
    " fecharam parceria, com apoio de "+marca+
    ". Dois nomes fortes andando juntos, treinando juntos e postando juntos. Quem ganha com isso é a torcida, que vai ver conteúdo dos dois lados. Comenta aí o que tu achou dessa dupla.";
  }else if(ty==="patrocinio"){
@@ -26903,13 +27674,13 @@ function tokGen(au,ty,ctx,at){
    A+" agora tem patrocínio de "+marca2+"!",
    "Quem treina merece apoio: "+marca2+" × "+A],seed);
   cap="Patrocínio fechado com "+marca2+
-   ". Logo no shorts, apoio no treino e compromisso com a quebrada. Obrigado a quem torce! 💰";
+   ". Logo no shorts, apoio no treino e compromisso com a torcida. Obrigado a quem torce! 💰";
   nar="Notícia boa, gente. "+marca2+" fechou patrocínio com "+A+
-   ". É apoio de verdade pra quem treina todo dia: logo no shorts, ajuda no camp e respeito pela quebrada. Quem acompanha desde o começo sabe o quanto isso significa. Comenta aí se a marca escolheu bem.";
+   ". É apoio de verdade pra quem treina todo dia: logo no shorts, ajuda no camp e respeito pela torcida. Quem acompanha desde o começo sabe o quanto isso significa. Comenta aí se a marca escolheu bem.";
  }else{ /* ranking */
-  ti="Ranking da quebrada atualizado 🏆 Quem tá no topo?";
-  cap="Os mais seguidos e mais temidos da quebrada, na ordem. Teu favorito tá onde? 👇";
-  nar="Ranking atualizado da quebrada, gente. Olha quem tá no topo, olha quem tá subindo rápido. E presta atenção, porque depois da próxima luta esse ranking pode virar de cabeça pra baixo.";
+  ti="Ranking do bairro atualizado 🏆 Quem tá no topo?";
+  cap="Os mais seguidos e mais temidos do bairro, na ordem. Teu favorito tá onde? 👇";
+  nar="Ranking atualizado do bairro, gente. Olha quem tá no topo, olha quem tá subindo rápido. E presta atenção, porque depois da próxima luta esse ranking pode virar de cabeça pra baixo.";
  }
  var fol=tokFol(au);
  var viral=.35+Math.random()*1.5+(ty==="corte"?.9:0)+(ty==="humor"?.5:0)+
@@ -26928,7 +27699,7 @@ function tokGen(au,ty,ctx,at){
  return v;
 }
 /* parcerias dos outros: lutador com lutador, lutador com criador,
-   sempre com marca da quebrada apoiando — dá pra ver quem fechou
+   sempre com marca do bairro apoiando — dá pra ver quem fechou
    com quem no perfil de cada um e no vídeo do anúncio. */
 function tokDealOf(id){
  var t=G.tok;if(!t||!Array.isArray(t.deals))return null;
@@ -26951,7 +27722,7 @@ function tokSeedDeals(now){
    at:now-3*86400000,pay:4200},
   {x:dan!=null?dan:3,y:"p1",brand:"Roupa de Treino Beco 7",
    at:now-2*86400000,pay:2600},
-  {x:bru!=null?bru:5,y:rui!=null?rui:2,brand:"Luvas Topo da Quebrada",
+  {x:bru!=null?bru:5,y:rui!=null?rui:2,brand:"Luvas Topo do Bairro",
    at:now-5*86400000,pay:3100}];
 }
 /* save antigo: o povo chega no RingueTok de uma vez — vídeos de
@@ -27309,10 +28080,10 @@ function tokPostMine(ty){
    parceria e o fundo do criador paga pelas visualizações dos
    teus vídeos. O número sobe no perfil com luta, vídeo e tempo. */
 var TOK_TIERS=[
- {min:0,name:"Começando na quebrada",bolsa:0,fundo:0,patro:0,parceria:0},
- {min:1000,name:"Conhecido na quebrada",bolsa:.05,fundo:2,patro:.15,parceria:3},
+ {min:0,name:"Começando na torcida",bolsa:0,fundo:0,patro:0,parceria:0},
+ {min:1000,name:"Conhecido na torcida",bolsa:.05,fundo:2,patro:.15,parceria:3},
  {min:10000,name:"Nome da rua",bolsa:.12,fundo:4,patro:.3,parceria:6},
- {min:50000,name:"Estrela da quebrada",bolsa:.22,fundo:7,patro:.5,parceria:10},
+ {min:50000,name:"Estrela do bairro",bolsa:.22,fundo:7,patro:.5,parceria:10},
  {min:100000,name:"Fenômeno do RingueTok",bolsa:.35,fundo:10,patro:.8,parceria:14},
  {min:250000,name:"Lenda viva",bolsa:.5,fundo:14,patro:1.2,parceria:18}];
 function tokMyFol(){
@@ -27322,7 +28093,7 @@ function tokMyFol(){
 function tokTier(){
  /* currentPrize chama isto na abertura, antes da tabela existir */
  if(typeof TOK_TIERS==="undefined"||!TOK_TIERS)
-  return {fol:0,atual:{min:0,name:"Começando na quebrada",bolsa:0,
+  return {fol:0,atual:{min:0,name:"Começando na torcida",bolsa:0,
    fundo:0,patro:0,parceria:0},prox:null,bolsaBonus:0,fundoRate:0,
    patroBonus:0,parceriaBonus:0};
  var fol=tokMyFol(),atual=TOK_TIERS[0],prox=null;
@@ -27358,7 +28129,7 @@ function tokTierHtml(){
    "<p class='tokDealWhy'>Próximo nível: <b>"+escHtml(tr.prox.name)+
    "</b> com "+tokFmt(tr.prox.min)+" seguidores ("+pct+"% do caminho). "+
    "Luta, posta vídeo e viraliza pra subir.</p>":
-   "<p class='tokDealWhy'>Nível máximo: a quebrada inteira te segue.</p>")+
+   "<p class='tokDealWhy'>Nível máximo: a torcida inteira te segue.</p>")+
   "</div>";
 }
 /* ===== parceria e patrocínio no RingueTok =====
@@ -27381,7 +28152,7 @@ function tokPartnerScore(id){
  else if(ratio>=.5)why.push("teu tamanho já chega perto do dele");
  else if(ratio>=.2)why.push("ele ainda é bem maior que tu no RingueTok");
  else why.push("ele é gigante perto de ti hoje — parceria tem que valer pros dois");
- if(G.fame>=50)why.push("tua fama na quebrada pesa a teu favor");
+ if(G.fame>=50)why.push("tua fama na torcida pesa a teu favor");
  if(G.champion)why.push("cinturão na cintura abre qualquer porta");
  if(G.sponsor)why.push("tu já tem patrocínio, isso passa confiança");
  var o=OPPONENTS[id];
@@ -27516,7 +28287,7 @@ function tokDealHtml(id){
   "<div class='tokChance'><i style='width:"+s.score+"%'></i></div>"+
   "<p class='tokDealWhy'>"+s.why.map(escHtml).join(" · ")+".</p>"+
   "<p class='tokDealWhy'>Fechando: vídeo junto na hora, marca da "+
-  "quebrada apoiando, grana de patrocínio e seguidor dos dois lados.</p>"+
+  "torcida apoiando, grana de patrocínio e seguidor dos dois lados.</p>"+
   "<div class='tokDealBtns'><button class='tokDealBtn' type='button' "+
   "data-tokpropose='"+id+"'"+(espera||meuDeal?" disabled":"")+">"+
   (meuDeal?"Tu já tem parceria com "+escHtml(tokName(tokPartnerOf("me"))):
@@ -27724,8 +28495,7 @@ function tokDraw2D(c,v,t){
   c.beginPath();c.moveTo(0,-70);c.lineTo(0,0);c.stroke();
   c.fillStyle="#8f1226";tokRR(c,-30,0,60,150,26);c.fill();
   c.fillStyle="#c21835";tokRR(c,-30,0,60,34,16);c.fill();
-  c.fillStyle="#fff";c.font="900 15px system-ui";c.textAlign="center";
-  c.fillText("QUEBRADA",0,82);c.restore();
+  c.fillStyle="#fff";c.font="900 11px system-ui";c.textAlign="center";c.fillText("RINGUE",0,76);c.fillText("DE LUTA",0,92);c.restore();
   var hit=tokFigure(c,138,402,1.3,1,cfgA,{t:t,punch:punch});
   if(punch>.82)tokBurst(c,238+Math.sin(t*3.2)*24,238,30,t);
   tokStamp(c,"REP "+(1+Math.floor(t*1.6)%30),92,168,-.06,"#37e08b",.8);
@@ -27767,7 +28537,7 @@ function tokDraw2D(c,v,t){
   c.strokeStyle="rgba(255,255,255,.25)";c.lineWidth=3;
   tokRR(c,16,64,328,300,14);c.stroke();
   c.fillStyle="#fff";c.font="900 22px system-ui";c.textAlign="center";
-  c.fillText(ty==="ranking"?"🏆 RANKING DA QUEBRADA":"📊 ANÁLISE DA LUTA",180,104);
+  c.fillText(ty==="ranking"?"🏆 RANKING DO RINGUE":"📊 ANÁLISE DA LUTA",180,104);
   if(ty==="ranking"){
    var ids=["me"].concat(OPPONENTS.map(function(o,i){return i;}))
     .sort(function(x,y){return tokFol(y)-tokFol(x);}).slice(0,5);
@@ -28022,7 +28792,7 @@ function tokCfg3D(id){
  var per=tokPerson(id);
  if(per)return {gender:per.female?"f":"m",skin:per.skin,hair:per.hair,
   hairStyle:per.female?"bun":"fade",beard:"none",tattoo:"none",build:.96,
-  shorts:per.shorts,gloves:per.gloves,word:"QUEBRADA",noGloves:true,
+  shorts:per.shorts,gloves:per.gloves,word:"RINGUE",noGloves:true,
   shirt:per.shorts};
  var o=OPPONENTS[id]||OPPONENTS[0];
  return Object.assign({},o,{word:o.name.toUpperCase()});
@@ -28082,7 +28852,7 @@ function tok3DInit(){
   var crowd=new THREE.Points(crowdGeo,new THREE.PointsMaterial({
    size:.085,vertexColors:true,transparent:true,opacity:.85}));
   scene.add(crowd);TOK3D.crowd=crowd;
-  /* octógono com a marca da quebrada no chão */
+  /* octógono com a marca do bairro no chão */
   var flCv=document.createElement("canvas");flCv.width=512;flCv.height=512;
   var fl=flCv.getContext("2d");
   fl.fillStyle="#2b2f4a";fl.fillRect(0,0,512,512);
@@ -28092,7 +28862,7 @@ function tok3DInit(){
   fl.beginPath();fl.arc(256,256,232,0,7);fl.stroke();
   fl.fillStyle="rgba(255,210,62,.92)";
   fl.font="900 40px system-ui,sans-serif";fl.textAlign="center";
-  fl.fillText("RINGUE",256,238);fl.fillText("DA QUEBRADA",256,286);
+  fl.fillText("RINGUE",256,238);fl.fillText("DE LUTA",256,286);
   var floor=new THREE.Mesh(
    new THREE.CylinderGeometry(3.25,3.35,.16,8),
    new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(flCv),
@@ -28197,8 +28967,7 @@ function tok3DBoard(v){
  if(v.ty==="cinturao"){
   c.font="900 54px system-ui,sans-serif";
   c.fillText("🏆",256,105);
-  c.fillStyle="#ffd23e";c.font="900 42px system-ui,sans-serif";
-  c.fillText("CINTURÃO DA QUEBRADA",256,175);
+  c.fillStyle="#ffd23e";c.font="900 38px system-ui,sans-serif";c.fillText("CINTURÃO DO RINGUE",256,175);
   c.fillStyle="#fff";c.font="900 32px system-ui,sans-serif";
   c.fillText(tokName(v.a!=null?v.a:v.au).toUpperCase(),256,238);
   c.fillStyle="#cfc9f2";c.font="800 24px system-ui,sans-serif";
@@ -28207,12 +28976,12 @@ function tok3DBoard(v){
   c.font="900 34px system-ui,sans-serif";
   c.fillText(v.ty==="parceria"?"🤝 PARCERIA FECHADA":"💰 PATROCÍNIO",256,74);
   c.fillStyle="#ffd23e";c.font="900 40px system-ui,sans-serif";
-  tokWrap(c,(v.brand||"QUEBRADA").toUpperCase(),256,150,460,44,2);
+  tokWrap(c,(v.brand||"RINGUE DE LUTA").toUpperCase(),256,150,460,44,2);
   c.fillStyle="#cfc9f2";c.font="800 25px system-ui,sans-serif";
   c.fillText("apoia "+tokName(v.a!=null?v.a:v.au),256,252);
  }else if(v.ty==="ranking"){
   c.font="900 34px system-ui,sans-serif";
-  c.fillText("🏆 RANKING DA QUEBRADA",256,58);
+  c.fillText("🏆 RANKING DO RINGUE",256,58);
   var ids=["me"].concat(OPPONENTS.map(function(o,i){return i;}))
    .sort(function(x,y){return tokFol(y)-tokFol(x);}).slice(0,4);
   var max=tokFol(ids[0])||1;
@@ -28578,7 +29347,7 @@ function tokCard(v){
      "</div></div></div>";
    }).join("")+"</div>"+
    "<div class='tokCommentRow'><input type='text' maxlength='140' "+
-   "placeholder='Comenta aí, quebrada…' data-tokinput='"+v.id+"'>"+
+   "placeholder='Comenta aí, torcida…' data-tokinput='"+v.id+"'>"+
    "<button type='button' data-toksend='"+v.id+"'>Enviar</button></div>";
  }
  return html+"</article>";
@@ -28671,7 +29440,7 @@ var TOK_STUDIO=[
   hint:"Chama quem tu quiser. Se ele aceitar, o povo fica sabendo.",
   ideas:["X1 comigo, sem correr. Marca o dia que eu apareço.",
    "Tu fala muito. Quero ver falar com a grade fechada.",
-   "Vem pro X1 que eu te mostro quem manda na quebrada."]},
+   "Vem pro X1 que eu te mostro quem manda na torcida."]},
  {id:"falar",ty:"fala",label:"🗣️ Falar de alguém",target:true,
   hint:"Fala o que tu pensa dele. Ele vai responder nos comentários.",
   ideas:["Esse aí é ruim demais, não aguenta dois rounds comigo.",
@@ -28680,7 +29449,7 @@ var TOK_STUDIO=[
  {id:"parceria",ty:"parceria",label:"🤝 Anunciar parceria",target:false,
   hint:"Anuncia tua parceria ou patrocínio do teu jeito.",
   ideas:["Fechamos! Agora é nós dois e a marca junto.",
-   "Parceria nova na quebrada, segura que vem coisa boa.",
+   "Parceria nova na torcida, segura que vem coisa boa.",
    "Quem acredita no trabalho aparece. Obrigado pela confiança."]},
  {id:"treino",ty:"treino",label:"🏋️ Meu treino",target:false,
   hint:"Mostra o treino e fala como tá a preparação.",
@@ -28688,9 +29457,9 @@ var TOK_STUDIO=[
    "Saco pesado, mão leve. Tamo chegando.",
    "Quem quer cinturão acorda cedo."]},
  {id:"livre",ty:"fala",label:"🎙️ Falar livre pra câmera",target:false,
-  hint:"Fala qualquer coisa pra quebrada. O vídeo é teu.",
+  hint:"Fala qualquer coisa pra torcida. O vídeo é teu.",
   ideas:["Passando pra falar com vocês que me seguem.",
-   "A quebrada vai me ver no topo, anota aí.",
+   "A torcida vai me ver no topo, anota aí.",
    "Hoje eu acordei com vontade de lutar com todo mundo."]}
 ];
 function tokStudioState(){
@@ -28759,7 +29528,7 @@ function tokStudioPost(){
   k.id==="falar"?"Recado pra "+alvoNome+" 🗣️":
   k.id==="reagir"?"Reagindo à luta com "+alvoNome+" 🎧":
   k.id==="parceria"?"Parceria anunciada 🤝":
-  k.id==="treino"?"Meu treino de hoje 🏋️":"Falando pra quebrada 🎙️";
+  k.id==="treino"?"Meu treino de hoje 🏋️":"Falando pra torcida 🎙️";
  var v=tokGen("me",ty,{a:"me",b:b,kind:kind,brand:brand,
   tag:k.target?[st.target]:(parceiro!=null&&k.id==="parceria"?[parceiro]:null),
   custom:{ti:ti,cap:text,nar:text}});
@@ -28795,7 +29564,7 @@ function tokAccountsHtml(){
   return (tokName(id)+" "+tokNick(id)+" "+tokHandle(id)+" "+
    (tokPerson(id)?tokPerson(id).roleTxt:"")).toLowerCase().indexOf(q)>=0;});
  var html="<button class='pBack' type='button' data-tokback>‹ RingueTok</button>"+
-  "<div class='pAppTitle'>👥 Contas da quebrada</div>"+
+  "<div class='pAppTitle'>👥 Contas do bairro</div>"+
   "<p class='chatHint'>Lutador, <b>fã, hater, seguidor</b>, quem viu ao vivo "+
   "e quem perdeu a luta: entra na conta de cada um, vê os <b>seguidores "+
   "subindo</b>, os vídeos, as <b>parcerias</b> e segue quem tu quiser.</p>"+
@@ -28825,7 +29594,7 @@ function renderTok(){
  var unseen=t.unseen||0;
  var html="<div class='tokHead'><div class='tokBrand'>"+
   "<span class='tokLogo'>"+TOK_ICON_SVG+"</span><div><b>RingueTok</b>"+
-  "<small>o TikTok da luta · lutador, fã, hater e a quebrada inteira</small></div></div>"+
+  "<small>o TikTok da luta · lutador, fã, hater e a torcida inteira</small></div></div>"+
   "<button class='tokMeBtn' type='button' data-tokprofile='me'>"+
   tokAvatar("me",40)+"<small>Minha conta<br><b>"+tokFmt(tokFol("me"))+
   "</b> seguidores</small></button></div>"+tokOfferHtml();
@@ -29104,7 +29873,7 @@ function tokSmartReply(text,v,quem){
    "Pior lutador? Fala isso olhando pra mim na grade, não de longe nos comentários. 😤",
    "Tu me chamou pra isso? Guarda esse comentário: quando a gente se encontrar, eu cobro.",
    "Falar de mim é fácil. Difícil é sustentar na minha frente com a grade fechada.",
-   "Anotado, "+(G.fighterName||"quebrada")+". Respeito se conquista lutando — e eu vou te mostrar."]);
+   "Anotado, "+(G.fighterName||"campeão")+". Respeito se conquista lutando — e eu vou te mostrar."]);
  }
  if(alvo!=null&&/x1|aceita|vem pra|desafio|te pegar|socar|apanhar/.test(t)){
   return pick([
@@ -29125,13 +29894,13 @@ function tokSmartReply(text,v,quem){
    "Printado! Agora quero ver essa luta acontecer de verdade"]);
   return pick([
    "Rapaz, o comentário virou desafio oficial agora 👀",
-   "Isso aí vai render… a quebrada inteira viu, hein"]);
+   "Isso aí vai render… a torcida inteira viu, hein"]);
  }
  if(/obrigad|valeu|brigad|tmj|tamo junto/.test(t)){
   if(autor)return pick([
-   "Tamo junto, quebrada! É por vocês que eu treino todo dia. 🙏",
+   "Tamo junto, torcida! É por vocês que eu treino todo dia. 🙏",
    "Eu que agradeço a torcida. Próximo vídeo vem ainda melhor."]);
-  return pick(["Tamo junto! A quebrada é família 🙏",
+  return pick(["Tamo junto! A torcida é família 🙏",
    "É nós! Quem torce junto, comemora junto"]);
  }
  if(/parceria|patrocin|patrocínio|fechar comigo|trabalhar junto/.test(t)){
@@ -29149,7 +29918,7 @@ function tokSmartReply(text,v,quem){
   if(hater)return pick(["Na revanche a história muda, anota aí 😤"]);
   return pick([
    "Revanche de "+A+" × "+B+" eu assisto de pé na grade 🔥",
-   "Essa revanche tem que acontecer, a quebrada inteira quer"]);
+   "Essa revanche tem que acontecer, a torcida inteira quer"]);
  }
  if(/quando|que dia|que horas|próxima luta|proxima luta|vai lutar/.test(t)){
   if(autor)return pick([
@@ -29178,18 +29947,18 @@ function tokSmartReply(text,v,quem){
  if(/gostei|muito bom|top demais|brabo|incrível|incrivel|melhor vídeo|melhor video|nota 10|perfeito|amei|curti demais/.test(t)){
   if(autor)return pick([
    "Valeu demais! Comentário assim me faz treinar ainda mais pesado. 🔥",
-   "Obrigado, quebrada! O próximo vídeo vai ser ainda melhor, anota."]);
+   "Obrigado, torcida! O próximo vídeo vai ser ainda melhor, anota."]);
   return pick([
    "Gostei também! Esse vídeo merece viralizar 🔥",
    "Nota 10 mesmo, assisti umas três vezes já"]);
  }
  if(/kkkk|kkk|haha|rsrs|engraçado|engracado|ri muito/.test(t)){
   return pick(["KKKKK eu também ri alto aqui 😂😂",
-   "Esse momento é meme eterno da quebrada 😂"]);
+   "Esse momento é meme eterno do bairro 😂"]);
  }
  if(/^\s*(oi|olá|ola|salve|e aí|e ai|fala aí|fala ai)\b/.test(t)){
-  if(autor)return pick(["Salve, quebrada! Chegou na hora certa, fica aí que vem vídeo novo. 🔥"]);
-  return pick(["Salve! Chegou no melhor perfil da quebrada 🔥",
+  if(autor)return pick(["Salve, torcida! Chegou na hora certa, fica aí que vem vídeo novo. 🔥"]);
+  return pick(["Salve! Chegou no melhor perfil do bairro 🔥",
    "E aí! Já segue a conta que aqui só tem vídeo bom"]);
  }
  if(/\?/.test(t)){
@@ -29207,7 +29976,7 @@ function tokSmartReply(text,v,quem){
  }
  if(/cinturão|cinturao|campeão|campeao|título|titulo/.test(t)){
   if(autor)return pick([
-   "O cinturão fica na quebrada. Quem quiser, que venha buscar na grade. 🏆"]);
+   "O cinturão fica na torcida. Quem quiser, que venha buscar na grade. 🏆"]);
   return pick(["Cinturão merecido demais 🏆 quem desafia agora?"]);
  }
  /* padrão: responde citando o assunto que a pessoa trouxe */
@@ -29215,13 +29984,13 @@ function tokSmartReply(text,v,quem){
   alvo!=null?
    "Tu me chamou, eu li. Se é desafio, marca a luta; se é respeito, tamo junto. 🔥":
    "Li teu comentário sobre \""+trecho+"\" — valeu por acompanhar de verdade. 🔥",
-  "Boa, quebrada. Continua comentando que eu leio tudo por aqui."]);
+  "Boa, torcida. Continua comentando que eu leio tudo por aqui."]);
  if(hater)return pick([
   "Concordo com metade disso aí que tu falou 😤",
   "Fala mais, quero ver sustentar essa opinião"]);
  return pick([
   "Isso aí que tu falou, \""+trecho+"\", eu concordo demais 🔥",
-  "Falou tudo! A quebrada pensa igualzinho",
+  "Falou tudo! A torcida pensa igualzinho",
   "Boa! Comentário de quem entende de luta"]);
 }
 function tokSendComment(id){
@@ -29647,7 +30416,7 @@ function rivalReplyFor(o,text,thread,oppId){
     "Hm. Desde que "+lastTxt+", eu só penso em uma coisa: revanche.",
     "Fala aí. Mas já aviso: meu assunto favorito agora é te enfrentar de novo.",
     "Li. Tô focad"+a+" no treino — perder pra ti me deixou assim.",
-    "A quebrada ainda fala da nossa luta. "+scoreTxt+" pra ti. Eu quero mudar esse placar.",
+    "A torcida ainda fala da nossa luta. "+scoreTxt+" pra ti. Eu quero mudar esse placar.",
     coach+" mandou eu largar o celular e voltar pro saco. A revanche não se ganha digitando.",
     rel.fresh?"Ainda tô sentindo aquela luta no corpo. Mas já tô de pé, e já quero a próxima.":
      "Aquela derrota ficou pra trás no calendário, não na minha cabeça."]);
@@ -29659,7 +30428,7 @@ function rivalReplyFor(o,text,thread,oppId){
     "Provocando quem te venceu? Coragem tu tem. Juízo, nem tanto.",
     lastTxt.charAt(0).toUpperCase()+lastTxt.slice(1)+", "+parceiro+". Quer que eu repita ou tu lembra?",
     scoreTxt.charAt(0).toUpperCase()+scoreTxt.slice(1)+" na série. Fala menos e treina mais.",
-    "Tu perdeu pra mim e veio zoar no celular? A quebrada tá rindo de ti, não comigo.",
+    "Tu perdeu pra mim e veio zoar no celular? A torcida tá rindo de ti, não comigo.",
     rel.kind==="ko"?"Apagou naquela noite e acordou falante, é? Cuidado pra não apagar de novo.":
      rel.kind==="dec"&&rel.close?"Foi por um fio, eu sei. Mas fio também conta — quem levou fui eu.":
      "Levei nos pontos, limpo. Não tem o que discutir.",
@@ -29721,7 +30490,7 @@ function rivalReplyFor(o,text,thread,oppId){
     "Hm. "+scoreTxt.charAt(0).toUpperCase()+scoreTxt.slice(1)+" na nossa série. Precisa de mais alguma coisa?",
     "Fala aí. Mas se for revanche, assina o contrato — conversa não muda placar.",
     "Tô focad"+a+" no próximo da chave. Tu já foi, "+parceiro+".",
-    "A quebrada lembra da nossa luta. Eu também: "+lastTxt+".",
+    "A torcida lembra da nossa luta. Eu também: "+lastTxt+".",
     coach+" mandou eu não gastar tempo no celular. Até a revanche, se tu assinar."]);
   }
  }else if(st==="empate"){
@@ -29798,7 +30567,7 @@ function rivalReplyFor(o,text,thread,oppId){
    add([
     "Hm. A "+onde+" tá chegando e eu tô focad"+a+". Guarda o resto pra encarada.",
     "Cada mensagem tua me lembra por que eu quero vencer essa "+onde+".",
-    "A quebrada inteira vai assistir a gente de novo. Não faz feio, hein.",
+    "A torcida inteira vai assistir a gente de novo. Não faz feio, hein.",
     "Se eu fosse tu, gastava esse tempo estudando meu "+sig+". Tu já sentiu ele uma vez."]);
   }
  }else if(st==="marcada"){
@@ -29847,7 +30616,7 @@ function rivalReplyFor(o,text,thread,oppId){
     "Tu tem postura de lutador"+(isFemaleFighter()?"a":"")+" de verdade. Por isso mesmo vou dar meu melhor contra ti.",
     coach+" falou bem de ti, sabia? Não decepciona na luta.",
     champ?"Poucos chegam até mim com respeito. Tu chegou. Agora prova que merece estar aqui.":
-     "Que a quebrada inteira veja uma luta de verdade, então."]);
+     "Que a torcida inteira veja uma luta de verdade, então."]);
   }else if(tone.topic==="revanche"){
    add([
     "Revanche? A gente nem lutou a primeira ainda, "+parceiro+". Sobrevive a essa primeiro.",
@@ -29870,9 +30639,9 @@ function rivalReplyFor(o,text,thread,oppId){
     "Se tu tá lutando por grana, já entrou perdendo. Eu entro pra vencer."]);
   }else if(tone.topic==="quebrada"){
    add([
-    "A quebrada torce pra quem luta de verdade. Na noite da luta, ela escolhe.",
+    "A torcida torce pra quem luta de verdade. Na noite da luta, ela escolhe.",
     "Minha família vai estar lá. A tua também. Por isso eu não posso perder.",
-    "Respeito a quebrada tanto quanto tu. Mas lá dentro é só eu e tu."]);
+    "Respeito a torcida tanto quanto tu. Mas lá dentro é só eu e tu."]);
   }else if(tone.topic==="golpe"){
    add([
     "Estudou meu "+sig+"? Estudar e aguentar são duas coisas bem diferentes.",
@@ -29902,7 +30671,7 @@ function rivalReplyFor(o,text,thread,oppId){
     champ?artCap(o)+" "+adjW(o,"rei")+" não responde plebeu por muito tempo. Te vejo na grade.":
      "Guarda o resto pra encarada. Lá eu respondo com o olho.",
     "Se eu fosse tu, gastava esse tempo estudando meu "+sig+". Vai precisar.",
-    "A quebrada inteira vai assistir a gente. Não faz feio, hein.",
+    "A torcida inteira vai assistir a gente. Não faz feio, hein.",
     calm?"Calma. Respira. A luta chega pra todo mundo.":
      "Tô contando os dias. E tu, tá contando os golpes que vai tomar?"]);
   }
@@ -29946,7 +30715,7 @@ function rivalReplyFor(o,text,thread,oppId){
     "Fala. Boa sorte na tua chave — se cruzar a minha, a sorte acaba."]);
   }else{
    add([
-    "Hm. A gente nunca lutou, mas a quebrada fala de ti. Um dia a chave cruza.",
+    "Hm. A gente nunca lutou, mas a torcida fala de ti. Um dia a chave cruza.",
     "Fala aí. Meu foco é meu próximo da chave — tu ainda não é ele.",
     o.quote?o.quote.replace(/[“”]/g,""):"Guarda o resto pra quando tiver luta marcada entre a gente.",
     "Se eu fosse tu, estudava meu "+sig+" desde já. Um dia tu pode precisar."]);
@@ -29972,14 +30741,14 @@ function rivalReplyFor(o,text,thread,oppId){
    perdeu:["Meu nome não fica manchado assim. Revanche é questão de honra."],
    venceu:["Quem manda aqui sou eu. Tu já aprendeu isso uma vez."],
    empate:["Empate não combina com meu nome. Eu resolvo na revanche."],
-   reencontro:["Dessa vez eu te venço na frente da quebrada inteira."],
+   reencontro:["Dessa vez eu te venço na frente do bairro inteiro."],
    marcada:["Tu ousou me desafiar. Vai pagar na grade, na frente de todo mundo."],
    nunca:["Reconhece quem manda na chave. Um dia tu aprende de perto."]},
   respeitador:{
    perdeu:["Perdi pra ti e reconheço. Mas respeito não é desistência: eu volto."],
    venceu:["Venci, mas respeito quem volta pra tentar de novo. Volta forte."],
    empate:["Empate com respeito dos dois lados. A revanche decide com honra."],
-   reencontro:["Que seja outra luta limpa, do jeito que a quebrada merece."],
+   reencontro:["Que seja outra luta limpa, do jeito que a torcida merece."],
    marcada:["Que seja uma luta limpa, sem desculpa depois."],
    nunca:["Respeito todo mundo da chave. Se lutarmos, que seja limpo."]}};
  if(Math.random()<.45)add(temperLines[temper][st]);
@@ -30068,7 +30837,7 @@ window.__rdqChatTest=function(){
  G.rivalBook=save.book;G.contract=save.contract;G.fightSeq=save.seq;G.postFight=save.pf;
  return out;
 };
-/* equipe e quebrada respondem com a cara deles; o Mestre dá a dica da luta */
+/* equipe e torcida respondem com a cara deles; o Mestre dá a dica da luta */
 function contactReply(c,text,thread){
  if(c.kind==="opp")return rivalReplyFor(OPPONENTS[c.oppId],text,thread,c.oppId);
  var low=text.toLowerCase(),o=phoneOpp();
@@ -30093,7 +30862,7 @@ function contactReply(c,text,thread){
     "Plano simples: jab pra medir, perna pra pontuar, e só troca força quando "+pron(o)+" errar. Fôlego é munição, não gasta à toa."]);
   if(/trein/.test(low))return pick([
    "Isso aí. Treino de hoje é vitória de amanhã. Não exagera no fôlego.",
-   "Vi teu treino. A mão tá mais rápida. Continua assim que a quebrada acredita.",
+   "Vi teu treino. A mão tá mais rápida. Continua assim que a torcida acredita.",
    "Treina, mas dorme também. Lutador cansado apanha acordado e dormindo.",
    "Orgulho do teu treino. Agora guarda alta até no sonho, ouviu?"]);
   if(/medo|nervos|ansios/.test(low))return pick([
@@ -30123,7 +30892,7 @@ function contactReply(c,text,thread){
    "Vou torcer da janela, meu "+adjW(meG(),"filho")+". E come direito antes, ouviu? 🙏",
    "Já separei a cadeira e o terço. A rua inteira vai assistir contigo no coração.",
    "Torço, grito e ainda faço bolo se vencer. Se perder, faço bolo do mesmo jeito."]);
-  return pick(["A quebrada tá falando de ti na padaria, viu? Só orgulho.",
+  return pick(["A torcida tá falando de ti na padaria, viu? Só orgulho.",
    "Vi tu treinando cedinho. Essa rua ainda vai ter "+art(meG())+" "+adjW(meG(),"campeão")+", anota aí.",
    "Passa aqui em casa que tem comida de verdade. Lutador não vive só de treino.",
    "Teu nome já virou assunto na feira. Não deixa a fama subir pra cabeça, ouviu?"]);}
@@ -30133,7 +30902,7 @@ function contactReply(c,text,thread){
    "Vou fechar o mercadinho mais cedo pra assistir. Não decepciona o Tonho!",
    "A molecada já encomendou pipoca pra tua luta. Pressão boa, né?"]);
   return pick(["Passa aqui no mercadinho que tem desconto pro lutador da rua.",
-   "A molecada só fala da tua luta. Não decepciona a quebrada, hein!",
+   "A molecada só fala da tua luta. Não decepciona a torcida, hein!",
    "Chegou laranja nova, docinha. Combustível de "+adjW(meG(),"campeão")+".",
    "Se vencer a próxima, tua foto vai pra parede do mercadinho. Do lado do calendário."]);}
  return "Te vejo na luta!";
@@ -30141,7 +30910,7 @@ function contactReply(c,text,thread){
 function sendChat(text){
  text=(text||"").trim();if(!text)return;
  var _cleanChat=cleanWords(text);
- if(_cleanChat!==text)showCoachHint("Sem palavra feia aqui — fala forte sem xingar que a quebrada respeita mais.",2.6);
+ if(_cleanChat!==text)showCoachHint("Sem palavra feia aqui — fala forte sem xingar que a torcida respeita mais.",2.6);
  text=_cleanChat;
  audio();phoneEnsure();
  var c=phoneSelContact(),thread=phoneThread(c.id);
@@ -30203,7 +30972,7 @@ function renderPhonePost(){
   "<button class='postBtn' type='button' id='freeCamBtn'><b>📷 Câmera livre</b><small>Igual vida real: arrasta pra mover a câmera onde quiser, aproxima, tira a foto e escolhe como postar.</small></button>"+
   "<button class='postBtn' type='button' data-post='foto'"+(used?" disabled":"")+"><b>📸 Foto do treino na academia</b><small>Flash, suor e saco de pancada. Fama +4 a +8 (pode viralizar), respeito +1.</small></button>"+
   "<button class='postBtn' type='button' data-post='provocar'"+(used?" disabled":"")+"><b>😤 Postar provocando "+art(o)+" "+escHtml(o.name)+"</b><small>“Vou ficar mais famoso que tu.” Fama +6 a +10, respeito −2. "+pronCap(o)+" vê, responde e o humor "+poss(o)+" muda pelo temperamento.</small></button>"+
-  "<button class='postBtn' type='button' data-post='quebrada'"+(used?" disabled":"")+"><b>❤️ Agradecer a quebrada</b><small>Foto com a molecada da academia. Respeito +4, fama +3.</small></button>"+
+  "<button class='postBtn' type='button' data-post='quebrada'"+(used?" disabled":"")+"><b>❤️ Agradecer a torcida</b><small>Foto com a molecada da academia. Respeito +4, fama +3.</small></button>"+
   "<div id='postResult' style='margin-top:10px;color:#ffe9a8;font-weight:800;font-size:13.5px;line-height:1.5'></div>";
  Array.prototype.forEach.call(box.querySelectorAll("[data-post]"),function(b){
   b.addEventListener("click",function(){doPost(b.getAttribute("data-post"));});
@@ -30279,7 +31048,7 @@ function startFreeCam(){
    "style='width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #4a4680;"+
    "background:#100f28;color:#fff;font-weight:700;margin-bottom:10px'>"+
    "<button class='postBtn' type='button' data-fcpost='provocar'><b>😤 Postar provocando</b><small>O rival vê e responde no post.</small></button>"+
-   "<button class='postBtn' type='button' data-fcpost='quebrada'><b>❤️ Agradecendo a quebrada</b><small>Respeito sobe.</small></button>"+
+   "<button class='postBtn' type='button' data-fcpost='quebrada'><b>❤️ Agradecendo a torcida</b><small>Respeito sobe.</small></button>"+
    "<button class='postBtn' type='button' data-fcpost='academia'><b>🥊 Foto da academia</b><small>Treino e rotina de campeão.</small></button>"+
    "<button class='ghostBtn' type='button' id='freeCamDiscard' style='margin-top:8px'>Descartar foto</button></div>";
   document.body.appendChild(sheet);
@@ -30290,17 +31059,17 @@ function startFreeCam(){
     var cap=cleanWords(($("freeCamCaption").value||"").trim());
     var o=phoneOpp();
     var text=cap||(kind==="provocar"?"😤 "+o.name+", olha bem essa foto. É assim que eu tô chegando.":
-     kind==="quebrada"?"❤️ Essa é pra quebrada inteira. Obrigado por acreditarem em mim!":
-     "🥊 Academia da Quebrada. Suor todo dia até o cinturão.");
+     kind==="quebrada"?"❤️ Essa é pra torcida inteira. Obrigado por acreditarem em mim!":
+     "🥊 Academia do Bairro. Suor todo dia até o cinturão.");
     if(kind==="provocar"){G.fame+=5;G.respect=clamp(G.respect-2,0,100);}
     else if(kind==="quebrada"){G.fame+=3;G.respect=clamp(G.respect+4,0,100);}
     else G.fame+=4;
     G.posts++;
-    feedAdd({who:(G.fighterName||"Cria da Quebrada"),me:true,
+    feedAdd({who:(G.fighterName||"Cria do Ringue"),me:true,
      text:"📸 "+text,poster:"FOTO · "+framing.toUpperCase(),
      comments:feedComments(kind==="academia"?"foto":kind,o.name,phoneOppId())});
     sheet.remove();saveGame();updateChips();
-    showCoachHint("📸 <b>Foto postada!</b> A quebrada já tá comentando — responde lá no Feed.",3.2);
+    showCoachHint("📸 <b>Foto postada!</b> A torcida já tá comentando — responde lá no Feed.",3.2);
     sfx("cash");refreshGymControls();
    });});
  });
@@ -30314,7 +31083,7 @@ function doPost(kind){
  if(kind==="foto"){
   var viral=Math.random()<.2,gain=viral?12:4+((Math.random()*5)|0);
   G.fame+=gain;G.respect=clamp(G.respect+1,0,100);
-  msg=(viral?"🔥 VIRALIZOU! ":"📸 Postado! ")+"Foto do treino rendeu <b>+"+gain+" de fama</b> e +1 de respeito. A quebrada comentou em peso.";
+  msg=(viral?"🔥 VIRALIZOU! ":"📸 Postado! ")+"Foto do treino rendeu <b>+"+gain+" de fama</b> e +1 de respeito. A torcida comentou em peso.";
  }else if(kind==="quebrada"){
   G.fame+=3;G.respect=clamp(G.respect+4,0,100);
   msg="❤️ Postado! A molecada da academia na foto: <b>+4 de respeito</b>, +3 de fama. Torcida garantida.";
@@ -30334,7 +31103,7 @@ function doPost(kind){
   _thread.log=_thread.log.slice(-30);phoneSyncMirror();
  }
  var feedText=kind==="foto"?"📸 Treino de hoje na academia. Sem atalho: é suor todo dia até o cinturão.":
-  kind==="quebrada"?"❤️ Essa caminhada é da quebrada inteira. Obrigado por acreditarem em mim!":
+  kind==="quebrada"?"❤️ Essa caminhada é do bairro inteiro. Obrigado por acreditarem em mim!":
   "😤 "+o.name+", pode treinar o quanto quiser: na nossa luta quem fica famoso sou eu.";
  /* foto DE VERDADE no post: captura a cena 3D agora (reduzida pra
     não pesar no save) e a foto aparece no cartão do feed */
@@ -30351,7 +31120,7 @@ function doPost(kind){
    if(fotoPost.length>140000)fotoPost="";
   }catch(e){fotoPost="";}
  }
- feedAdd({who:(G.fighterName||"Cria da Quebrada"),me:true,text:feedText,poster:"",
+ feedAdd({who:(G.fighterName||"Cria do Ringue"),me:true,text:feedText,poster:"",
   img:fotoPost,comments:feedComments(kind,o.name,phoneOppId())});
  G.postKey=postKeyFor();G.posts++;
  saveGame();updateChips();renderMenu();renderPhone();
@@ -30556,7 +31325,7 @@ function ghostReady(){return G.ghost.atk>=10;}
 function ghostSnapshot(){ /* meu fantasma, formato interno normalizado */
  var g=G.ghost,L=G.look||{},k={};
  GHOST_KINDS.forEach(function(kind){k[kind]=g.k[kind]||0;});
- return {name:(G.fighterName||"Cria da Quebrada").slice(0,28),
+ return {name:(G.fighterName||"Cria do Ringue").slice(0,28),
   wins:G.wins,losses:G.losses,fame:G.fame,
   levels:{forca:G.levels.forca,pernas:G.levels.pernas,guarda:G.levels.guarda,folego:G.levels.folego},
   look:{gender:L.gender==="f"?"f":"m",
@@ -30583,7 +31352,7 @@ function ghostUnpack(o){ /* valida tudo que veio do link: nada entra cru */
  var k={},sum=0;
  GHOST_KINDS.forEach(function(kind,i){
   k[kind]=clamp(Math.round(+(Array.isArray(gg.k)?gg.k[i]:0)||0),0,100000);sum+=k[kind];});
- var name=String(o.n||"Cria da Quebrada").replace(/[<>&"']/g,"").trim().slice(0,28)||"Cria da Quebrada";
+ var name=String(o.n||"Cria do Ringue").replace(/[<>&"']/g,"").trim().slice(0,28)||"Cria do Ringue";
  return {name:name,
   wins:clamp(Math.round(+o.w||0),0,9999),losses:clamp(Math.round(+o.l||0),0,9999),
   fame:clamp(Math.round(+o.f||0),0,99999),
@@ -30626,7 +31395,7 @@ function ghostStyle(p){
   desc="Bate, sai girando e pontua de longe. Encurralar é o caminho.";}
  else if(block>=.38&&aggro<.62){label="Contra-atacador frio";
   desc="Guarda fechada, espera o erro e cobra no contra-ataque.";}
- else if(kickShare>=.45){label="Chutador da quebrada";
+ else if(kickShare>=.45){label="Chutador do bairro";
   desc="Vive de chute: perna, cabeça e joelhada de perto.";}
  else if(favShare>=.38){label="Especialista de "+ATTACKS[fav].label.toLowerCase();
   desc="Um golpe manda no jogo dele: "+ATTACKS[fav].label.toLowerCase()+" em "+
@@ -30704,8 +31473,35 @@ function applyGhostVisual(){
    if(mat.emissive)mat.emissive.setHex(0x14324d);
   });});}catch(e){}
 }
+function ghostWarn(msg){ /* aviso por cima de tudo, inclusive celular/fantasma */
+ var t=$("ghostWarnToast");
+ if(!t){t=document.createElement("div");t.id="ghostWarnToast";
+  t.setAttribute("role","status");
+  t.style.cssText="position:fixed;left:50%;top:18px;transform:translateX(-50%);"+
+   "z-index:999;max-width:min(520px,calc(100% - 24px));box-sizing:border-box;"+
+   "background:rgba(8,8,24,.94);border:1px solid rgba(125,216,255,.65);"+
+   "border-radius:14px;padding:10px 16px;font-weight:800;font-size:14px;"+
+   "line-height:1.4;color:#dff4ff;text-align:center;pointer-events:none";
+  document.body.appendChild(t);}
+ t.textContent=msg;t.style.display="block";
+ clearTimeout(t._hideT);
+ t._hideT=setTimeout(function(){t.style.display="none";},4500);
+}
 function startGhostFight(profile,own){
  if(G.phase==="fighting"||G.phase==="entrance"||G.phase==="intro")return;
+ /* sem dados do fantasma, NÃO troca de tela: avisa e o jogador
+    continua onde estava (academia/celular), sem prender ninguém */
+ if(!profile||typeof profile!=="object"||!profile.g||!profile.look||!profile.levels){
+  ghostWarn("👻 Não deu pra montar o fantasma agora: faltam os dados dele. "+
+   "Tu continua onde estava — tenta de novo daqui a pouco.");
+  return;}
+ if(own&&!ghostReady()){
+  ghostWarn("👻 Teu fantasma ainda tá aprendendo teu jeito: "+
+   G.ghost.atk+"/10 golpes observados. Luta mais um pouco que ele nasce — "+
+   "tu continua onde estava.");
+  return;}
+ var _ghostSwitched=false; /* já saiu da academia pra arena? */
+ try{
  audio();
  if(typeof resetGrapple==="function")resetGrapple();
  G.ghostProfile=profile;G.ghostOwn=!!own;
@@ -30715,6 +31511,7 @@ function startGhostFight(profile,own){
  G.fightVenue={venue:"ginasio",cage:"media",big:false,mult:1,fame:0,base:0,prize:0};
  applyVenueVisual("ginasio","media");
  var o=G.ghostOpp;
+ _ghostSwitched=true; /* daqui pra frente, falha volta pra academia */
  ["ghostOverlay","phoneOverlay","menuOverlay","resultOverlay","bracketOverlay"]
   .forEach(function(id){$(id).classList.remove("open");});
  PHONE3D.target=0;
@@ -30735,19 +31532,17 @@ function startGhostFight(profile,own){
  $("playerHudBox").classList.remove("lowHp");
  G.round=1;G.roundTime=40;G.combo=0;G.maxCombo=0;G.cornerMods=null;
  G.cornerOpen=false;G._cornerDoneRound=0;G._cornerDeadlineAt=null;G.result=null;G.hintIdx=-1;resetScore();
- headReset(type==="contrato"&&G.phone.oppId===G.exMode.oppId&&G.phone.mood==="estressado"?10:
-  type==="contrato"&&G.phone.oppId===G.exMode.oppId&&G.phone.mood==="respeita"?-6:0);
+ headReset(0); /* fantasma não é contrato: sem humor de conversa aqui */
  G.readCounts={};G.readTotal=0;G.readKind=null;G.readShare=0;G.chantT=0;
  G.roundKindCounts={};G.roundKindTotal=0;G.adapt=null;G.adaptHistory=[];G.rematchAdj=null;
  G.objStats={headKicks:0,kdTaken:0,maxRoundPts:0,takedowns:0};G.fightKindCounts={};G._lastCleanKind=null;G._lastCleanCounter=false;
  G.entranceSig=false;G.lowHpHint=false;G.decisionSilence=false;
  G.fightObjective=null;G.fightBonus=0;G.desperate=false;G.coasting=false;
- if(type==="contrato")seedContractAdjustment(o);
  REPLAY.frames=[];REPLAY.acc=0;REPLAY.time=0;REPLAY.playing=false;G.replayDone=false;
  $("replaySkip").style.display="none";$("replayTag").style.display="none";
  $("onboardSkip").style.display="none";
  setPhase("entrance");setActLight("entrada");G.crowdHype=1;snapEntranceCam();COACH.model.root.visible=false;
- $("hud").style.display="block";$("controls").classList.add("open");
+ $("hud").style.display="block";$("controls").classList.remove("trainingMode");delete $("controls").dataset.station;$("controls").classList.add("open");
  $("pauseBtn").style.display="block";
  $("playerNameHud").innerHTML=escHtml(G.fighterName||"Você")+' <span class="tag">· '+escHtml(lifeTag())+'</span>';
  $("enemyNameHud").textContent=o.name+" “Fantasma”";
@@ -30760,6 +31555,17 @@ function startGhostFight(profile,own){
  sfx("cheer");
  setTimeout(function(){spawnParticles(headPos(E),0x7dd8ff,30,1.7,2.4,1.1);},350);
  updateHud();updateCombo();
+ }catch(e){
+  /* qualquer falha montando a luta: ninguém fica preso no
+     octógono vazio — limpa o modo fantasma, volta pra academia
+     se já tinha trocado de tela e avisa em português simples */
+  if(window.console)console.warn("startGhostFight",e);
+  G.ghostFight=false;G.ghostOpp=null;G.ghostProfile=null;
+  if(_ghostSwitched){try{backToMenu();}catch(e2){
+   if(window.console)console.warn("startGhostFight rollback",e2);}}
+  ghostWarn("👻 Não deu pra montar a luta do fantasma agora. "+
+   "Tu continua na academia — tenta de novo daqui a pouco.");
+ }
 }
 function finishGhostFight(){
  var o=G.ghostOpp,own=G.ghostOwn,prof=G.ghostProfile;
@@ -30838,7 +31644,7 @@ function finishGhostFight(){
 }
 /* ================= fora da carreira: desafio do dia, semana, rápida, escada =================
    Desafio do Dia: a data sorteia rival + regra (mesma luta pra todo mundo
-   naquele dia, sem servidor). Semana da Quebrada: cartela de 7 carimbos,
+   naquele dia, sem servidor). Semana do Bairro: cartela de 7 carimbos,
    um por dia vencido — faltar um dia não zera a cartela. Luta Rápida e
    Escada Infinita não mexem na chave nem no cartel da carreira. */
 var DAILY_RULES=[
@@ -30938,7 +31744,7 @@ function renderModesBox(){
   var lab=k?days[new Date(k+"T12:00:00").getDay()]:"dia "+(i+1);
   stamps+="<span class='stamp"+(k?" on":"")+"'><span class='stIco'>"+(k?"🥊":"○")+"</span>"+lab+"</span>";
  }
- box.innerHTML="<div class='nTitle'>📅 Desafio do dia · Semana da Quebrada</div>"+
+ box.innerHTML="<div class='nTitle'>📅 Desafio do dia · Semana do Bairro</div>"+
   "<div class='nItem'>Hoje: <b>"+o.name+(o.nick?" “"+o.nick+"”":"")+"</b> · regra <b>"+d.rule.label+"</b> — "+d.rule.desc+
   " Prêmio <b>"+fmt(d.reward)+"</b> + carimbo."+(done?" <b>✓ Feito hoje!</b> Amanhã tem outro.":"")+"</div>"+
   "<div class='stampRow'>"+stamps+"</div>"+
@@ -31027,7 +31833,7 @@ function startExtraFight(type,step){
  $("replaySkip").style.display="none";$("replayTag").style.display="none";
  $("onboardSkip").style.display="none";
  setPhase("entrance");setActLight("entrada");G.crowdHype=1;snapEntranceCam();COACH.model.root.visible=false;
- $("hud").style.display="block";$("controls").classList.add("open");
+ $("hud").style.display="block";$("controls").classList.remove("trainingMode");delete $("controls").dataset.station;$("controls").classList.add("open");
  $("pauseBtn").style.display="block";
  $("playerNameHud").innerHTML=escHtml(G.fighterName||"Você")+' <span class="tag">· '+escHtml(lifeTag())+'</span>';
  $("enemyNameHud").textContent=o.name+(o.nick?" “"+o.nick+"”":"");
@@ -31091,13 +31897,13 @@ function finishExtraFight(){
     hh2.defenses++;
     rows+="<div class='earnRow total'><span>👑👑 Segundo cinturão defendido</span><span class='amt'>defesa nº "+hh2.defenses+"</span></div>";
     title="DOIS CINTURÕES DEFENDIDOS! 👑👑";
-    coachMsg="Mestre: “O grandão tentou e o cinturão de cima continua teu. Dois cinturões, "+adjW(meG(),"campeão")+" — a quebrada inteira sabe.”";
+    coachMsg="Mestre: “O grandão tentou e o cinturão de cima continua teu. Dois cinturões, "+adjW(meG(),"campeão")+" — a torcida inteira sabe.”";
    }else if(m.stage>=2){
     hh2.champ=true;hh2.defenses=0;G.titles++;
     rows+="<div class='earnRow total'><span>🏆 SEGUNDO CINTURÃO</span><span class='amt'>"+adjW(meG(),"campeão").toUpperCase()+" DE DUAS CATEGORIAS!</span></div>";
     title=adjW(meG(),"campeão").toUpperCase()+" DE DUAS CATEGORIAS! 👑👑";
     coachMsg="Mestre: “TU SUBIU DE CATEGORIA E TOMOU O CINTURÃO DOS GRANDÕES! Jab curto, coração gigante. Agora defende os dois, "+adjW(meG(),"campeão")+".”";
-    pushNews(adjW(meG(),"campeão").toUpperCase()+" DE DUAS CATEGORIAS! "+artCap(meG())+" cria da quebrada subiu e tomou o cinturão dos grandões.");
+    pushNews(adjW(meG(),"campeão").toUpperCase()+" DE DUAS CATEGORIAS! "+artCap(meG())+" cria do ringue subiu e tomou o cinturão dos grandões.");
    }else{
     hh2.stage=Math.min(2,hh2.stage+1);
     rows+="<div class='earnRow total'><span>⬆️ Subiu nos grandões</span><span class='amt'>próximo: "+heavyOpp().name+" “"+heavyOpp().nick+"”</span></div>";
@@ -31205,10 +32011,10 @@ function finishExtraFight(){
    if(G.modes.stamps.indexOf(m.key)<0)G.modes.stamps.push(m.key);
    if(G.modes.stamps.length>=7){
     G.modes.stamps=[];G.modes.weeks++;G.money+=1500;G.fame+=15;
-    rows+="<div class='earnRow total'><span>🏅 SEMANA DA QUEBRADA COMPLETA!</span><span class='amt'>+"+fmt(1500)+"</span></div>";
-    coachMsg="Mestre: “Sete carimbos, semana fechada! A quebrada inteira sabe teu nome. Cartela nova já tá aberta.”";
+    rows+="<div class='earnRow total'><span>🏅 SEMANA DO BAIRRO COMPLETA!</span><span class='amt'>+"+fmt(1500)+"</span></div>";
+    coachMsg="Mestre: “Sete carimbos, semana fechada! A torcida inteira sabe teu nome. Cartela nova já tá aberta.”";
    }else{
-    rows+="<div class='earnRow total'><span>🥊 Carimbo na Semana da Quebrada</span><span class='amt'>"+
+    rows+="<div class='earnRow total'><span>🥊 Carimbo na Semana do Bairro</span><span class='amt'>"+
      G.modes.stamps.length+"/7</span></div>";
     coachMsg="Mestre: “Desafio do dia no bolso e carimbo na cartela: "+G.modes.stamps.length+
      " de 7. Faltar um dia não zera — mas quem aparece todo dia fecha antes.”";
@@ -31354,7 +32160,7 @@ function ghostChallengeLink(){
 function ghostRematchLink(){
  var r=G._lastGhostResult||{win:false,method:"",oppName:"",pts:[0,0]};
  return GHOST_BASE+"#revanche="+ghostEncode({t:"revanche",
-  from:(G.fighterName||"Cria da Quebrada").slice(0,28),vs:r.oppName,
+  from:(G.fighterName||"Cria do Ringue").slice(0,28),vs:r.oppName,
   res:(r.win?"venceu":"perdeu")+" por "+r.method,pts:r.pts,
   ghost:ghostPack(ghostSnapshot())});
 }
@@ -31522,7 +32328,7 @@ function drawGhostPoster(cv,p){
  x.fillText("RINGUE DE LUTA",W/2,96);
  x.fillStyle="#7dd8ff";x.font="900 italic 62px Archivo,system-ui,sans-serif";
  x.fillText("👻 LUTADOR FANTASMA",W/2,182);
- var name=(p.name||"Cria da Quebrada").toUpperCase(),size=118;
+ var name=(p.name||"Cria do Ringue").toUpperCase(),size=118;
  x.font="900 italic "+size+"px Archivo,system-ui,sans-serif";
  while(x.measureText(name).width>W-110&&size>44){
   size-=6;x.font="900 italic "+size+"px Archivo,system-ui,sans-serif";}
@@ -31555,7 +32361,7 @@ function drawGhostPoster(cv,p){
  x.fillStyle="#c9c3ee";x.font="700 33px Archivo,system-ui,sans-serif";
  x.fillText("Abre o link, luta contra ele e me manda a revanche",W/2,1252);
  x.fillStyle="#8f89b8";x.font="700 29px Archivo,system-ui,sans-serif";
- x.fillText("feed da quebrada · dentro do jogo",W/2,1306);
+ x.fillText("feed do Ringue de Luta · dentro do jogo",W/2,1306);
 }
 function ghostPosterBlob(cb){
  var cv=document.createElement("canvas");cv.width=1080;cv.height=1350;
@@ -31566,12 +32372,12 @@ function ghostPosterBlob(cb){
 function ghostDownloadPoster(){
  ghostPosterBlob(function(blob,cv){
   var a=document.createElement("a");
-  a.download="fantasma-ringue-da-quebrada.png";
+  a.download="fantasma-ringue-de-luta.png";
   if(blob){a.href=URL.createObjectURL(blob);}
   else a.href=cv.toDataURL("image/png");
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){if(blob)URL.revokeObjectURL(a.href);},4000);
-  showCoachHint("🖼 Cartaz baixado! Posta e provoca a quebrada.",2.8);sfx("cash");
+  showCoachHint("🖼 Cartaz baixado! Posta e provoca a torcida.",2.8);sfx("cash");
  });
 }
 function ghostSharePoster(){
@@ -31579,7 +32385,7 @@ function ghostSharePoster(){
   var text=ghostWhatsText();
   if(blob&&navigator.share&&navigator.canShare){
    var file=null;
-   try{file=new File([blob],"fantasma-ringue-da-quebrada.png",{type:"image/png"});}catch(e){}
+   try{file=new File([blob],"fantasma-ringue-de-luta.png",{type:"image/png"});}catch(e){}
    if(file&&navigator.canShare({files:[file]})){
     navigator.share({files:[file],title:"Meu lutador fantasma",text:text})
      .catch(function(){});
@@ -31592,7 +32398,7 @@ function ghostSharePoster(){
 }
 /* ================= postar o nocaute dentro do jogo =================
    Cartaz estilo lambe-lambe do bairro, gerado no aparelho e postado
-   no FEED do celular do jogo: fama sobe, a quebrada comenta e dá pra
+   no FEED do celular do jogo: fama sobe, a torcida comenta e dá pra
    provocar o derrotado na legenda (ele responde). Nada sai do jogo.
    Os dados são fotografados no fim da luta, antes da chave avançar
    e do lugar ser limpo — o cartaz conta aquela luta, não a próxima. */
@@ -31612,7 +32418,7 @@ function koCardCapture(o,opts){
  G._koCard={
   how:how,round:G.round,secs:secs,
   time:"0:"+pad(secs),
-  player:(G.fighterName||"Cria da Quebrada"),
+  player:(G.fighterName||"Cria do Ringue"),
   opp:o.name,oppNick:o.nick||"",oppCoach:o.coach||"",oppGender:genderOf(o),
   context:opts.context||"",badge:opts.badge||null,
   venue:venue&&VENUE_BY_ID[venue.venue]?VENUE_BY_ID[venue.venue].label:"",
@@ -31652,7 +32458,7 @@ function koKindLabel(kind){
 function koCardQuote(c){
  if(c.badge&&/CAMPE[ÃA]O/.test(c.badge))
   return "Mestre: “Cinturão não se pede. Se toma — e se defende.”";
- if(c.how==="KO")return "Mestre: “Mão pesada, coração da quebrada. "+pronCap(koOppObj(c))+" nem viu.”";
+ if(c.how==="KO")return "Mestre: “Mão pesada, coração de campeão. "+pronCap(koOppObj(c))+" nem viu.”";
  if(c.how==="TKO")return "Mestre: “Sem defesa, sem conversa. O árbitro fez o certo.”";
  if(c.how==="SUB")return "Mestre: “Chão também é casa nossa. Bateu, acabou.”";
  if(c.how==="DQ")return "Mestre: “Falta repetida cobra. A gente vence limpo.”";
@@ -31782,8 +32588,7 @@ function drawKoCard(cv,c){
  x.fillStyle="rgba(56,200,255,.55)";x.fillText(player,W/2+5,y+5);
  x.fillStyle="#ffffff";x.fillText(player,W/2,y);
  y+=40*sp;
- x.fillStyle="#ffd23e";koFit(x,/quebrada/i.test(c.player)?"★ ★ ★":"· DA QUEBRADA ·",700,32,900);
- x.fillText(/quebrada/i.test(c.player)?"★ ★ ★":"· DA QUEBRADA ·",W/2,y);
+ x.fillStyle="#ffd23e";koFit(x,"· RINGUE DE LUTA ·",700,32,900);x.fillText("· RINGUE DE LUTA ·",W/2,y);
  y=verbY;
  x.save();x.translate(W/2,y);x.rotate(-.035);
  koPill(x,koCardVerb(c),0,0,40,"#d7263d","#ffffff",880);
@@ -31851,16 +32656,16 @@ function drawKoCard(cv,c){
  x.fillStyle="#ffffff";koFit(x,"QUEM ENCARA "+art(meG()).toUpperCase()+" PRÓXIM"+adjG(meG(),"O","A")+"?",900,44,900,"italic");
  x.fillText("QUEM ENCARA "+art(meG()).toUpperCase()+" PRÓXIM"+adjG(meG(),"O","A")+"?",W/2,H-118);
  x.fillStyle="#8f89b8";koFit(x,
-  "feed da quebrada · "+c.date,900,29,700);
- x.fillText("feed da quebrada · "+c.date,W/2,H-66);
+  "feed do Ringue de Luta · "+c.date,900,29,700);
+ x.fillText("feed do Ringue de Luta · "+c.date,W/2,H-66);
 }
 /* ---- abrir, escolher o tom e postar no feed ---- */
 function koCardMsg(text){var el=$("koCardMsg");if(el)el.textContent=text||"";}
 function koCaption(c,tone){
  var opp=c.opp+(c.oppNick?" “"+c.oppNick+"”":"");
  if(tone==="provocar")return koCardText(c)+" E aí, "+opp+", dormiu bem? 😴 Da próxima vez treina mais e fala menos. Quem é o próximo?";
- if(tone==="respeitar")return koCardText(c)+" Respeito total "+(isFem(koOppObj(c))?"à":"ao")+" "+opp+": guerreir"+adjG(koOppObj(c),"o","a")+" de verdade. A quebrada viu uma luta de verdade hoje. 🤝";
- return koCardText(c)+" Essa vitória é da quebrada inteira: da academia, da molecada e de quem acreditou desde o começo. ❤️";
+ if(tone==="respeitar")return koCardText(c)+" Respeito total "+(isFem(koOppObj(c))?"à":"ao")+" "+opp+": guerreir"+adjG(koOppObj(c),"o","a")+" de verdade. A torcida viu uma luta de verdade hoje. 🤝";
+ return koCardText(c)+" Essa vitória é do bairro inteira: da academia, da molecada e de quem acreditou desde o começo. ❤️";
 }
 function koPostComments(c,tone){
  var opp=c.opp+(c.oppNick?" “"+c.oppNick+"”":"");
@@ -31868,10 +32673,10 @@ function koPostComments(c,tone){
   {who:opp,text:"Guarda esse post. Na revanche eu te faço engolir cada palavra. 😤"}:
   tone==="respeitar"?
   {who:opp,text:"Respeito de volta, "+adjW(meG(),"campeão")+". Tu mereceu hoje. Revanche um dia, sem desculpa."}:
-  {who:opp,text:"A quebrada te carrega mesmo. Mas eu volto mais forte."};
+  {who:opp,text:"A torcida te carrega mesmo. Mas eu volto mais forte."};
  return [rival,
-  {who:"Molecada da academia",text:c.how==="KO"?"APAGOU "+art(koOppObj(c)).toUpperCase()+" "+c.opp.toUpperCase()+"! É "+art(meG()).toUpperCase()+" NOSS"+adjG(meG(),"O","A")+" "+adjW(meG(),"campeão").toUpperCase()+"! 🔥🔥":"VITÓRIA NOSSA! A quebrada tá em festa! 🔥"},
-  {who:"Dupla da Quebrada 🎙",text:"Postagem que parou a quebrada: "+koCardHeadline(c).toLowerCase()+" no round "+c.round+"!"}];
+  {who:"Molecada da academia",text:c.how==="KO"?"APAGOU "+art(koOppObj(c)).toUpperCase()+" "+c.opp.toUpperCase()+"! É "+art(meG()).toUpperCase()+" NOSS"+adjG(meG(),"O","A")+" "+adjW(meG(),"campeão").toUpperCase()+"! 🔥🔥":"VITÓRIA NOSSA! A torcida tá em festa! 🔥"},
+  {who:"Dupla do Ringue 🎙",text:"Postagem que parou a torcida: "+koCardHeadline(c).toLowerCase()+" no round "+c.round+"!"}];
 }
 function koCardDrawPreview(){
  var c=G._koCard;if(!c)return;
@@ -31901,7 +32706,7 @@ function openKoCard(){
   c.how==="TKO"?"Postar o TKO":
   c.how==="SUB"?"Postar a finalização":"Postar a vitória";
  $("koCardHow").textContent=koCardSub(c)+" contra "+c.opp+
-  " — escolhe o tom da legenda e posta no feed do teu celular. A quebrada comenta e tua fama sobe.";
+  " — escolhe o tom da legenda e posta no feed do teu celular. A torcida comenta e tua fama sobe.";
  koCardMsg(c.posted?"Já postado: abre o celular e olha o Feed.":"");
  $("koComments").innerHTML=c.posted&&c._comments?
   "<div class='fComments'>"+c._comments.map(function(cm){
@@ -31918,7 +32723,7 @@ function koPostToFeed(){
  var respectDelta=c.tone==="provocar"?-2:c.tone==="respeitar"?3:4;
  c.posted=true;c._comments=koPostComments(c,c.tone);
  G.fame+=fameGain;G.respect=clamp(G.respect+respectDelta,0,100);G.posts++;
- var entry=feedAdd({who:(G.fighterName||"Cria da Quebrada"),me:true,
+ var entry=feedAdd({who:(G.fighterName||"Cria do Ringue"),me:true,
   text:koCaption(c,c.tone),
   poster:koCardHeadline(c)+" "+koCardVerb(c)+" "+c.opp.toUpperCase()+" · "+koCardSub(c),
   comments:c._comments});
@@ -32076,7 +32881,7 @@ function balanceSim(nFights,cageId){
     do zero), spam de um golpe e combo único seguem 0%.
     Cabeça do lutador entrou: degraus Firme/Abalado/Quebrado com
     os números do jogo (limiares 44/77 na sanidade média, ganho
-    por golpe limpo/contra/finta/guarda quebrada/knockdown,
+    por golpe limpo/contra/finta/guarda rompida/knockdown,
     esfria sem pressão e no corner) e bot provocar que só
     provoca com ele mexido, pagando 0,9s de guarda aberta.
     Resultado (2000/grade): provocar bem 47-49% (preço real, não
@@ -32287,7 +33092,7 @@ function balanceSim(nFights,cageId){
     if(def.guardMeter<=0){ /* quebrou: cai, janela aberta */
      def.guard=false;def.guardBreakT=1.6;def.hurtT=Math.max(def.hurtT,.5);
      att._counterT=t;
-     headGainSim(def._rival?def:att,def._rival?8:-7); /* guarda quebrada mexe na cabeça */
+     headGainSim(def._rival?def:att,def._rival?8:-7); /* guarda rompida mexe na cabeça */
     }
    }
    def._parryArmed=false;
@@ -32962,7 +33767,7 @@ window.__balanceSimGrades=balanceSimGrades;
    MOCAP.ready=true;
    /* cada um volta com o PROPRIO cfg: assistir IA x IA nao vira
       o jogador, e o rival nao some da academia/luta */
-   rebuildFighter(P,P.cfg&&P.cfg.word==="QUEBRADA"?playerCfg():P.cfg);
+   rebuildFighter(P,P.cfg&&isRingueWord(P.cfg.word)?playerCfg():P.cfg);
    rebuildFighter(E,E.cfg);
    rebuildFighter(COACH,COACH_CFG);
    rebuildFighter(REF_F,curRef().cfg);
@@ -32978,7 +33783,7 @@ window.__balanceSimGrades=balanceSimGrades;
    else{if(G.ghostFight)applyGhostVisual();} /* chegou no meio da luta: troca sem sair dela */
    }catch(e){if(window.console)console.warn("troca de modelo falhou, volta pro procedural",e);
    MOCAP.ready=false;
-   try{rebuildFighter(P,P.cfg&&P.cfg.word==="QUEBRADA"?playerCfg():P.cfg);
+   try{rebuildFighter(P,P.cfg&&isRingueWord(P.cfg.word)?playerCfg():P.cfg);
     rebuildFighter(E,E.cfg);rebuildFighter(COACH,COACH_CFG);
     rebuildFighter(REF_F,curRef().cfg);
     [P,E,COACH,REF_F].forEach(function(f){f.model.root.visible=true;});
@@ -33008,7 +33813,7 @@ window.__balanceSimGrades=balanceSimGrades;
    FEM.scene=gltf.scene;
    gltf.animations.forEach(function(c){FEM.clips[c.name]=c;});
    FEM.ready=true;
-   rebuildFighter(P,P.cfg&&P.cfg.word==="QUEBRADA"?playerCfg():P.cfg);
+   rebuildFighter(P,P.cfg&&isRingueWord(P.cfg.word)?playerCfg():P.cfg);
    rebuildFighter(E,E.cfg);rebuildFighter(COACH,COACH_CFG);
    rebuildFighter(REF_F,curRef().cfg);
    if(typeof refreshTeamModels==="function")refreshTeamModels();
@@ -33079,4 +33884,6 @@ window.__balanceSimGrades=balanceSimGrades;
    body:window.__rdqBody?window.__rdqBody():null};
  };
 })();
-});
+}
+if(document.readyState==="loading")window.addEventListener("DOMContentLoaded",__rdqInit);
+else __rdqInit();
