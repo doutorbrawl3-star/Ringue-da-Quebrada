@@ -72,7 +72,7 @@ body{margin:0;background:#05050e;color:#f4f2ff;font-family:"Archivo",system-ui,-
 #app{height:100%;position:relative}
 /* carregamento de transmissão: a cena 3D real fica visível no meio;
    só as bordas escurecem pra título, progresso e dica lerem bem */
-body.booting .chips,body.booting .topBtn,body.booting #camBtn,body.booting #gymHint,body.booting #interactBtn,body.booting #phoneFab,body.booting #controls,body.booting #controls *,body.booting #onboardSkip,body.booting #warmupSkip,body.booting #hud,body.booting #banner,body.booting #coachHint,body.booting #caption{visibility:hidden!important}
+body.booting .chips,body.booting .topBtn,body.booting #camBtn,body.booting #gymHint,body.booting #interactBtn,body.booting #phoneFab,body.booting #controls,body.booting #controls *,body.booting #onboardSkip,body.booting #tutorialGuide,body.booting #warmupSkip,body.booting #hud,body.booting #banner,body.booting #coachHint,body.booting #caption{visibility:hidden!important}
 /* carregamento: arte de arena própria (não depende da cena 3D,
    que ainda está montando) — holofotes, grade do octógono e o
    lutador emoldurado; progresso claro no painel de baixo */
@@ -131,8 +131,8 @@ body.booting .chips,body.booting .topBtn,body.booting #camBtn,body.booting #gymH
 @media (max-height:560px){#loading .lEvent{display:none}#loading .lTitle{font-size:32px}#loading .lArt{width:min(46vh,40vw);top:45%}#loading .lBottom{padding-top:10px}#loading .lTip{margin-top:9px;padding:8px 10px}}
 @media (prefers-reduced-motion:reduce){#loading,#loading .lFill{transition:none}#loading .lArt{animation:none}#loading .lTip strong.swap{animation:none}}
 </style>
-<link id="jogoCss" rel="preload" as="style" href="assets/jogo.css?v=ringue18" onload="this.onload=null;this.rel='stylesheet'" />
-<noscript><link rel="stylesheet" href="assets/jogo.css?v=ringue18" /></noscript>
+<link id="jogoCss" rel="preload" as="style" href="assets/jogo.css?v=ringue19" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="assets/jogo.css?v=ringue19" /></noscript>
 </head>
 <body class="booting">
 <div id="app">
@@ -185,6 +185,14 @@ body.booting .chips,body.booting .topBtn,body.booting #camBtn,body.booting #gymH
   <div id="sigCombo" aria-live="polite"></div>
   <div id="coachHint"></div>
   <button id="onboardSkip" type="button">Pular dicas ✕</button>
+  <div id="tutorialGuide" aria-live="polite" style="display:none">
+    <div class="tgHead"><span>🧢 Mestre · tutorial jogando</span><span id="tutorialProgress"></span></div>
+    <div id="tutorialText"></div>
+    <div class="tgBtns">
+      <button id="tutorialDoneBtn" type="button" style="display:none">Bora lutar 🥊</button>
+      <button id="tutorialSkipBtn" type="button">Pular tutorial ✕</button>
+    </div>
+  </div>
   <div id="grapBar"></div>
   <div id="banner"><div><div class="big" id="bannerBig"></div><div class="sub" id="bannerSub"></div></div></div>
 
@@ -226,7 +234,7 @@ body.booting .chips,body.booting .topBtn,body.booting #camBtn,body.booting #gymH
       <button id="fightBtn" type="button">🚗 Ir pra luta de carro</button>
       <div class="menuBtnRow">
         <button class="ghostBtn" id="bracketBtn" type="button">🏆 Chave do torneio · 16</button>
-        <button class="ghostBtn" id="howBtn" type="button">Como lutar</button>
+        <button class="ghostBtn" id="howBtn" type="button">🎓 Tutorial jogando</button>
         <button class="ghostBtn" id="watchBtn" type="button">👀 Assistir luta da chave</button>
         <button class="ghostBtn" id="watchNextBtn" type="button">🎯 Assistir o próximo rival e aprender</button>
         <button class="ghostBtn" id="phoneBtn" type="button">📱 Celular · falar com o rival</button>
@@ -344,22 +352,12 @@ body.booting .chips,body.booting .topBtn,body.booting #camBtn,body.booting #gymH
     </div>
   </section>
 
-  <section class="overlay" id="tutorialOverlay" style="z-index:13">
-    <div class="centerPanel" style="width:min(660px,calc(100% - 24px))">
-      <h2 style="font-size:clamp(28px,6vw,42px)">Luta com <span style="color:#ffd23e">4 botões</span></h2>
-      <div class="how">Joystick anda pelo octógono inteiro. <b>3 rounds de 40s:</b> a entrada e a encarada são só apresentação — relógio parado, ninguém pontua nem perde vida antes do teu toque no <b>VALE!</b> (vale em todo round; pular a entrada não dá vantagem a ninguém). Golpe limpo pontua, bloqueio e esquiva não. Sem nocaute, os juízes somam o placar e decidem.</div>
-      <div class="tutGrid">
-        <div class="tutBox"><h3 style="color:#ff7b8a">👊 Soco</h3><p><span class="gesture">TOQUE</span> jab rápido · <span class="gesture">SEGURE</span> direto forte · <span class="gesture">DESLIZE →</span> cruzado · <span class="gesture">DESLIZE ↑</span> gancho.</p></div>
-        <div class="tutBox"><h3 style="color:#ffb35c">🦵 Chute</h3><p><span class="gesture">TOQUE</span> chute na perna · <span class="gesture">SEGURE</span> ou <span class="gesture">DESLIZE ↑</span> chute na cabeça · de pertinho vira <b>joelhada</b>.</p></div>
-        <div class="tutBox"><h3 style="color:#7dd8ff">🛡 Defesa ativa · duas alturas</h3><p><span class="gesture">SEGURE DEFESA</span> guarda <b>alta</b> (cabeça) · segurando, <span class="gesture">DESLIZE ↓</span> guarda <b>baixa</b> (corpo e perna) · <span class="gesture">TOQUE</span> abaixa e desvia. Lê a cor do anel dele: <b>vermelho = alta</b>, <b>laranja/dourado = baixa</b> — altura errada vaza e pontua pra ele. Levantar ou trocar de altura <b>no último instante apara</b>: ele desequilibra e teu contra entra. A <b>barrinha azul</b> é a guarda: apanhando atrás dela ela racha e <b>quebra</b> — sai, respira, refaz. Colado no rival, toque vira <b>cotovelada</b>.</p></div>
-        <div class="tutBox" style="grid-column:1/-1"><h3 style="color:#ffb35c">🤼 Luta agarrada</h3><p><span class="gesture">DEFESA DESLIZE ↑</span> de perto = <b>clinch</b>: <b>CHUTE</b> joelhada, <b>SOCO</b> cotovelada, empurra pra grade e <b>★</b> derruba. De longe vira <b>entrada de queda</b> — só pega no timing (ele golpeando, machucado ou na grade), senão ele espalha. No <b>chão são 10s</b>: bater, <b>★</b> finalizar ou levantar. <b>Te agarrou?</b> Aperta <b>DEFESA</b> ou <b>★ SAIR</b> várias vezes (joystick pra trás ajuda) — no chão, <b>★ LEVANTAR</b> várias vezes. Quem só segura, o juiz separa!</p></div>
-        <div class="tutBox" style="grid-column:1/-1"><h3 style="color:#f2ead8">🧑‍⚖️ Árbitro vivo · knockdown sem contagem</h3><p>Caiu, é <b>sufoco</b>: <span class="gesture">SOCO</span> mergulha por cima, <span class="gesture">★</span> já busca finalizar. Quem tá no chão: <span class="gesture">DEFESA</span> fecha a guarda, <span class="gesture">★</span> tenta levantar. <b>Chute segurado na cabeça do caído é falta</b> — aviso, depois <b>−1 no cartão</b>. Sem defesa no chão, o árbitro para por <b>TKO</b>. Olha o nome e o estilo dele no vestiário: cada um para e cobra de um jeito.</p></div>
-        <div class="tutBox"><h3 style="color:#7dd8ff">👣 Jogo de pés</h3><p><span class="gesture">DEFESA DESLIZE ←/→</span> ou <b>Q/E</b> = <b>pivô</b>: gira ao longo da grade e volta pro centro. Faixa vermelha = <b>zona de perigo</b> (esquiva pra trás não sai, impacto joga na grade). <b>Centro dourado paga</b> controle (pressão e leitura, sem ponto — cartão é pontos e dano do round) — mas <b>plantado cobra</b> fôlego e giro, e ele <b>corta teu ângulo</b> pelo lado. Ele plantou? Corta o ângulo dele. Pivotou lendo o golpe dele? Contra-ataque! <b>O lugar muda a luta:</b> quadra do bairro é grade <b>curta</b>, ginásio é <b>média</b>, arena de TV é <b>grande</b> — na luta grande tu <b>negocia a grade</b> no vestiário: do jeito que o rival quer paga mais bolsa e fama.</p></div>
-        <div class="tutBox" style="grid-column:1/-1"><h3 style="color:#ffd23e">🥊 Combinações assinatura</h3><p><b>Um-dois do ringue:</b> <span class="gesture">SOCO toque</span> <span class="gesture">SOCO toque</span> <span class="gesture">SOCO segure</span> · <b>Mão pesada:</b> <span class="gesture">SOCO deslize →</span> <span class="gesture">SOCO segure</span> <span class="gesture">SOCO deslize →</span> · <b>Fecha a porta:</b> <span class="gesture">CHUTE toque</span> <span class="gesture">SOCO deslize →</span> <span class="gesture">CHUTE toque</span>. Só conta <b>golpe limpo emendado</b> (errou ou ele bloqueou, quebrou). O <b>dano cai</b> ao longo da sequência — combo não é metralhadora — mas o <b>golpe final abre ele</b> e enche o especial — ponto é só o do golpe que encostou, igual dos dois lados. Emendou limpo, ele ainda tá sentindo e a guarda não fecha a tempo. <b>Repetir o mesmo combo</b> faz ele <b>ler o golpe final</b>: mistura os três!</p></div>
-        <div class="tutBox" style="grid-column:1/-1"><h3 style="color:#7dd8ff">🔀 Base trocada · canhotos</h3><p>Tem rival <b>canhoto</b>: base invertida, a mão de trás é a pesada — e elite <b>troca de base no meio da luta</b>. Tu troca no botão <b>🔀 Base</b> (teclado <b>B</b>), mas na troca a <b>guarda fica aberta</b>: sem bater nem defender, e quem encostar machuca mais. Base <b>aberta</b> (um de cada): <b>direto reto fura</b>, chute na perna da frente pega, jab vira disputa. Base <b>igual</b> fecha o ângulo dele. No camp, <b>sparring canhoto</b> lê a mão de trás e acelera tua troca.</p></div>
-        <div class="tutBox"><h3 style="color:#ffd23e">★ Especial + grade</h3><p>Barra dourada cheia = sequência devastadora. <b>Pontos:</b> jab/chute na perna 1 · golpe pesado, contra-ataque ou fechar o round 2 (teto 2 por golpe) · derrubar (knockdown) +5. Repetir o mesmo golpe perde força: mistura! <b>Juízes:</b> 3 cartões com o mesmo placar do round (pontos e dano registrados) — golpe limpo nos últimos 10s fecha o round e pesa +1, knockdown com domínio é 10-8, round empatado em pontos é 10-10 e cartões empatados desempatam no total de pontos da luta, depois no dano total e só por último na % de vida restante, com o critério e os números na tela.</p></div>
-      </div>
-      <button class="bigBtn" id="tutBtn" type="button">Entendi, lutar!</button>
+  <section class="overlay" id="tutorialOverlay" style="z-index:23">
+    <div class="centerPanel" style="width:min(520px,calc(100% - 24px))">
+      <h2 style="font-size:clamp(28px,6vw,42px)">Tutorial <span style="color:#ffd23e">jogando</span></h2>
+      <div class="how">O Mestre te guia <b>fazendo de verdade</b>: academia, celular, saco, primeira luta, corner, bolsa, loja na rua e casa. Um passo curto por vez, sem parede de texto — e dá pra <b>pular</b> quando quiser.</div>
+      <button class="bigBtn" id="tutBtn" type="button">Começar jogando 🥊</button>
+      <button class="ghostBtn" id="tutClose" type="button">Agora não</button>
     </div>
   </section>
 
@@ -696,7 +694,7 @@ body.booting .chips,body.booting .topBtn,body.booting #camBtn,body.booting #gymH
   load("assets/motor3d.js?v=ringue5",function(){
    stage(24,"Motor 3D pronto · montando a academia");
    requestAnimationFrame(function(){requestAnimationFrame(function(){
-    cssReady(function(){load("assets/jogo.js?v=ringue31",function(){});});
+    cssReady(function(){load("assets/jogo.js?v=ringue32",function(){});});
    });});
   });
  }
