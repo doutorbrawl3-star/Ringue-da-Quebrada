@@ -98,7 +98,13 @@ function cleanWords(s){
  var RAW_ID={pernas:"perna viva",forca:"força",folego:"fôlego",
   guarda:"guarda firme",reaquece:"reaquecimento",
   chutePerna:"chute na perna",chuteCabeca:"chute na cabeça"};
- var out=String(s).replace(
+ var out=String(s)
+  .replace(/ringue\s+da\s+quebrada/gi,"Ringue de Luta")
+  .replace(/\bda\s+quebrada\b/gi,"do bairro")
+  .replace(/\bna\s+quebrada\b/gi,"no bairro")
+  .replace(/\bQUEBRADA\b/g,"RINGUE")
+  .replace(/\bquebrada\b/gi,"bairro")
+  .replace(
   /(^|[·|:—-]\s*)(pernas|forca|folego|guarda|reaquece|chutePerna|chuteCabeca)(?=\s*($|[·|:—-]))/g,
   function(m,pre,id){return pre+RAW_ID[id];})
   .replace(/filh[oa]\s+da\s+[A-Za-zÀ-ÖØ-öø-ÿ]+/gi,"lutador")
@@ -414,27 +420,33 @@ function buyOrToggleEquip(id){
    roupa/status com fama e vida. Preço de gente grande: quem
    juntou R$ 300 mil tem o que gastar — e ainda sobra sonho. */
 var SHOP=[
- {id:"carroSeda",cat:"carros",ico:"🚗",name:"Sedã do bairro",desc:"Carro novo na rua e na ida pra luta · fama +6",cost:28000,car:"seda",fame:6},
- {id:"carroSuv",cat:"carros",ico:"🚙",name:"SUV blindado",desc:"Grandão e imponente na porta da academia · fama +10",cost:65000,car:"suv",fame:10},
- {id:"carroEsportivo",cat:"carros",ico:"🏎",name:"Esportivo amarelo",desc:"Baixo, largo e chamando atenção · fama +16",cost:140000,car:"esportivo",fame:16},
- {id:"carroLimo",cat:"carros",ico:"👑",name:"Limousine do campeão",desc:"Chegar pra lutar igual rei · fama +25",cost:260000,car:"limo",fame:25},
+ {id:"carroSeda",cat:"carros",ico:"🚗",name:"Sedã do bairro",desc:"Carro novo estacionado na frente da academia e na ida pra luta · fama +8",cost:90000,car:"seda",fame:8},
+ {id:"carroSuv",cat:"carros",ico:"🛻",name:"Picape bruta",desc:"Grandona, com quebra-mato e rack no teto, na porta da academia · fama +14",cost:240000,car:"suv",fame:14},
+ {id:"carroEsportivo",cat:"carros",ico:"🏎",name:"Esportivo do bairro",desc:"Baixo, aerofólio grande e luz neon embaixo · fama +24",cost:620000,car:"esportivo",fame:24},
+ {id:"carroLimo",cat:"carros",ico:"👑",name:"Muscle do campeão",desc:"Motorzão com entrada de ar no capô e faixa de corrida: chegar pra lutar igual rei · fama +40",cost:1450000,car:"limo",fame:40},
  {id:"luzNova",cat:"academia",ico:"💡",name:"Iluminação LED nova",desc:"Academia clara igual arena de TV · fama +8",cost:15000,fame:8},
  {id:"tatamePro",cat:"academia",ico:"🥋",name:"Tatame profissional",desc:"Chão novo brilhando · XP de todo treino +10%",cost:18000,xp:.10},
  {id:"sacoPro",cat:"academia",ico:"🥊",name:"Saco profissional",desc:"Saco de couro de verdade · XP de Força +15%",cost:22000,xpForca:.15},
  {id:"octogono",cat:"academia",ico:"⬢",name:"Octógono na academia",desc:"Grade de treino no meio do tatame · XP de Guarda e Pernas +8%",cost:45000,xpGP:.08},
  {id:"vestiarioLuxo",cat:"academia",ico:"🪞",name:"Vestiário de luxo",desc:"Armários dourados e espelho novo · +15 de vida",cost:38000,hp:15},
  {id:"academiaCompleta",cat:"academia",ico:"🏟",name:"Academia completa",desc:"Reforma total com faixa de campeão · XP de treino +15% · fama +20",cost:120000,xp:.15,fame:20},
- {id:"luvaNeon",cat:"roupa",ico:"🧤",name:"Luva neon",desc:"Verde neon que brilha na arena",cost:9000,lookGloves:0x37e08b},
- {id:"shortsOuro",cat:"roupa",ico:"🩳",name:"Shorts dourado",desc:"Shorts de campeão, dourado de verdade",cost:12000,lookShorts:0xd4a017},
- {id:"robe",cat:"roupa",ico:"🥋",name:"Robe de entrada",desc:"Entrada de estrela · fama +10",cost:25000,fame:10},
- {id:"corrente",cat:"roupa",ico:"⛓",name:"Corrente de ouro",desc:"Ouro no pescoço, respeito na rua · fama +12 · respeito +5",cost:35000,fame:12,respect:5},
- {id:"relogio",cat:"roupa",ico:"⌚",name:"Relógio de luxo",desc:"Brilha mais que o cinturão · fama +14",cost:55000,fame:14},
+ {id:"academiaPropria",cat:"academia",ico:"🔑",name:"Academia própria",desc:"A academia vira tua: placa na rua, faixa com teu nome e sacos novos na parede · XP de treino +12% · fama +25 · compra na placa da calçada, em frente à academia",cost:900000,xp:.12,fame:25},
+ {id:"academiaPro",cat:"academia",ico:"🏋",name:"Academia profissional",desc:"Estrutura de centro de treinamento: luz de arena, rack de halteres e área de físico nova · XP de treino +18% · fama +35 · precisa da academia própria",cost:1600000,xp:.18,fame:35,req:"academiaPropria"},
+ {id:"centroCampeao",cat:"academia",ico:"👑",name:"Centro do campeão",desc:"O topo: troféus na parede, faixa dourada e equipamento de elite aparecendo na academia · XP de treino +25% · fama +50 · precisa da academia profissional",cost:2800000,xp:.25,fame:50,req:"academiaPro"},
+ {id:"luvaNeon",cat:"roupa",ico:"🧤",name:"Luva de marca Neon Pro",desc:"Luva de marca, verde neon, veste na hora · bônus pequeno: +2% de dano (dentro do teto justo) · fama +10",cost:180000,lookGloves:0x37e08b,fame:10,brandDmg:.02},
+ {id:"shortsOuro",cat:"roupa",ico:"🩳",name:"Shorts de marca dourado",desc:"Shorts de marca de campeão, dourado de verdade, veste na hora · +10 de vida · fama +12",cost:160000,lookShorts:0xd4a017,fame:12,hp:10},
+ {id:"robe",cat:"roupa",ico:"🥋",name:"Robe de marca",desc:"Robe de marca com teu nome na entrada · fama +22 · respeito +4",cost:240000,fame:22,respect:4},
+ {id:"corrente",cat:"roupa",ico:"⛓",name:"Corrente de ouro",desc:"Ouro no pescoço, respeito na rua · fama +18 · respeito +8",cost:320000,fame:18,respect:8},
+ {id:"relogio",cat:"roupa",ico:"⌚",name:"Relógio de luxo",desc:"Brilha mais que o cinturão · fama +24",cost:480000,fame:24},
+ {id:"tenisMarca",cat:"roupa",ico:"👟",name:"Tênis de marca",desc:"Tênis de marca de edição de campeão · fama +16 · respeito +3",cost:210000,fame:16,respect:3},
+ {id:"kitMarca",cat:"roupa",ico:"✨",name:"Kit de marca completo",desc:"Conjunto de marca roxo e dourado, veste na hora · +10 de vida · fama +26",cost:420000,lookShorts:0x5b2ea6,fame:26,hp:10},
+ {id:"lojaMercado",cat:"negocios",ico:"🏪",name:"Mercadinho do bairro (loja sua)",desc:"Compra o mercadinho da rua: a placa muda pra MERCADINHO DO CAMPEÃO e o Seu Zé paga aluguel de R$ 70 mil por semana · fama +30 · compra na placa em frente ao mercadinho",cost:2400000,fame:30,rent:70000},
  {id:"kitnet",cat:"casas",ico:"🏠",name:"Quitinete do bairro",desc:"Tua primeira casa, na rua da academia: encosta na porta, entra e descansa · +10 de vida · fama +8 · descansar em casa recupera +18 de CORPO 1x por semana",cost:60000,hp:10,fame:8,house:1},
  {id:"casa",cat:"casas",ico:"🏡",name:"Casa própria",desc:"Casa de bairro com varanda na rua da academia — saiu do aluguel, entra nela quando quiser · +25 de vida · fama +20 · descanso +30 de CORPO 1x por semana",cost:180000,hp:25,fame:20,house:2},
  {id:"casaGrande",cat:"casas",ico:"🏘",name:"Casa de dois andares",desc:"Sobrado com sacada e saco de pancada em casa, no lugar da casa atual na rua · +35 de vida · fama +28 · descanso +40 de CORPO 1x por semana",cost:300000,hp:35,fame:28,house:3},
  {id:"mansao",cat:"casas",ico:"🏰",name:"Mansão do campeão",desc:"O topo do bairro: piscina, academia em casa e placa dourada na rua · +45 de vida · fama +35 · descanso +55 de CORPO 1x por semana",cost:450000,hp:45,fame:35,house:4}
 ];
-var SHOP_CATS=[["carros","🚗 Carros"],["academia","🏋 Academia"],["roupa","👑 Roupa e status"],["casas","🏠 Casas do bairro"]];
+var SHOP_CATS=[["carros","🚗 Carros"],["academia","🏋 Academia"],["roupa","👑 Roupa e luva de marca"],["negocios","🏪 Negócios"],["casas","🏠 Casas do bairro"]];
 /* ===== casas do bairro: escada de moradia que APARECE na rua =====
    Comprar casa nao e so numero: a casa nasce na rua ao lado da
    academia (modelo de bairro com placa), da pra encostar na porta,
@@ -467,9 +479,9 @@ function applyHouseVisuals(){
 var CARS={
  hatch:{label:"Hatch do bairro",color:0xd7263d,scale:[1,1,1]},
  seda:{label:"Sedã do bairro",color:0x2e6ff2,scale:[1.02,.96,1.13]},
- suv:{label:"SUV blindado",color:0x23252e,scale:[1.1,1.24,1.08]},
- esportivo:{label:"Esportivo amarelo",color:0xffd23e,scale:[1.07,.87,1.06]},
- limo:{label:"Limousine do campeão",color:0x14141c,scale:[1.05,1,1.4]}};
+ suv:{label:"Picape bruta",color:0x23252e,scale:[1.1,1.24,1.08]},
+ esportivo:{label:"Esportivo do bairro",color:0xffd23e,scale:[1.07,.87,1.06]},
+ limo:{label:"Muscle do campeão",color:0x14141c,scale:[1.05,1,1.4]}};
 function shopState(){
  if(!G.shop||typeof G.shop!=="object")G.shop={owned:{},car:"hatch"};
  if(!G.shop.owned||typeof G.shop.owned!=="object")G.shop.owned={};
@@ -483,27 +495,41 @@ function shopXpMult(attrId){
   if(it.xp)m+=it.xp;
   if(it.xpForca&&attrId==="forca")m+=it.xpForca;
   if(it.xpGP&&(attrId==="guarda"||attrId==="pernas"))m+=it.xpGP;});
- return m;}
+ return Math.min(m,1.7);} /* teto: estrutura ajuda, suor continua mandando */
+function academiaTier(){
+ return shopOwned("centroCampeao")?3:shopOwned("academiaPro")?2:
+  shopOwned("academiaPropria")?1:0;}
+function nextAcademiaItem(){
+ return !shopOwned("academiaPropria")?shopItem("academiaPropria"):
+  !shopOwned("academiaPro")?shopItem("academiaPro"):
+  !shopOwned("centroCampeao")?shopItem("centroCampeao"):null;}
 function shopHpBonus(){
  var hp=shopOwned("vestiarioLuxo")?15:0;
+ SHOP.forEach(function(it){if(it.cat==="roupa"&&it.hp&&shopOwned(it.id))hp+=it.hp;}); /* marca: bônus pequeno */
  var h=houseInfo();if(h)hp+=h.hp; /* vida da maior casa que tu tem */
  return hp;}
 function applyShopVisuals(){
  var st=shopState(),car=CARS[st.car]||CARS.hatch;
  if(window.__carPaint)window.__carPaint.color.setHex(car.color);
  if(typeof gymCar!=="undefined"&&gymCar)gymCar.scale.set(car.scale[0],car.scale[1],car.scale[2]);
- var V=window.__gymVis;if(!V)return;
+ /* carro comprado muda de verdade na rua: cada modelo tem seu
+    visual (quebra-mato, neon, entrada de ar) além de cor/escala */
+ if(window.__carExtras)Object.keys(window.__carExtras).forEach(function(k){
+  window.__carExtras[k].visible=(k===st.car);});
+ var V=window.__gymVis;
+ if(typeof applyWealthVisuals==="function")try{applyWealthVisuals();}catch(e){}
+ if(!V)return;
  if(V.floorMat){
   var pro=shopOwned("tatamePro")||shopOwned("academiaCompleta");
   V.floorMat.roughness=pro?.34:.6;V.floorMat.clearcoat=pro?.75:.3;
   V.floorMat.color.setHex(pro?0xd8ecff:0xffffff);}
- if(V.ledMat)V.ledMat.emissiveIntensity=(shopOwned("luzNova")||shopOwned("academiaCompleta"))?3.2:1.1;
- if(V.gymLight)V.gymLight.intensity=(shopOwned("luzNova")||shopOwned("academiaCompleta"))?55:22;
+ if(V.ledMat)V.ledMat.emissiveIntensity=(shopOwned("luzNova")||shopOwned("academiaCompleta")||academiaTier()>=2)?3.2:1.1;
+ if(V.gymLight)V.gymLight.intensity=(shopOwned("luzNova")||shopOwned("academiaCompleta")||academiaTier()>=2)?55:22;
  if(V.lockerMats)V.lockerMats.forEach(function(m,i){
   m.color.setHex(shopOwned("vestiarioLuxo")?(i%2?0xd4a017:0xb8860b):(i%2?0xc21835:0x2c4a7e));});
  if(V.bagMat)V.bagMat.roughness=shopOwned("sacoPro")?.28:.5;
- if(V.octGroup)V.octGroup.visible=shopOwned("octogono")||shopOwned("academiaCompleta");
- if(V.champBanner)V.champBanner.visible=shopOwned("academiaCompleta");
+ if(V.octGroup)V.octGroup.visible=shopOwned("octogono")||shopOwned("academiaCompleta")||academiaTier()>=3;
+ if(V.champBanner)V.champBanner.visible=shopOwned("academiaCompleta")||academiaTier()>=1;
  applyHouseVisuals(); /* casa da rua troca pelo nivel comprado */
 }
 function buyShop(id){
@@ -514,16 +540,22 @@ function buyShop(id){
    showBanner("🚗 "+it.name+" na rua!","É esse que vai te levar pra luta.",1.8);}
   else if(it.lookShorts!=null){G.look.shorts=it.lookShorts;saveGame();
    try{rebuildFighter(P,playerCfg());}catch(e){}sfx("good");
-   showBanner("🩳 Shorts dourado vestido!","Olha no espelho do vestiário.",1.8);}
+   showBanner(it.ico+" "+it.name+" vestido!","Olha no espelho do vestiário. "+it.desc,2);}
   else if(it.lookGloves!=null){G.look.gloves=it.lookGloves;saveGame();
    try{rebuildFighter(P,playerCfg());}catch(e){}sfx("good");
-   showBanner("🧤 Luva neon vestida!","Brilha na arena.",1.8);}
+   showBanner(it.ico+" "+it.name+" vestida!","Brilha na arena. "+it.desc,2);}
+  else if(it.rent){sfx("good");
+   showBanner("🏪 Loja sua!","A placa já é do campeão e o aluguel de "+fmt(it.rent)+" cai toda semana, depois da luta.",3);}
+  else if(it.cat==="academia"&&academiaTier()){sfx("good");
+   showBanner(it.ico+" "+it.name,"É tua. Equipamento novo já tá aparecendo na academia e o treino rende mais.",3);}
   else if(it.house){sfx("good");
    showBanner(it.ico+" "+it.name,
     "Tá na rua, do lado da academia. Sai pela porta, encosta na casa e entra pra descansar.",2.8);}
   renderShop();if($("menuOverlay").classList.contains("open"))renderMenu();
   return;}
- if(G.money<it.cost){showBanner("Falta grana","Isso custa "+fmt(it.cost)+". Chama contrato no celular, ganha bolsa e volta.",2);sfx("bad");return;}
+ if(it.req&&!st.owned[it.req]){var _rq=shopItem(it.req);
+  showBanner("Um passo de cada vez","Antes precisa: "+(_rq?_rq.name:it.req)+". Depois esse aqui abre.",2.4);sfx("bad");return;}
+ if(G.money<it.cost){showBanner("Falta grana","Isso custa "+fmt(it.cost)+". Tu tem "+fmt(G.money)+". Chama contrato no celular, ganha bolsa e volta.",2);sfx("bad");return;}
  G.money-=it.cost;st.owned[id]=true;
  if(it.car)st.car=it.car;
  if(it.fame)G.fame+=it.fame;
@@ -533,22 +565,260 @@ function buyShop(id){
  applyShopVisuals();
  if(it.lookShorts!=null||it.lookGloves!=null)
   try{rebuildFighter(P,playerCfg());}catch(e){}
- if(it.car||it.house||id==="academiaCompleta"){
+ if(it.car||it.house||it.rent||academiaTier()&&it.cat==="academia"||id==="academiaCompleta"){
   try{feedAdd({who:(G.fighterName||"Cria do Ringue"),me:true,
    text:(it.car?"🚗 Comprei meu "+it.name.toLowerCase()+"! A torcida venceu junto.":
     id==="mansao"?"🏰 Mansão do campeão! Quem diria, cria do ringue.":
     id==="casaGrande"?"🏘 Sobrado de dois andares! A família subiu de vida.":
     id==="casa"?"🏡 Casa própria! Saí do aluguel, família.":
     id==="kitnet"?"🏠 Primeira casa minha na torcida! Pequena, mas é minha.":
+    it.rent?"🏪 Comprei o mercadinho do bairro! Agora a loja é do campeão e o aluguel cai toda semana.":
+    id==="centroCampeao"?"👑 Centro do campeão pronto! A academia virou estrutura de elite.":
+    id==="academiaPro"?"🏋 Academia profissional pronta! Treino de outro nível agora.":
+    id==="academiaPropria"?"🔑 A academia agora é MINHA! Placa na rua e tudo.":
     "🏟 Academia reformada! Agora é estrutura de campeão."),
    poster:"",comments:feedComments("quebrada",null,null)});}catch(e){}}
  sfx("cash");buzz([20,30,20]);saveGame();updateChips();
  showBanner(it.ico+" "+it.name+"!",it.house?
   "Comprado por "+fmt(it.cost)+". Ela já tá na rua, do lado da academia — encosta na porta e entra pra ver tua casa.":
-  "Comprado por "+fmt(it.cost)+". "+it.desc,it.house?3.4:2.4);
+  it.rent?"Comprado por "+fmt(it.cost)+". Olha a placa nova no mercadinho: aluguel de "+fmt(it.rent)+" por semana, caindo depois da luta.":
+  it.cat==="academia"&&academiaTier()?"Comprado por "+fmt(it.cost)+". Entra na academia e olha o equipamento novo — e o treino já rende mais XP.":
+  "Comprado por "+fmt(it.cost)+". "+it.desc,(it.house||it.rent)?3.6:2.6);
  pushNews("Loja do Ringue: você comprou "+it.name+" por "+fmt(it.cost)+".");
  renderShop();if($("menuOverlay").classList.contains("open"))renderMenu();
  if($("phoneOverlay").classList.contains("open"))renderPhone();
+}
+
+/* ===== gastar a bolada: equipe completa, festa, investir, loja sua =====
+   Quem juntou milhões tem onde gastar NO MUNDO, andando até a
+   pessoa/placa — nunca botão solto. Equipe contratada aparece na
+   academia e cobra salário por semana; festa do cinturão acontece
+   no ringue do bairro com gente e luz; investir num novato faz ele
+   lutar toda semana e tu ganha junto; loja comprada paga aluguel.
+   Tudo salva na carreira e o efeito é real (XP, CORPO, fama, grana). */
+var WEALTH_TEAM=[
+ {id:"treinador",ico:"🧢",name:"Treinador de elite",person:"Coach Renan",
+  desc:"XP de todo treino +20%",sign:450000,salary:22000,
+  fala:"“Assinou comigo, o treino rende de verdade. XP a mais em tudo, toda semana que o salário cair.”"},
+ {id:"fisio",ico:"🩺",name:"Fisioterapeuta",person:"Dra. Camila",
+  desc:"depois da luta o CORPO apanha 40% menos e recupera +8",sign:320000,salary:15000,
+  fala:"“Eu cuido do teu corpo depois da luta: menos desgaste e recuperação de verdade.”"},
+ {id:"nutri",ico:"🥗",name:"Nutricionista",person:"Nutri Paula",
+  desc:"comida recupera +50% de CORPO e descanso em casa +10",sign:260000,salary:12000,
+  fala:"“Comigo, comida vira corpo de verdade: cada refeição rende metade a mais.”"}];
+function wealthBlank(){return {team:{treinador:false,fisio:false,nutri:false},
+ teamPaidWeek:0,rentWeek:0,invest:null,festaWeek:0,festaCount:0};}
+function wealthState(){
+ if(!G.wealth||typeof G.wealth!=="object")G.wealth=wealthBlank();
+ var w=G.wealth;
+ if(!w.team||typeof w.team!=="object")w.team={};
+ WEALTH_TEAM.forEach(function(m){w.team[m.id]=!!w.team[m.id];});
+ if(typeof w.teamPaidWeek!=="number")w.teamPaidWeek=0;
+ if(typeof w.rentWeek!=="number")w.rentWeek=0;
+ if(typeof w.festaWeek!=="number")w.festaWeek=0;
+ if(typeof w.festaCount!=="number")w.festaCount=0;
+ if(w.invest&&typeof w.invest!=="object")w.invest=null;
+ return w;}
+function wealthWeek(){return (typeof life==="function")?life().weekN:1;}
+function wealthTeamMember(id){
+ for(var i=0;i<WEALTH_TEAM.length;i++)if(WEALTH_TEAM[i].id===id)return WEALTH_TEAM[i];
+ return null;}
+function wealthTeamSalary(){
+ var w=wealthState(),tot=0;
+ WEALTH_TEAM.forEach(function(m){if(w.team[m.id])tot+=m.salary;});
+ return tot;}
+function wealthTeamActive(id){
+ var w=wealthState();
+ return !!w.team[id]&&w.teamPaidWeek===wealthWeek();}
+function wealthAnyTeam(){
+ var w=wealthState();
+ return WEALTH_TEAM.some(function(m){return w.team[m.id];});}
+function hireWealthTeam(id){
+ var m=wealthTeamMember(id);if(!m)return;
+ var w=wealthState();
+ if(w.team[id]){
+  if(w.teamPaidWeek!==wealthWeek()){
+   var sal=wealthTeamSalary();
+   if(G.money<sal){showBanner("Salário da equipe","A equipe tá parada esperando "+fmt(sal)+" da semana. Tu tem "+fmt(G.money)+".",2.6);sfx("bad");return;}
+   G.money-=sal;w.teamPaidWeek=wealthWeek();
+   sfx("cash");buzz(20);saveGame();updateChips();
+   showBanner("💼 Equipe paga!","Salário da semana "+fmt(sal)+" pago. Todo mundo de volta ao trabalho.",2.6);
+   pushNews("Equipe completa: salário da semana pago ("+fmt(sal)+").");
+   if(typeof applyWealthVisuals==="function")applyWealthVisuals();
+   return;}
+  _gymPromptMuteUntil=Date.now()+3600;
+  showCoachHint("<b>"+m.person+"</b> · "+m.name+": "+m.fala+
+   " <small>salário "+fmt(m.salary)+"/semana · equipe toda "+fmt(wealthTeamSalary())+"/semana</small>",3.8);
+  sfx("good");return;}
+ if(G.money<m.sign){showBanner("Falta grana",
+  m.person+" ("+m.name+") assina por "+fmt(m.sign)+" e cobra "+fmt(m.salary)+" por semana. Tu tem "+fmt(G.money)+".",2.8);sfx("bad");return;}
+ G.money-=m.sign;w.team[id]=true;w.teamPaidWeek=wealthWeek();
+ sfx("cash");buzz([20,30,20]);saveGame();updateChips();
+ showBanner(m.ico+" "+m.person+" na equipe!",
+  "Assinou por "+fmt(m.sign)+". "+m.desc+". Salário "+fmt(m.salary)+" por semana, sai depois da luta.",3.4);
+ pushNews("Equipe completa: "+m.person+" ("+m.name+") assinou com o campeão.");
+ try{feedAdd({who:(G.fighterName||"Cria do Ringue"),me:true,
+  text:m.ico+" Equipe crescendo: "+m.person+" agora cuida de mim. "+m.desc+".",
+  poster:"",comments:feedComments("quebrada",null,null)});}catch(e){}
+ if(typeof applyWealthVisuals==="function")applyWealthVisuals();
+}
+var FESTA_COST=350000;
+function throwParty(){
+ var w=wealthState();
+ if(!(G.champion||G.titles>0)){
+  showBanner("Festa é de campeão","Ganha o cinturão primeiro. Aí a festa aqui no ringue do bairro é por tua conta — e a rua inteira vem.",3);
+  sfx("bad");return;}
+ if(w.festaWeek===wealthWeek()){
+  showBanner("Festa já rolou essa semana","A rua ainda tá comentando. Semana que vem, depois da luta, tem outra.",2.6);
+  sfx("bad");return;}
+ if(G.money<FESTA_COST){showBanner("Falta grana",
+  "Festa do cinturão custa "+fmt(FESTA_COST)+" (som, luz, comida pra rua inteira). Tu tem "+fmt(G.money)+".",2.8);sfx("bad");return;}
+ G.money-=FESTA_COST;w.festaWeek=wealthWeek();w.festaCount++;
+ G.fame+=30;G.respect=clamp(G.respect+5,0,100);
+ if(typeof life==="function")life().body=clamp(life().body-6,0,100);
+ G._partyUntil=Date.now()+90000;
+ sfx("cheer");buzz([30,40,30,40,60]);saveGame();updateChips();
+ showBanner("🎉 FESTA DO CAMPEÃO!",
+  "Ringue do bairro lotado, luz acesa e a rua inteira comemorando contigo. Fama +30 · respeito +5 · CORPO −6 (festa cansa).",3.6);
+ pushNews("Festa do cinturão no ringue do bairro: a rua inteira comemorou com o campeão.");
+ try{feedAdd({who:(G.fighterName||"Cria do Ringue"),me:true,
+  text:"🎉 Festa do cinturão no ringue do bairro! Obrigado, rua. Essa vitória é nossa.",
+  poster:"",comments:feedComments("quebrada",null,null)});}catch(e){}
+ if(typeof applyWealthVisuals==="function")applyWealthVisuals();
+}
+var INVEST_FIRST=600000,INVEST_STEP=300000,INVEST_MAX=2400000;
+function investNovato(){
+ var w=wealthState();
+ if(!w.invest){
+  if(G.money<INVEST_FIRST){showBanner("Falta grana",
+   "Virar empresário do Caio “Relâmpago” custa "+fmt(INVEST_FIRST)+" de investimento inicial. Tu tem "+fmt(G.money)+".",2.8);sfx("bad");return;}
+  G.money-=INVEST_FIRST;
+  w.invest={name:"Caio",nick:"Relâmpago",power:58,wins:0,losses:0,
+   invested:INVEST_FIRST,earned:0,lastWeek:wealthWeek()};
+  sfx("cash");buzz([20,30,20]);saveGame();updateChips();
+  showBanner("🥊 Caio “Relâmpago” é teu lutador!",
+   "Investiu "+fmt(INVEST_FIRST)+". Ele luta toda semana no amador: quando vencer, tu ganha junto. Encosta nele pra acompanhar ou investir mais.",3.8);
+  pushNews("Empresário novo na área: o campeão investiu no novato Caio “Relâmpago”.");
+  if(typeof applyWealthVisuals==="function")applyWealthVisuals();
+  return;}
+ var inv=w.invest;
+ if(inv.invested>=INVEST_MAX){
+  _gymPromptMuteUntil=Date.now()+3600;
+  showCoachHint("<b>Caio “Relâmpago”</b> · teu lutador: cartel <b>"+inv.wins+"V · "+inv.losses+
+   "D</b> · força "+Math.round(inv.power)+" · investido "+fmt(inv.invested)+
+   " · já te rendeu "+fmt(inv.earned)+". <small>investimento no teto — agora é colher</small>",4);
+  sfx("good");return;}
+ if(G.money<INVEST_STEP){showBanner("Falta grana",
+  "Investir mais no Caio custa "+fmt(INVEST_STEP)+". Tu tem "+fmt(G.money)+
+  ". Cartel dele: "+inv.wins+"V · "+inv.losses+"D · já te rendeu "+fmt(inv.earned)+".",3);sfx("bad");return;}
+ G.money-=INVEST_STEP;inv.invested+=INVEST_STEP;
+ inv.power=clamp(inv.power+3,40,88);
+ sfx("cash");buzz(20);saveGame();updateChips();
+ showBanner("📈 Investiu mais no Caio!",
+  "Total investido "+fmt(inv.invested)+" · força dele "+Math.round(inv.power)+
+  " · cartel "+inv.wins+"V · "+inv.losses+"D · já te rendeu "+fmt(inv.earned)+".",3.2);
+ pushNews("O empresário do Caio “Relâmpago” investiu mais "+fmt(INVEST_STEP)+" no novato.");
+ if(typeof applyWealthVisuals==="function")applyWealthVisuals();
+}
+/* semana virou (depois da luta): salário sai, aluguel entra,
+   novato luta. Devolve linhas pro contracheque — nada escondido. */
+function wealthWeekly(){
+ var w=wealthState(),week=wealthWeek(),rows="";
+ var sal=wealthTeamSalary();
+ if(sal>0&&w.teamPaidWeek!==week){
+  if(G.money>=sal){
+   G.money-=sal;w.teamPaidWeek=week;
+   rows+="<div class='earnRow'><span>💼 Salário da equipe completa</span><span class='amt'>−"+fmt(sal)+"</span></div>";
+   pushNews("Equipe completa: salário da semana pago ("+fmt(sal)+").");
+  }else{
+   rows+="<div class='earnRow'><span>💼 Equipe sem salário</span><span class='amt'>faltou "+fmt(sal)+" · equipe parada até pagar na academia</span></div>";
+   pushNews("Equipe completa parada: salário de "+fmt(sal)+" não caiu. Paga na academia pra voltar o efeito.");
+  }}
+ var loja=shopItem("lojaMercado");
+ if(loja&&shopOwned("lojaMercado")&&w.rentWeek!==week){
+  w.rentWeek=week;G.money+=loja.rent;
+  rows+="<div class='earnRow'><span>🏪 Aluguel do mercadinho (loja sua)</span><span class='amt'>+"+fmt(loja.rent)+"</span></div>";
+  pushNews("Aluguel do mercadinho caiu: +"+fmt(loja.rent)+" pro campeão dono da loja.");
+ }
+ var inv=w.invest;
+ if(inv&&inv.lastWeek!==week){
+  inv.lastWeek=week;
+  var chance=clamp(.38+inv.power/220,0,.86);
+  var win=Math.random()<chance;
+  if(win){
+   inv.wins++;
+   var gain=Math.round((52000+inv.power*650)*Math.sqrt(inv.invested/INVEST_FIRST));
+   inv.earned+=gain;G.money+=gain;
+   inv.power=clamp(inv.power+1.2,40,88);
+   rows+="<div class='earnRow'><span>🥊 Caio “Relâmpago” venceu no amador ("+inv.wins+"V · "+inv.losses+"D)</span><span class='amt'>+"+fmt(gain)+" pra ti</span></div>";
+   pushNews("Caio “Relâmpago”, lutador do campeão, venceu no amador e rendeu "+fmt(gain)+" pro empresário.");
+  }else{
+   inv.losses++;
+   rows+="<div class='earnRow'><span>🥊 Caio “Relâmpago” perdeu no amador ("+inv.wins+"V · "+inv.losses+"D)</span><span class='amt'>sem ganho essa semana</span></div>";
+   pushNews("Caio “Relâmpago” perdeu no amador. Empresário também sente a derrota.");
+  }}
+ if(rows)updateChips();
+ return rows;
+}
+function wealthSanitize(x){
+ var w=wealthBlank();
+ if(!x||typeof x!=="object")return w;
+ if(x.team&&typeof x.team==="object")
+  WEALTH_TEAM.forEach(function(m){w.team[m.id]=!!x.team[m.id];});
+ w.teamPaidWeek=clamp(Math.round(+x.teamPaidWeek||0),0,9999);
+ w.rentWeek=clamp(Math.round(+x.rentWeek||0),0,9999);
+ w.festaWeek=clamp(Math.round(+x.festaWeek||0),0,9999);
+ w.festaCount=clamp(Math.round(+x.festaCount||0),0,9999);
+ if(x.invest&&typeof x.invest==="object"&&x.invest.name){
+  var iv=x.invest;
+  w.invest={name:String(iv.name).slice(0,24),nick:String(iv.nick||"").slice(0,24),
+   power:clamp(+iv.power||58,40,88),wins:clamp(Math.round(+iv.wins||0),0,9999),
+   losses:clamp(Math.round(+iv.losses||0),0,9999),
+   invested:clamp(Math.round(+iv.invested||0),0,INVEST_MAX),
+   earned:clamp(Math.round(+iv.earned||0),0,999999999),
+   lastWeek:clamp(Math.round(+iv.lastWeek||0),0,9999)};}
+ return w;}
+
+/* ===== comida do mercadinho: geladeira nao nasce cheia =====
+   Compra andando no mercadinho da rua, guarda na geladeira de
+   casa e come pra recuperar o CORPO (condicao que muda vida e
+   mao na luta). Sem casa, come no balcao do mercadinho mesmo. */
+var FOODS=[
+ {id:"banana",ico:"🍌",name:"Banana",cost:12,corpo:5,desc:"energia rápida antes do treino"},
+ {id:"leite",ico:"🥛",name:"Leite",cost:15,corpo:6,desc:"cálcio pro osso aguentar a grade"},
+ {id:"ovo",ico:"🥚",name:"Caixa de ovos",cost:25,corpo:8,desc:"proteína barata de campeão"},
+ {id:"frango",ico:"🍗",name:"Frango assado",cost:45,corpo:14,desc:"o clássico da dieta de lutador"},
+ {id:"carne",ico:"🥩",name:"Carne na chapa",cost:60,corpo:18,desc:"ferro e força pra semana"},
+ {id:"whey",ico:"🥤",name:"Whey protein",cost:90,corpo:22,desc:"pós-treino de gente grande"}];
+function foodState(){if(!G.food||typeof G.food!=="object")G.food={};return G.food;}
+function foodItem(id){for(var i=0;i<FOODS.length;i++)if(FOODS[i].id===id)return FOODS[i];return null;}
+function foodCount(){var st=foodState(),n=0;FOODS.forEach(function(f){n+=st[f.id]||0;});return n;}
+function buyFood(id){
+ var f=foodItem(id);if(!f)return;
+ if(G.money<f.cost){showBanner("Falta grana",f.ico+" "+f.name+" custa "+fmt(f.cost)+". Tu tem "+fmt(G.money)+".",1.8);sfx("bad");return;}
+ G.money-=f.cost;var st=foodState();st[id]=(st[id]||0)+1;
+ sfx("cash");buzz([15,25,15]);saveGame();updateChips();
+ showBanner(f.ico+" "+f.name+" na sacola",
+  houseTier()?"Vai pra tua geladeira em casa. Come lá pra recuperar +"+f.corpo+" de CORPO.":
+   "Sem casa ainda: come no balcão do mercadinho pra recuperar +"+f.corpo+" de CORPO.",2.2);
+ pushNews("Mercadinho: você comprou "+f.name.toLowerCase()+" por "+fmt(f.cost)+".");
+}
+function eatFood(){
+ var st=foodState(),best=null;
+ FOODS.forEach(function(f){if((st[f.id]||0)>0&&(!best||f.corpo>best.corpo))best=f;});
+ if(!best){
+  showBanner("Geladeira vazia","Nada pra comer aqui. Passa no mercadinho da rua e compra comida de verdade.",2.4);
+  sfx("bad");return;}
+ var lf=life();
+ if(lf.body>=100){
+  showBanner("Corpo no talo","CORPO já tá em 100. Guarda a comida pra depois do treino ou da luta.",2);
+  sfx("bad");return;}
+ st[best.id]--;var before=lf.body;
+ var _corpo=wealthTeamActive("nutri")?Math.round(best.corpo*1.5):best.corpo;
+ lf.body=clamp(lf.body+_corpo,0,100);
+ sfx("good");buzz(20);saveGame();updateChips();
+ showBanner(best.ico+" Comeu "+best.name.toLowerCase(),
+  "CORPO "+before+" → "+lf.body+" (+"+(lf.body-before)+")"+(wealthTeamActive("nutri")?" · Nutri Paula fez render":"")+". Restam "+foodCount()+" itens na geladeira.",2.6);
 }
 function renderShop(){
  var box=$("shopBody");if(!box)return;
@@ -556,7 +826,7 @@ function renderShop(){
  var html="<div class='pStat'><div><small>SEU DINHEIRO</small>"+fmt(G.money)+"</div>"+
   "<div><small>CARRO ATUAL</small>"+CARS[st.car].label+"</div>"+
   "<div><small>FAMA ⭐</small>"+G.fame+"</div></div>";
- html+="<p style='color:#cfc9f2;font-weight:700;font-size:13px;line-height:1.5'>Luva, equipamento, carro, academia e status num lugar só — tudo aparece no jogo de verdade. A loja da rua tá em obra; por enquanto compra aqui.</p>";
+ html+="<p style='color:#cfc9f2;font-weight:700;font-size:13px;line-height:1.5'>A rua do bairro tem loja de verdade: <b>loja de roupa de luta</b>, <b>mercadinho</b> e <b>loja de carro</b> — sai pela porta da academia e anda até lá. <b>Academia própria</b> compra na placa da calçada em frente à academia, <b>equipe completa</b> contrata falando com cada um dentro da academia, <b>festa do cinturão</b> e <b>investir no novato</b> ficam no ringue do bairro, no fim da rua. Aqui fica o catálogo e a reforma.</p>";
  html+="<div class='cTitle' style='color:#ffd23e;font-weight:900;font-size:12px;letter-spacing:.18em;margin-top:14px'>🥊 LUVAS E EQUIPAMENTO</div><div class='shopGrid'>";
  EQUIP.forEach(function(eq){
   var owned=G.equip&&G.equip[eq.id],cant=!owned&&G.money<eq.cost,on=equipActive(eq.id);
@@ -566,17 +836,28 @@ function renderShop(){
  html+="</div>";
  SHOP_CATS.forEach(function(cat){
   html+="<div class='cTitle' style='color:#ffd23e;font-weight:900;font-size:12px;letter-spacing:.18em;margin-top:14px'>"+cat[1].toUpperCase()+"</div>";
+  if(cat[0]==="negocios")html+="<p style='color:#ffe9a8;font-weight:700;font-size:13px;line-height:1.55;margin:6px 0 2px'>Loja comprada <b>muda a placa na rua</b> e paga <b>aluguel toda semana</b>, caindo no contracheque depois da luta. Compra andando, na placa em frente ao mercadinho.</p>";
   if(cat[0]==="casas")html+="<p style='color:#ffe9a8;font-weight:700;font-size:13px;line-height:1.55;margin:6px 0 2px'>Casa comprada <b>aparece na rua</b>, do lado da academia: encosta na porta, <b>entra</b>, vê tua sala e <b>descansa pra recuperar o CORPO</b> (1x por semana). O lote já tá lá com placa de VENDE-SE pra tu ver o modelo antes. Comprar uma maior troca a casa da rua pela maior — vida e descanso valem da maior.</p>";
   html+="<div class='shopGrid'>";
   SHOP.filter(function(it){return it.cat===cat[0];}).forEach(function(it){
    var owned=!!st.owned[it.id],cant=!owned&&G.money<it.cost;
-   var state=owned?(it.car?(st.car===it.car?"✓ Na rua agora":"Tocar pra usar esse carro"):
+   var street=cat[0]!=="academia"||!!it.req||it.id==="academiaPropria"; /* academia própria compra na placa da rua, não em botão */
+   var state=owned?(it.car?(st.car===it.car?"✓ Na rua agora, na frente da academia":"Na loja de carro da rua pra trocar"):
     it.house?"✓ Na rua · encosta na porta pra entrar":
-    (it.lookShorts!=null||it.lookGloves!=null)?"✓ Teu · tocar pra vestir":"✓ Comprado"):
-    fmt(it.cost)+(cant?" · falta grana":"");
-   html+="<button class='equipBtn"+(owned?" owned":"")+(cant?" cant":"")+"' type='button' data-shop='"+it.id+"'>"+
-    "<span class='eName'>"+it.ico+" "+it.name+"</span><span class='eDesc'>"+it.desc+"</span>"+
-    "<span class='eCost'>"+state+"</span></button>";});
+    it.rent?"✓ Loja sua · aluguel "+fmt(it.rent)+"/semana":
+    (it.lookShorts!=null||it.lookGloves!=null)?"✓ Teu · veste na loja de roupa da rua":"✓ Comprado"):
+    fmt(it.cost)+(cant?" · falta grana":"")+
+    (it.req&&!st.owned[it.req]?" · precisa de "+shopItem(it.req).name:
+     street?" · compra andando na rua":"");
+   if(street){
+    html+="<div class='equipBtn"+(owned?" owned":"")+(cant?" cant":"")+"'>"+
+     "<span class='eName'>"+it.ico+" "+it.name+"</span><span class='eDesc'>"+it.desc+"</span>"+
+     "<span class='eCost'>"+state+"</span></div>";
+   }else{
+    html+="<button class='equipBtn"+(owned?" owned":"")+(cant?" cant":"")+"' type='button' data-shop='"+it.id+"'>"+
+     "<span class='eName'>"+it.ico+" "+it.name+"</span><span class='eDesc'>"+it.desc+"</span>"+
+     "<span class='eCost'>"+state+"</span></button>";
+   }});
   html+="</div>";});
  box.innerHTML=html;
  Array.prototype.forEach.call(box.querySelectorAll("[data-shop]"),function(b){
@@ -584,8 +865,15 @@ function renderShop(){
  Array.prototype.forEach.call(box.querySelectorAll("[data-equipshop]"),function(b){
   b.addEventListener("click",function(){audio();buyOrToggleEquip(b.getAttribute("data-equipshop"));renderShop();});});
 }
-function openShop(){renderShop();$("shopOverlay").classList.add("open");sfx("good");}
-function closeShop(){$("shopOverlay").classList.remove("open");refreshGymControls();}
+function openShop(){renderShop();
+ /* celular some de trás da loja (nada cortado aparecendo na
+    borda) e volta quando a loja fecha, se estava aberto */
+ var ph=$("phoneOverlay");
+ if(ph&&ph.classList.contains("open"))ph.style.visibility="hidden";
+ $("shopOverlay").classList.add("open");sfx("good");}
+function closeShop(){$("shopOverlay").classList.remove("open");
+ var ph=$("phoneOverlay");if(ph)ph.style.visibility="";
+ refreshGymControls();}
 
 /* ===== campeonatos em sequência: ganhou um, o próximo abre =====
    Seis campeonatos em fila, cada um mais difícil e pagando mais
@@ -778,10 +1066,11 @@ var G={money:200,wins:0,losses:0,champion:false,defenses:0,titles:0,challengerId
  heavy:{stage:0,defenses:0,champ:false,invited:false},
  team:{cut:"neide",prep:"rafa",mgr:null,
   aff:{jorge:20,neide:10,beto:0,marlene:0,rafa:10,ju:0,carlao:0,valdir:0,dudu:0,lili:0}},
- exFight:false,exOpp:null,exMode:null,contract:null,contractAnswer:null,camMode:"terceira",shop:{owned:{},car:"hatch"},leagueTitles:{quebrada:0,nacional:0,mundial:0,continental:0,campeoes:0,lenda:0},
+ exFight:false,exOpp:null,exMode:null,contract:null,contractAnswer:null,camMode:"terceira",shop:{owned:{},car:"hatch"},food:{},leagueTitles:{quebrada:0,nacional:0,mundial:0,continental:0,campeoes:0,lenda:0},
  /* vida fora da grade: corpo (condicao), bico (identidade) e a
     semana de 3 escolhas entre uma luta e outra */
- life:{body:82,job:null,slots:[null,null,null],closed:false,weekN:1,jobWeeks:0,quitN:0}};
+ life:{body:82,job:null,slots:[null,null,null],closed:false,weekN:1,jobWeeks:0,quitN:0},
+ wealth:{team:{treinador:false,fisio:false,nutri:false},teamPaidWeek:0,rentWeek:0,invest:null,festaWeek:0,festaCount:0}};
 
 /* ================= equipe do corner =================
    Mestre fixo + cutman, preparador e empresário escolhidos pelo
@@ -797,49 +1086,49 @@ var TEAM_CUT=[
   bio:"Ex-técnica de enfermagem do postinho. Mão fria, olho clínico: o inchaço desaba na mão dela.",
   swell:.18,guard:38,hp:.03,stamCap:0,special:0,
   face:{skin:"#54331d",hair:"#1a1208",style:"bun",beard:"none",acc:"brinco",shirt:"#38c8ff",bg:"#155e75"},
-  cfg:{gender:"f",skin:0x54331d,hair:0x1a1208,hairStyle:"bun",beard:"none",tattoo:"none",build:.94,shorts:0x1c3a4a,gloves:0x54331d,word:"CUTMAN",shirt:0x38c8ff,noGloves:true,team:true}},
+  cfg:{gender:"f",skin:0x54331d,hair:0x1a1208,hairStyle:"bun",beard:"none",tattoo:"none",build:.94,shorts:0x1c3a4a,gloves:0x54331d,word:"CUTMAN",shirt:0x38c8ff,noGloves:true,team:true,garment:"blusa"}},
  {id:"beto",name:"Beto",nick:"Navalha",role:"Cutman · fecha corte",
   bio:"Barbeiro da Navalha de dia, cutman de noite. Fecha corte e devolve vida e guarda no intervalo.",
   swell:.38,guard:48,hp:.07,stamCap:0,special:0,
   face:{skin:"#a0662c",hair:"#120b06",style:"fade",beard:"goatee",acc:"brinco",shirt:"#ffd23e",bg:"#7a5b00"},
-  cfg:{skin:0xa0662c,hair:0x120b06,hairStyle:"fade",beard:"goatee",tattoo:"arm",build:1.0,shorts:0x2a2410,gloves:0xa0662c,word:"CUTMAN",shirt:0xffd23e,noGloves:true,team:true}},
+  cfg:{skin:0xa0662c,hair:0x120b06,hairStyle:"fade",beard:"goatee",tattoo:"arm",build:1.0,shorts:0x2a2410,gloves:0xa0662c,word:"CUTMAN",shirt:0xffd23e,noGloves:true,team:true,garment:"camiseta"}},
  {id:"marlene",name:"Tia Marlene",nick:"Compressa",role:"Cutman · ervas",
   bio:"Compressa de ervas da feira e reza forte. O gelo dela devolve fôlego e especial junto.",
   swell:.42,guard:30,hp:.03,stamCap:12,special:15,
   face:{skin:"#7a4a21",hair:"#2a1a0c",style:"curly",beard:"none",acc:"lenco",shirt:"#37e08b",bg:"#14532d"},
-  cfg:{gender:"f",skin:0x7a4a21,hair:0x2a1a0c,hairStyle:"curly",beard:"none",tattoo:"none",build:1.05,shorts:0x14301f,gloves:0x7a4a21,word:"CUTMAN",shirt:0x37e08b,noGloves:true,team:true}}];
+  cfg:{gender:"f",skin:0x7a4a21,hair:0x2a1a0c,hairStyle:"curly",beard:"none",tattoo:"none",build:1.05,shorts:0x14301f,gloves:0x7a4a21,word:"CUTMAN",shirt:0x37e08b,noGloves:true,team:true,garment:"blusa"}}];
 var TEAM_PREP=[
  {id:"rafa",name:"Professor Rafa",nick:"Fôlego",role:"Preparador · treino",
   bio:"Ex-atleta da pista do bairro. Com ele, todo treino rende XP a mais.",
   xpAll:15,xpForca:0,
   face:{skin:"#8a5a33",hair:"#120b06",style:"spiky",beard:"trimmed",acc:"none",shirt:"#ff5d8f",bg:"#6d1230"},
-  cfg:{skin:0x8a5a33,hair:0x120b06,hairStyle:"spiky",beard:"trimmed",tattoo:"none",build:.92,shorts:0x33101d,gloves:0x8a5a33,word:"PREP",shirt:0xff5d8f,noGloves:true,team:true}},
+  cfg:{skin:0x8a5a33,hair:0x120b06,hairStyle:"spiky",beard:"trimmed",tattoo:"none",build:.92,shorts:0x33101d,gloves:0x8a5a33,word:"PREP",shirt:0xff5d8f,noGloves:true,team:true,garment:"camiseta"}},
  {id:"ju",name:"Juliana",nick:"Motor",role:"Preparadora · recuperação",
   bio:"Personal da praça, motor ligado. Entre rounds ela trabalha o teto de fôlego — igual nos dois corners.",
   xpAll:0,xpForca:0,
   face:{skin:"#a0662c",hair:"#1a0f06",style:"bun",beard:"none",acc:"brinco",shirt:"#b78cff",bg:"#3d1e7a"},
-  cfg:{gender:"f",skin:0xa0662c,hair:0x1a0f06,hairStyle:"bun",beard:"none",tattoo:"arm",build:.95,shorts:0x241243,gloves:0xa0662c,word:"PREP",shirt:0xb78cff,noGloves:true,team:true}},
+  cfg:{gender:"f",skin:0xa0662c,hair:0x1a0f06,hairStyle:"bun",beard:"none",tattoo:"arm",build:.95,shorts:0x241243,gloves:0xa0662c,word:"PREP",shirt:0xb78cff,noGloves:true,team:true,garment:"jaqueta"}},
  {id:"carlao",name:"Carlão",nick:"Pedra",role:"Preparador · força",
   bio:"Levanta pneu de caminhão no quintal. Força e Pernas sobem voando com ele.",
   xpAll:0,xpForca:30,
   face:{skin:"#6e4525",hair:"#120b06",style:"bald",beard:"full",acc:"corrente",shirt:"#ff8a1f",bg:"#6b2d00"},
-  cfg:{skin:0x6e4525,hair:0x120b06,hairStyle:"bald",beard:"full",tattoo:"sleeve",build:1.22,shorts:0x2e1a08,gloves:0x6e4525,word:"PREP",shirt:0xff8a1f,noGloves:true,team:true}}];
+  cfg:{skin:0x6e4525,hair:0x120b06,hairStyle:"bald",beard:"full",tattoo:"sleeve",build:1.22,shorts:0x2e1a08,gloves:0x6e4525,word:"PREP",shirt:0xff8a1f,noGloves:true,team:true,garment:"moletom"}}];
 var TEAM_MGR=[
  {id:"valdir",name:"Valdir",nick:"Contrato",role:"Empresário",
   bio:"O clássico: adianta a grana e fica com a parte dele. Sem surpresa, sem carinho.",
   advance:500,pct:10,preso:25,breakFee:700,fameWin:0,
   face:{skin:"#d99a63",hair:"#555049",style:"fade",beard:"mustache",acc:"oculos",shirt:"#2e6ff2",bg:"#16295e"},
-  cfg:{skin:0xd99a63,hair:0x555049,hairStyle:"fade",beard:"mustache",tattoo:"none",build:1.06,shorts:0x141c33,gloves:0xd99a63,word:"CONTRATO",shirt:0x2e6ff2,noGloves:true,team:true}},
+  cfg:{skin:0xd99a63,hair:0x555049,hairStyle:"fade",beard:"mustache",tattoo:"none",build:1.06,shorts:0x141c33,gloves:0xd99a63,word:"CONTRATO",shirt:0x2e6ff2,noGloves:true,team:true,garment:"social"}},
  {id:"dudu",name:"Dudu",nick:"do Pix",role:"Empresário",
   bio:"Primo que conhece todo mundo. Adiantamento menor, porcentagem menor, preso menor.",
   advance:300,pct:8,preso:15,breakFee:500,fameWin:0,
   face:{skin:"#7a4a21",hair:"#120b06",style:"curly",beard:"goatee",acc:"corrente",shirt:"#37e08b",bg:"#0c4a2c"},
-  cfg:{skin:0x7a4a21,hair:0x120b06,hairStyle:"curly",beard:"goatee",tattoo:"arm",build:.9,shorts:0x0f2a1c,gloves:0x7a4a21,word:"PIX",shirt:0x37e08b,noGloves:true,team:true}},
+  cfg:{skin:0x7a4a21,hair:0x120b06,hairStyle:"curly",beard:"goatee",tattoo:"arm",build:.9,shorts:0x0f2a1c,gloves:0x7a4a21,word:"PIX",shirt:0x37e08b,noGloves:true,team:true,garment:"camiseta"}},
  {id:"lili",name:"Lili",nick:"Eventos",role:"Empresária",
   bio:"Produtora de baile: adianta mais e tua fama sobe a cada vitória. Cobra a maior parte.",
   advance:800,pct:13,preso:35,breakFee:900,fameWin:4,
   face:{skin:"#54331d",hair:"#0d0703",style:"curly",beard:"none",acc:"brinco",shirt:"#ff4757",bg:"#5e1220"},
-  cfg:{gender:"f",skin:0x54331d,hair:0x0d0703,hairStyle:"curly",beard:"none",tattoo:"none",build:.96,shorts:0x2e0d14,gloves:0x54331d,word:"EVENTOS",shirt:0xff4757,noGloves:true,team:true}}];
+  cfg:{gender:"f",skin:0x54331d,hair:0x0d0703,hairStyle:"curly",beard:"none",tattoo:"none",build:.96,shorts:0x2e0d14,gloves:0x54331d,word:"EVENTOS",shirt:0xff4757,noGloves:true,team:true,garment:"blusa"}}];
 var TEAM_TIERS=[["Conhecendo",0],["Parceiro",25],["Família",55],["Lenda do corner",85]];
 function teamBlank(){return {cut:"neide",prep:"rafa",mgr:null,
  aff:{jorge:20,neide:10,beto:0,marlene:0,rafa:10,ju:0,carlao:0,valdir:0,dudu:0,lili:0}};}
@@ -2010,7 +2299,7 @@ function saveGame(){
   tourney:G.tourney,levels:G.levels,xp:G.xp,equip:G.equip,
   sound:G.sound,tutorialSeen:G.tutorialSeen,camp:G.camp,planKey:G.planKey,planOpp:G.planOpp,rivalBook:G.rivalBook,learned:G.learned,week:G.week,respect:G.respect,fame:G.fame,sponsor:G.sponsor,controlMode:G.controlMode,vibrate:G.vibrate,equipOn:G.equipOn,league:G.league,cageDeal:G.cageDeal,managerDeal:G.managerDeal,preso:G.preso,look:G.look,phone:G.phone,feed:(G.feed||[]).slice(0,20),scouted:G.scouted,postKey:G.postKey,posts:G.posts,points:G.points,gp:G.gp,comfort:G.comfort,
   age:G.age,gen:G.gen,fighterName:G.fighterName,protege:G.protege,hall:G.hall,records:G.records,body:G.body,contract:G.contract,
-  fightSeq:G.fightSeq||0,lastElim:G.lastElim||null,camMode:G.camMode||"terceira",contractAnswer:G.contractAnswer||null,onboard:G.onboard,lastSeen:Date.now(),warmupBoost:G.warmupBoost,ghost:G.ghost,modes:G.modes,heavy:G.heavy,team:G.team,life:G.life,promise:G.promise,shop:shopState(),leagueTitles:leagueTitlesState(),homeRestWeek:G.homeRestWeek||0,tok:(typeof tokSave==='function'?tokSave():G.tok)
+  fightSeq:G.fightSeq||0,lastElim:G.lastElim||null,camMode:G.camMode||"terceira",contractAnswer:G.contractAnswer||null,onboard:G.onboard,lastSeen:Date.now(),warmupBoost:G.warmupBoost,ghost:G.ghost,modes:G.modes,heavy:G.heavy,team:G.team,life:G.life,promise:G.promise,shop:shopState(),leagueTitles:leagueTitlesState(),homeRestWeek:G.homeRestWeek||0,food:G.food||{},wealth:wealthState(),tok:(typeof tokSave==='function'?tokSave():G.tok)
  };
  try{
   localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
@@ -2021,7 +2310,21 @@ function saveGame(){
    localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
   }catch(e2){
    try{
-    payload.feed=[];payload.tok=null;
+    payload.feed=[];
+    /* seguidores nunca voltam atrás por cota: em vez de jogar o
+       RingueTok fora (o número caía pra base no reload), salva
+       uma versão enxuta dele — contas, ganhos e histórico ficam,
+       vídeos/comentários é que saem */
+    if(payload.tok){
+     var _t=payload.tok;
+     payload.tok={v:1,seq:_t.seq||0,last:_t.last||0,unseen:0,
+      fol:_t.fol||{},hist:_t.hist||{},gain:_t.gain||{},
+      following:_t.following||{},liked:{},saved:{},videos:[],
+      pending:[],povo:!!_t.povo,fund:_t.fund||0,
+      fundTotal:_t.fundTotal||0,deals:_t.deals||[],
+      dealCd:_t.dealCd||{},offer:_t.offer||null,
+      offerCd:_t.offerCd||0,cmSeen:[]};
+    }
     if(payload.phone)payload.phone={mood:payload.phone.mood,
      oppId:payload.phone.oppId,log:[],threads:{},
      contactId:payload.phone.contactId};
@@ -2067,8 +2370,9 @@ function loadGame(){
     });
    });
   }
-  G.money=+s.money||0;G.wins=+s.wins||0;G.losses=+s.losses||0;
+  G.money=Math.round(+s.money||0);G.wins=+s.wins||0;G.losses=+s.losses||0;
  G.homeRestWeek=+s.homeRestWeek||0;
+ G.food={};if(s.food&&typeof s.food==="object")FOODS.forEach(function(f){G.food[f.id]=clamp(Math.round(+s.food[f.id]||0),0,99);});
   G.champion=!!s.champion;G.defenses=+s.defenses||0;G.titles=+s.titles||0;
   /* legado: aluno entra no elenco antes de validar o desafiante salvo */
   G.age=clamp(+s.age||(19+(G.wins+G.losses)/3),19,60); /* save antigo: idade pelo cartel */
@@ -2206,6 +2510,7 @@ function loadGame(){
   G.learned=Array.isArray(s.learned)?s.learned.filter(function(k){return ["jab","direto","cruzado","gancho","cotovelada","chutePerna","chuteCabeca","joelhada"].indexOf(k)>=0;}):[];
   G.week=(s.week&&typeof s.week==="object")?s.week:{};G.respect=clamp(+s.respect||0,0,100);G.fame=Math.max(0,+s.fame||0);
   G.life=lifeSanitize(s.life);
+  G.wealth=wealthSanitize(s.wealth); /* equipe, festa, investimento e aluguel voltam do save */
   G.sponsor=["tonho","navalha","bairro"].indexOf(s.sponsor)>=0?s.sponsor:null;
   G.controlMode=s.controlMode==="botoes"?"botoes":"gestos";G.vibrate=s.vibrate!==false;
   if(s.comfort&&typeof s.comfort==="object"){
@@ -2267,23 +2572,23 @@ function loadGame(){
       log:Array.isArray(t.log)?t.log.slice(-30).filter(function(m){
        return m&&typeof m.text==="string";}).map(function(m){
        return {who:["me","him","sys"].indexOf(m.who)>=0?m.who:"sys",
-        text:m.text.slice(0,300)};}):[]};
+        text:cleanWords(m.text).slice(0,300)};}):[]};
     });
    }
   }
   G.feed=Array.isArray(s.feed)?s.feed.slice(0,20).filter(function(f){
    return f&&typeof f.text==="string";}).map(function(f){
-   return {who:String(f.who||"Torcida").slice(0,40),me:!!f.me,
-    text:String(f.text).slice(0,400),
-    poster:typeof f.poster==="string"?f.poster.slice(0,120):"",
+   return {who:cleanWords(String(f.who||"Torcida")).slice(0,40),me:!!f.me,
+    text:cleanWords(String(f.text)).slice(0,400),
+    poster:typeof f.poster==="string"?cleanWords(f.poster).slice(0,120):"",
     img:(typeof f.img==="string"&&f.img.length<140000&&
      /^data:image\/(jpeg|png);base64,/.test(f.img))?f.img:"",
     likes:clamp(Math.round(+f.likes||0),0,999999),liked:!!f.liked,
     when:typeof f.when==="string"?f.when.slice(0,20):"agora",
     at:(isFinite(+f.at)&&+f.at>0)?+f.at:null,
     comments:Array.isArray(f.comments)?f.comments.slice(0,14).map(function(c){
-     return {who:String((c&&c.who)||"Torcida").slice(0,40),
-      text:String((c&&c.text)||"").slice(0,200)};}):[]};}):[];
+     return {who:cleanWords(String((c&&c.who)||"Torcida")).slice(0,40),
+      text:cleanWords(String((c&&c.text)||"")).slice(0,200)};}):[]};}):[];
   var _promId=(s.promise&&typeof s.promise==="object")?entrantId(s.promise.oppId):null;
   G.promise=(_promId!=null&&_promId>=0&&
    ["ko1","semcair","pontos"].indexOf(s.promise.kind)>=0)?
@@ -2347,7 +2652,7 @@ function resetCareer(){
  G.heavy={stage:0,defenses:0,champ:false,invited:false};
  G.promise=null;G.postFight=null;G.lastElim=null;G._promiseSel="";G._phonePostFight=false;
  G.phone={mood:null,oppId:-1,log:[],threads:{},contactId:null};
- G.shop={owned:{},car:"hatch"};G.leagueTitles={quebrada:0,nacional:0,mundial:0,continental:0,campeoes:0,lenda:0};applyShopVisuals();
+ G.shop={owned:{},car:"hatch"};G.food={};G.wealth=wealthBlank();G.leagueTitles={quebrada:0,nacional:0,mundial:0,continental:0,campeoes:0,lenda:0};applyShopVisuals();
  G.life=lifeBlank();
  G.tok=null;
  G.team=teamBlank();
@@ -2882,6 +3187,12 @@ var OCT_R=4.55; /* raio jogável até a grade */
     new THREE.MeshStandardMaterial({color:benchCols[ri],roughness:.8}));
    bench.rotation.x=Math.PI/2;bench.scale.set(1,1,.5);bench.userData.bench=true;
    bench.position.y=row[1]-.10;arena.add(bench);window.__tiers.push(bench);
+   /* apoio do banco ate o degrau: anel solto no ar lia torcida
+      flutuando (playtest) — faixa solida fecha banco x degrau */
+   var riser=new THREE.Mesh(new THREE.CylinderGeometry(row[0],row[0],.56,64,1,true),
+    new THREE.MeshStandardMaterial({color:0x23264a,roughness:.92,side:THREE.DoubleSide}));
+   riser.position.y=row[1]-.38;riser.receiveShadow=true;
+   arena.add(riser);window.__tiers.push(riser);
   });
   var wall=new THREE.Mesh(new THREE.CylinderGeometry(18.85,18.85,7.6,48,1,true),
    new THREE.MeshStandardMaterial({map:wallTex,roughness:.95,side:THREE.BackSide}));
@@ -2907,7 +3218,7 @@ var OCT_R=4.55; /* raio jogável até a grade */
     if(rnd()<.10)continue; /* lugar vazio aqui e ali */
     var stand=ri===3&&rnd()<.38;
     var seatY=row[1],footY=seatY-.62,sc=.92+rnd()*.16;
-    window.__crowdBase.push({a:ang,r:row[0]+(rnd()-.5)*.22,seatY:seatY,
+    window.__crowdBase.push({a:ang,r:row[0]+(rnd()-.5)*.10,seatY:seatY,
      y:stand?footY+.95*sc:seatY+.36*sc,
      hy:stand?footY+1.52*sc:seatY+.84*sc,
      sx:0,cz:0,rot:ang+Math.PI,p:rnd()*7,sc:sc,w:.9+rnd()*.3,
@@ -3029,6 +3340,8 @@ var OCT_R=4.55; /* raio jogável até a grade */
     x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=6;x.strokeRect(8,8,w-16,h-16);
     x.fillStyle="#ffffff";x.font="italic 900 "+(bn[0].length>12?42:54)+"px Archivo, Arial";x.textAlign="center";x.fillText(bn[0],w/2,66);
    });
+   /* faixa do tipo da luta: redesenhável (contrato não é torneio) */
+   if(bi===2)window.__fightBannerTex=bTex;
    var ba=bi/4*Math.PI*2+Math.PI/5;
    var banner=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.86),
     new THREE.MeshBasicMaterial({map:bTex,side:THREE.DoubleSide}));
@@ -3286,6 +3599,220 @@ function updateCrowd(t){
  if(arms)arms.instanceMatrix.needsUpdate=true;
 }
 
+
+/* ===== machucado progressivo: o corpo conta a luta =====
+   Pedido do Isaque: melhorar o jeito que a pessoa fica quando
+   vai ficando machucada. Uma fonte só pros dois lutadores:
+   vida perdida + dano por região (cabeça/corpo/perna) + hematoma
+   viram três intensidades (0..1) que alimentam a pele (olho
+   inchado/roxo, corte leve só no forte, costela e coxa marcadas),
+   a postura (ombro pesado, guarda caindo, cabeça baixa), o passo
+   arrastado e a respiração pesada. Degraus legíveis no corpo:
+   Firme -> Abalado -> Quebrado. Só visual: dano, pontos e
+   velocidade seguem as regras de sempre, iguais dos dois lados.
+   No corner o gelo/água alivia um pedaço e o resto desce devagar
+   depois do sino — machucado não apaga do nada. */
+function hurtTarget(f){
+ var inFight=typeof G!=="undefined"&&(G.phase==="fighting"||G.phase==="roundEnd"||
+  G.phase==="finished"||G.phase==="decision"||G.phase==="intro");
+ var isFighter=(typeof P!=="undefined"&&f===P)||(typeof E!=="undefined"&&f===E);
+ if(!inFight||!isFighter)return {head:0,body:0,leg:0,overall:0};
+ var hpLost=f.maxHp?clamp(1-f.hp/f.maxHp,0,1):0;
+ var zh=zoneLvl(f,"head"),zb=zoneLvl(f,"body"),zl=zoneLvl(f,"leg");
+ var br=clamp(f.bruise||0,0,1);
+ var head=clamp(zh*1.18+hpLost*.20+br*.12,0,1);
+ var body=clamp(zb*1.18+hpLost*.17+br*.12,0,1);
+ var leg=clamp(zl*1.22+hpLost*.14+br*.10,0,1);
+ var overall=clamp(hpLost*.70+Math.max(zh,zb,zl)*.40+br*.16,0,1);
+ if(G.phase==="roundEnd"){ /* gelo, água e respiro: alívio parcial */
+  head*=.84;body*=.88;leg*=.90;overall*=.86;
+ }
+ return {head:head,body:body,leg:leg,overall:overall};
+}
+function hurtTierOf(overall){return overall>=.62?2:overall>=.34?1:0;}
+function hurtState(f,dt){
+ var tgt=hurtTarget(f);
+ var s=f._hurtShown;
+ if(!s)s=f._hurtShown={head:0,body:0,leg:0,overall:0};
+ var inFight=typeof G!=="undefined"&&(G.phase==="fighting"||G.phase==="roundEnd");
+ if(tgt.overall<.015&&!inFight){
+  s.head=s.body=s.leg=s.overall=0; /* luta nova/academia: corpo limpo */
+ }else if(dt>0){
+  ["head","body","leg","overall"].forEach(function(k){
+   /* sobe rápido com o golpe; desce devagar no corner/sino */
+   var rate=tgt[k]>s[k]?2.4:.5;
+   s[k]+=(tgt[k]-s[k])*(1-Math.exp(-dt*rate));
+   if(Math.abs(tgt[k]-s[k])<.002)s[k]=tgt[k];
+  });
+ }
+ var tier=hurtTierOf(s.overall);
+ /* rival: a cabeça mental (Firme/Abalado/Quebrado) também empurra
+    o degrau que se lê no corpo; o jogador lê pelo corpo machucado */
+ if(typeof E!=="undefined"&&f===E&&typeof G!=="undefined"&&!G.watching&&
+    typeof headTier==="function")tier=Math.max(tier,headTier());
+ f._hurt={head:s.head,body:s.body,leg:s.leg,overall:s.overall,tier:tier,
+  breath:1.55+s.overall*2.5+s.body*1.1}; /* respiração acelera machucado */
+ return f._hurt;
+}
+function hurtLabel(t){return ["FIRME","ABALADO","QUEBRADO"][t||0];}
+/* pele machucada localizada no shader (posição bind do modelo):
+   olho inchado/roxo com pálpebra pesada, bochecha marcada, corte
+   fino na sobrancelha com fio curto só no machucado forte (sem
+   exagero), costela/abdômen e coxa com manchas. Roupa não entra:
+   quem chama aplica na pele e o tecido cobre por cima depois. */
+function hurtGLSL(eyeY,bodyY0,bodyY1,legY0,legY1,shoulderY,bodyGate,legGate){
+ return `
+  {
+   float hFront=smoothstep(.005,.045,vBind.z);
+   float hHead=uHurt.x,hBody=uHurt.y,hLeg=uHurt.z;
+   float hDx,hDy;
+   if(hHead>.01){
+    hDx=(vBind.x+.037)/.036;hDy=(vBind.y-${eyeY})/.027;
+    float eyeL=exp(-hDx*hDx-hDy*hDy);
+    hDx=(vBind.x-.037)/.036;
+    float eyeR=exp(-hDx*hDx-hDy*hDy);
+    float eyeM=max(eyeL,eyeR*.68)*hFront;
+    col=mix(col,vec3(.145,.045,.115),clamp(eyeM*hHead*1.25,0.,.85));
+    hDx=(vBind.x+.056)/.042;hDy=(vBind.y-(${eyeY}-.058))/.040;
+    float cheekL=exp(-hDx*hDx-hDy*hDy);
+    hDx=(vBind.x-.056)/.042;
+    float cheekR=exp(-hDx*hDx-hDy*hDy);
+    float cheekM=max(cheekL,cheekR*.75)*hFront;
+    col=mix(col,vec3(.30,.065,.085),clamp(cheekM*hHead*.62,0.,.62));
+    /* pálpebra inchada: o olho pior vai fechando */
+    float lid=smoothstep(.002,.010,vBind.y-(${eyeY}+.002))*
+     (1.-smoothstep(.016,.026,vBind.y-(${eyeY}+.002)));
+    hDx=(vBind.x+.037)/.030;
+    float lidM=lid*exp(-hDx*hDx)*hFront;
+    col=mix(col,col*.70+vec3(.05,.015,.03),
+     clamp(lidM*smoothstep(.25,.85,hHead)*.9,0.,.9));
+    /* corte fino na sobrancelha + fio curto, só no forte */
+    float cutAmt=smoothstep(.48,.82,hHead);
+    float cutLine=1.-smoothstep(.0025,.0055,
+     abs((vBind.y-(${eyeY}+.030))-.38*(vBind.x+.045)));
+    float cutM=cutLine*smoothstep(-.075,-.062,vBind.x)*
+     (1.-smoothstep(-.026,-.016,vBind.x))*hFront;
+    col=mix(col,vec3(.28,.02,.035),clamp(cutM*cutAmt*.95,0.,.95));
+    float drip=(1.-smoothstep(.003,.006,abs(vBind.x+.030)))*
+     smoothstep(${eyeY}-.105,${eyeY}-.085,vBind.y)*
+     (1.-smoothstep(${eyeY}-.045,${eyeY}-.028,vBind.y))*hFront;
+    col=mix(col,vec3(.30,.025,.04),clamp(drip*cutAmt*.8,0.,.8));
+    hDx=vBind.x/.034;hDy=(vBind.y-(${eyeY}-.088))/.030;
+    float mouth=exp(-hDx*hDx-hDy*hDy)*hFront;
+    col=mix(col,vec3(.34,.07,.07),clamp(mouth*hHead*.5,0.,.5));
+   }
+   if(hBody>.01){
+    float bodyZone=smoothstep(${bodyY0},${bodyY0}+.06,vBind.y)*
+     (1.-smoothstep(${bodyY1}-.06,${bodyY1},vBind.y));
+    float bodyX=1.-smoothstep(.17,.23,abs(vBind.x));
+    float hPatch=.5+.5*sin(vBind.x*42.+sin(vBind.y*31.)*2.2)*
+     sin(vBind.y*36.-vBind.x*18.);
+    hPatch=smoothstep(.38,.92,hPatch);
+    float ribM=bodyZone*bodyX*hFront*(.35+.65*hPatch)*(${bodyGate||"1."});
+    col=mix(col,vec3(.29,.06,.09),clamp(ribM*hBody*.66,0.,.66));
+    hDx=(abs(vBind.x)-.30)/.085;hDy=(vBind.y-${shoulderY})/.075;
+    float shM=exp(-hDx*hDx-hDy*hDy)*hFront*(${bodyGate||"1."});
+    col=mix(col,vec3(.27,.06,.09),clamp(shM*hBody*.5,0.,.5));
+   }
+   if(hLeg>.01){
+    float legZone=smoothstep(${legY0},${legY0}+.05,vBind.y)*
+     (1.-smoothstep(${legY1}-.05,${legY1},vBind.y));
+    hDx=(vBind.x+.095)/.075;float thighL=exp(-hDx*hDx);
+    hDx=(vBind.x-.095)/.075;float thighR=exp(-hDx*hDx);
+    float hPatch2=.45+.55*sin(vBind.y*44.+sin(vBind.x*52.)*1.8);
+    float legM=legZone*max(thighL,thighR*.8)*hFront*
+     (.4+.6*smoothstep(.2,.95,hPatch2))*(${legGate||"1."});
+    col=mix(col,vec3(.28,.06,.09),clamp(legM*hLeg*.68,0.,.68));
+   }
+  }`;
+}
+/* compressa de gelo do corner: aparece no olho inchado enquanto
+   ele tá sentado no intervalo, some no sino. Peça pequena colada
+   no rosto, seguindo o osso da cabeça — nada solto flutuando. */
+function makeIcePack(bones,x,y,z){
+ if(!bones||!bones.Head)return null;
+ var mat=new THREE.MeshPhysicalMaterial({color:0xbfe6ff,roughness:.35,
+  transparent:true,opacity:0,clearcoat:.5,envMapIntensity:.6,depthWrite:false});
+ var m=gearBall(mat,.040,.030,.014);m.castShadow=false;
+ attachGear(bones.Head,m,x,y,z,-.18);
+ m.visible=false;return m;
+}
+function updateIcePack(f){
+ var m=f.model&&f.model.icePack;if(!m)return;
+ var h=f._hurt||{head:0};
+ var on=typeof G!=="undefined"&&G.phase==="roundEnd"&&
+  (f._sitAmt||0)>.45&&h.head>.24;
+ m.visible=!!on;
+ if(on)m.material.opacity=clamp(.35+h.head*.6,0,.92)*clamp(f._sitAmt,0,1);
+}
+window.__hurt=function(){
+ return {p:(typeof P!=="undefined"&&P._hurt)||null,
+  e:(typeof E!=="undefined"&&E._hurt)||null};
+};
+
+/* prova do machucado progressivo: os dois lados sobem de degrau
+   com o dano de verdade, o uniforme da pele acompanha, o corner
+   alivia sem apagar e a luta nova nasce limpa. Restaura tudo.
+   Rodar: __rdqHurtTest() */
+window.__rdqHurtTest=function(){
+ var save={phase:G.phase,watching:G.watching,
+  p:{hp:P.hp,maxHp:P.maxHp,bruise:P.bruise,zone:Object.assign({},P.zoneDmg),
+     shown:P._hurtShown,sit:P._sitAmt},
+  e:{hp:E.hp,maxHp:E.maxHp,bruise:E.bruise,zone:Object.assign({},E.zoneDmg),
+     shown:E._hurtShown,sit:E._sitAmt}};
+ var out={};
+ try{
+  G.watching=false;G.phase="fighting";
+  [P,E].forEach(function(f){f.maxHp=300;f.hp=300;f.bruise=0;
+   f.zoneDmg={head:0,body:0,leg:0};f._hurtShown=null;f._sitAmt=0;f.down=false;});
+  poseFighter(P,1,.016);poseFighter(E,1,.016);
+  out.limpo={p:P._hurt.tier,e:E._hurt.tier,
+   pU:P.model.hurtU?+P.model.hurtU.value.x.toFixed(3):null};
+  /* jogador apanhou na cabeça/corpo; rival pior, perna detonada */
+  P.hp=165;P.bruise=.45;P.zoneDmg={head:52,body:38,leg:12};
+  E.hp=84;E.bruise=.72;E.zoneDmg={head:66,body:44,leg:48};
+  for(var i=0;i<90;i++){poseFighter(P,1+i*.016,.016);poseFighter(E,1+i*.016,.016);}
+  out.machucado={pTier:P._hurt.tier,eTier:E._hurt.tier,
+   pLabel:hurtLabel(P._hurt.tier),eLabel:hurtLabel(E._hurt.tier),
+   pHead:+P._hurt.head.toFixed(2),eLeg:+E._hurt.leg.toFixed(2),
+   pU:P.model.hurtU?[+P.model.hurtU.value.x.toFixed(2),
+     +P.model.hurtU.value.y.toFixed(2)]:null,
+   eU:E.model.hurtU?[+E.model.hurtU.value.x.toFixed(2),
+     +E.model.hurtU.value.z.toFixed(2)]:null,
+   breathP:+P._hurt.breath.toFixed(2)};
+  /* corner sentado: gelo no olho, alívio parcial sem apagar */
+  G.phase="roundEnd";P._sitAmt=1;E._sitAmt=1;
+  var headBefore=P._hurt.head;
+  for(var j=0;j<120;j++){poseFighter(P,3+j*.016,.016);poseFighter(E,3+j*.016,.016);}
+  out.corner={headAntes:+headBefore.toFixed(2),
+   headDepois:+P._hurt.head.toFixed(2),
+   geloP:!!(P.model.icePack&&P.model.icePack.visible),
+   geloE:!!(E.model.icePack&&E.model.icePack.visible),
+   aindaMarcado:P._hurt.overall>.2};
+  /* sino da recuperação (mesma regra) + volta pra luta */
+  recoverBetweenRounds(P);recoverBetweenRounds(E);
+  G.phase="intro";P._sitAmt=0;E._sitAmt=0;
+  for(var k=0;k<180;k++){poseFighter(P,6+k*.016,.016);poseFighter(E,6+k*.016,.016);}
+  out.depoisDoSino={pOverall:+P._hurt.overall.toFixed(2),
+   eOverall:+E._hurt.overall.toFixed(2),
+   geloSumiu:!(P.model.icePack&&P.model.icePack.visible)};
+  /* academia/luta nova: corpo limpo, sem carregar machucado */
+  G.phase="gym";poseFighter(P,9,.016);
+  out.limpoDeNovo={pOverall:+P._hurt.overall.toFixed(3)};
+  out.ok=out.limpo.p===0&&out.machucado.pTier>=1&&out.machucado.eTier===2&&
+   out.corner.headDepois<out.corner.headAntes&&out.corner.aindaMarcado&&
+   out.depoisDoSino.geloSumiu&&out.limpoDeNovo.pOverall===0;
+ }catch(err){out.erro=String(err&&err.message||err);out.ok=false;}
+ G.phase=save.phase;G.watching=save.watching;
+ [["p",P],["e",E]].forEach(function(pr){
+  var sv=save[pr[0]],f=pr[1];
+  f.hp=sv.hp;f.maxHp=sv.maxHp;f.bruise=sv.bruise;f.zoneDmg=sv.zone;
+  f._hurtShown=sv.shown;f._sitAmt=sv.sit;
+ });
+ return out;
+};
+
+
 /* ================= lutador procedural detalhado ================= */
 var _fineTex=canvasTex(256,256,function(x,w,h){
  x.fillStyle="#808080";x.fillRect(0,0,w,h);
@@ -3399,6 +3926,7 @@ function buildFighter(cfg){
   if(cfg.beard!=="goatee"){ball(headG,hairM,-.085,-.04,.03,.035,.075,.055);ball(headG,hairM,.085,-.04,.03,.035,.075,.055);}
  }
  /* braços */
+ var gloveMeshes=[],bareHandMeshes=[];
  function buildArm(side){ /* side -1 esquerdo, +1 direito */
   var sh=new THREE.Group();sh.position.set(side*.245*B,.55,0);torso.add(sh);
   ball(sh,cfg.shirt?clothMat(cfg.shirt,.85):skin,side*.01,.01,0,.096*B,.1,.094); /* deltoide */
@@ -3413,29 +3941,40 @@ function buildFighter(cfg){
   capsule(el,sleeveTat?clothMat(0x2a3552,.55):skin,0,-.125,0,.057*B,.14);
   ball(el,sleeveTat?clothMat(0x2a3552,.55):skin,0,-.07,-.02,.052,.07,.05); /* antebraço */
   var wrist=new THREE.Group();wrist.position.y=-.27;el.add(wrist);
+  /* mão nua por baixo da luva: palma e dedos de pele, aparece
+     quando a luva sai fora da luta (nada de dedo solto) */
+  var palm=ball(wrist,skin,0,-.105,.014,.062,.082,.052);
+  palm.visible=!!cfg.noGloves;bareHandMeshes.push(palm);
+  var bareThumb=capsule(wrist,skin,-side*.058,-.13,.04,.02,.05);
+  bareThumb.rotation.z=side*.55;bareThumb.visible=!!cfg.noGloves;
+  bareHandMeshes.push(bareThumb);
   /* luva MMA: corpo, nós dos dedos, polegar, tira, dedos abertos */
   var cuff=new THREE.Mesh(new THREE.CylinderGeometry(.06,.067,.11,16),gloveM);
-  cuff.position.y=-.01;cuff.castShadow=true;wrist.add(cuff);
-  var strap=new THREE.Mesh(new THREE.TorusGeometry(.064,.014,8,20),clothMat(0x14141c,.6));
-  strap.rotation.x=Math.PI/2;strap.position.y=.035;wrist.add(strap);
+  cuff.position.y=-.01;cuff.castShadow=true;wrist.add(cuff);gloveMeshes.push(cuff);
+  var strapTone=clothMat(new THREE.Color(cfg.gloves).multiplyScalar(.58).getHex(),.6);
+  var strap=new THREE.Mesh(new THREE.TorusGeometry(.064,.014,8,20),strapTone);
+  strap.rotation.x=Math.PI/2;strap.position.y=.035;wrist.add(strap);gloveMeshes.push(strap);
   var cuffBand=new THREE.Mesh(new THREE.TorusGeometry(.065,.009,8,20),
    new THREE.MeshStandardMaterial({color:0xffd23e,roughness:.35,metalness:.5}));
-  cuffBand.rotation.x=Math.PI/2;cuffBand.position.y=-.045;wrist.add(cuffBand);
+  cuffBand.rotation.x=Math.PI/2;cuffBand.position.y=-.045;wrist.add(cuffBand);gloveMeshes.push(cuffBand);
   /* corpo acolchoado: dorso alto, barra dos nós e costura em volta */
-  ball(wrist,gloveM,0,-.105,.014,.082,.095,.092);
-  ball(wrist,gloveM,0,-.16,.034,.073,.056,.072);
-  ball(wrist,gloveM,0,-.148,.075,.068,.038,.038); /* barra dos nós dos dedos */
-  var seam=new THREE.Mesh(new THREE.TorusGeometry(.08,.006,6,24),clothMat(0x14141c,.55));
-  seam.rotation.x=Math.PI/2-.5;seam.position.set(0,-.13,.03);seam.scale.set(1,1.12,1);wrist.add(seam);
+  gloveMeshes.push(ball(wrist,gloveM,0,-.105,.014,.082,.095,.092));
+  gloveMeshes.push(ball(wrist,gloveM,0,-.16,.034,.073,.056,.072));
+  gloveMeshes.push(ball(wrist,gloveM,0,-.148,.075,.068,.038,.038)); /* barra dos nós dos dedos */
+  var seam=new THREE.Mesh(new THREE.TorusGeometry(.08,.006,6,24),strapTone);
+  seam.rotation.x=Math.PI/2-.5;seam.position.set(0,-.13,.03);seam.scale.set(1,1.12,1);wrist.add(seam);gloveMeshes.push(seam);
   for(var fi=0;fi<4;fi++){
-   ball(wrist,gloveM,-.048+fi*.032,-.188,.048,.02,.027,.031);
+   gloveMeshes.push(ball(wrist,gloveM,-.048+fi*.032,-.188,.048,.02,.027,.031));
    var fing=capsule(wrist,skin,-.048+fi*.032,-.228,.052,.0135,.035);fing.rotation.x=.35;
-   if(fi<3){var groove=new THREE.Mesh(new THREE.BoxGeometry(.006,.05,.02),clothMat(0x14141c,.6));
-    groove.position.set(-.032+fi*.032,-.19,.062);wrist.add(groove);}
+   if(fi<3){var groove=new THREE.Mesh(new THREE.BoxGeometry(.006,.05,.02),strapTone);
+    groove.position.set(-.032+fi*.032,-.19,.062);wrist.add(groove);gloveMeshes.push(groove);}
   }
   var thumb=capsule(wrist,gloveM,-side*.072,-.12,.048,.027,.062);thumb.rotation.z=side*.6;thumb.rotation.x=-.4;
-  ball(wrist,gloveM,-side*.062,-.085,.03,.034,.04,.04); /* almofada do polegar */
+  gloveMeshes.push(thumb);
+  gloveMeshes.push(ball(wrist,gloveM,-side*.062,-.085,.03,.034,.04,.04)); /* almofada do polegar */
   var logo=ball(wrist,clothMat(0xffffff,.5),0,-.082,.1,.034,.021,.012);
+  gloveMeshes.push(logo);
+  if(cfg.noGloves)gloveMeshes.forEach(function(gm){gm.visible=false;});
   return {sh:sh,el:el,wrist:wrist,side:side};
  }
  var armL=buildArm(-1),armR=buildArm(1);
@@ -3463,7 +4002,28 @@ function buildFighter(cfg){
   return {hip:hip,knee:knee,ankle:ankle,side:side};
  }
  var legL=buildLeg(-1),legR=buildLeg(1);
- return {root:root,body:body,hips:hips,torso:torso,head:headG,armL:armL,armR:armR,legL:legL,legR:legR,eyes:eyes,brows:brows,cfg:cfg};
+ /* machucado no corpo procedural: manchas coladas na pele
+    (olho, bochecha, costela, coxa) que acendem com o dano */
+ var hurtPatches=[];
+ function hurtPatch(parent,x,y,z,sx,sy,sz,color,kind){
+  var mat=new THREE.MeshStandardMaterial({color:color,transparent:true,
+   opacity:0,roughness:.85,depthWrite:false,polygonOffset:true,
+   polygonOffsetFactor:-2});
+  mat.userData.kind=kind;
+  var pp=ball(parent,mat,x,y,z,sx,sy,sz);pp.castShadow=false;
+  hurtPatches.push(mat);return pp;
+ }
+ hurtPatch(headG,-.042,.038,.098,.030,.024,.014,0x2a0d20,"head");
+ hurtPatch(headG,-.058,-.012,.082,.034,.030,.014,0x571423,"head");
+ hurtPatch(torso,-.11,.34,.128,.085,.11,.02,0x571423,"body");
+ hurtPatch(legL.hip,0,-.24,.09,.07,.11,.02,0x571423,"leg");
+ var iceMat=new THREE.MeshPhysicalMaterial({color:0xbfe6ff,roughness:.35,
+  transparent:true,opacity:0,clearcoat:.5,envMapIntensity:.6,depthWrite:false});
+ var icePack=ball(headG,iceMat,-.042,.04,.108,.04,.03,.014);
+ icePack.castShadow=false;icePack.visible=false;
+ return {root:root,body:body,hips:hips,torso:torso,head:headG,armL:armL,armR:armR,legL:legL,legR:legR,eyes:eyes,brows:brows,cfg:cfg,
+  gloveWorn:!cfg.noGloves,gloveMeshes:gloveMeshes,bareHandMeshes:bareHandMeshes,
+  hurtPatches:hurtPatches,icePack:icePack};
 }
 var PLAYER_CFG={skin:0xa0662c,hair:0x120b06,hairStyle:"fade",beard:"trimmed",tattoo:"arm",build:1.02,shorts:0xc21835,gloves:0xe01b24,word:"RINGUE"};
 /* físico do criador: efeito real leve (dano x velocidade x vida) */
@@ -3532,7 +4092,7 @@ function playerCfg(){ /* visual escolhido no criador de personagem */
 /* Mestre é corner, não lutador: camisa de equipe azul royal (cor
    que não lê pele), manga cobrindo o ombro, calça e mão nua —
    nada de blusa creme ombro de fora e luva de luta (print do dono) */
-var COACH_CFG={skin:0x7a4a21,hair:0x3a3a3a,hairStyle:"bald",beard:"full",tattoo:"none",build:1.12,shorts:0x23252e,gloves:0x7a4a21,word:"MESTRE",shirt:0x2456c8,noGloves:true,team:true};
+var COACH_CFG={skin:0x7a4a21,hair:0x3a3a3a,hairStyle:"bald",beard:"full",tattoo:"none",build:1.12,shorts:0x23252e,gloves:0x7a4a21,word:"MESTRE",shirt:0x2456c8,noGloves:true,team:true,garment:"moletom"};
 
 /* ================= lutador modelo real + mocap =================
    MODELO MASCULINO: o nº9 da prévia (boxeador Grab3D CC0) embutido
@@ -3839,23 +4399,30 @@ function skinRatio(cfg,br,bg,bb){
 }
 function varyBones(bones,cfg,unit){
  var ps=personSeed(cfg),rnd=ps.rnd;
+ /* lutadora (sem team/suit): tronco, ombro e braco SEM escala
+    torta — escala nao-uniforme no tronco entortava o braco ao
+    girar na guarda/soco (braco torto de toda versao). Rosto e
+    altura continuam variando; braco reto dos dois lados. */
+ var straightArms=cfg&&cfg.gender==="f"&&!cfg.team&&!cfg.suit;
  /* rosto: largura/altura/comprimento bem diferentes por pessoa */
  var headW=.87+rnd()*.27,headH=.90+rnd()*.24,headD=.90+rnd()*.20;
  if(bones.Head)bones.Head.scale.set(headW,headH,headD);
  if(bones.Neck)bones.Neck.scale.set(.9+rnd()*.25,.86+rnd()*.34,.9+rnd()*.25);
  /* tronco/ombro/quadril: uns largos, uns estreitos, uns barrigudos */
  if(bones.Spine2){var tw=.90+rnd()*.22,td=.90+rnd()*.22;
-  bones.Spine2.scale.set(tw,1,td);}
- if(bones.Spine1){var aw=.90+rnd()*.24;bones.Spine1.scale.set(aw,1,aw*(.92+rnd()*.22));}
- if(bones.Hips){var hw=.89+rnd()*.24;bones.Hips.scale.set(hw,1,hw*(.92+rnd()*.18));}
- var sh=(rnd()-.5)*.036*(unit||1); /* ombro nao desloca a ponto de entortar o braco */
+  if(!straightArms)bones.Spine2.scale.set(tw,1,td);}
+ if(bones.Spine1){var aw=.90+rnd()*.24;
+  if(!straightArms)bones.Spine1.scale.set(aw,1,aw*(.92+rnd()*.22));}
+ if(bones.Hips){var hw=.89+rnd()*.24;
+  if(!straightArms)bones.Hips.scale.set(hw,1,hw*(.92+rnd()*.18));}
+ var sh=straightArms?0:(rnd()-.5)*.036*(unit||1); /* ombro nao desloca a ponto de entortar o braco */
  if(bones.LeftShoulder)bones.LeftShoulder.position.x+=sh;
  if(bones.RightShoulder)bones.RightShoulder.position.x-=sh;
  /* braco/perna em comprimento humano variado, sem deformar */
  /* braço/perna com o MESMO comprimento dos dois lados: sortear cada
     lado separado deixava a lutadora (e todo mundo) torta, um membro
     mais comprido que o outro */
- var armLen=.96+rnd()*.09;
+ var armLen=straightArms?1:.96+rnd()*.09;
  if(bones.LeftArm)bones.LeftArm.scale.set(1,armLen,1);
  if(bones.RightArm)bones.RightArm.scale.set(1,armLen,1);
  var legLen=.95+rnd()*.10;
@@ -3996,8 +4563,9 @@ function buildMocapFighter(cfg){
   brow.userData.side=sd;brows.push(brow);
   attachGear(bones.Head,brow,sd*.033*W,1.672*sy,.090*W,Math.PI/2-sd*.17);
  });
+ var gloveMeshes=[];
  if(!cfg.noGloves){
-  attachGear(bones.Head,gearBall(clothMat(cfg.gloves,.35),.034,.010,.013),0,1.558*sy,.096*W); /* bucal */
+  gloveMeshes.push(attachGear(bones.Head,gearBall(clothMat(cfg.gloves,.35),.034,.010,.013),0,1.558*sy,.096*W)); /* bucal: só na luta, junto com a luva */
  }else{
   var lipM=clothMat(new THREE.Color(cfg.skin).multiplyScalar(.58).getHex(),.5);
   attachGear(bones.Head,gearBall(lipM,.028,.009,.011),0,1.552*sy,.094*W);
@@ -4046,13 +4614,9 @@ function buildMocapFighter(cfg){
   patch.userData.gearScale=new THREE.Vector3(W,sy,W);patch.castShadow=false;
   attachGear(bones.Hips,patch,0,.962*sy,.152*W);
  })();
- /* lutadora: blusa de modelo vestida (manga/gola/barra, ombro
-    coberto), tronco volta a ser pele por baixo — nunca tinta */
+ /* lutadora veste o TOP de luta dela, sem blusa por cima
+    (pedido do dono: so desentortar os bracos, o top estava bom) */
  var _femTop=false;
- if(cfg.shirt&&!cfg.team&&!cfg.suit){
-  _femTop=dressShirtModel(bones,cfg,W,"shirt");
-  if(_femTop)paint("mat_torso",skinHex);
- }
  /* top/blusa de luta: peca sobre o tronco, nao tinta */
  if(cfg.shirt&&!_femTop){
   var topM=new THREE.MeshPhysicalMaterial({color:cfg.shirt,roughness:.58,
@@ -4067,15 +4631,15 @@ function buildMocapFighter(cfg){
  var gloveM=leatherMat(cfg.gloves);
  gloveM.map=_leatherTex;gloveM.bumpMap=_leatherTex;gloveM.bumpScale=.25;
  gloveM.emissive=new THREE.Color(cfg.gloves);gloveM.emissiveIntensity=.07;
- var strapM=clothMat(0x14141c,.55),patchM=clothMat(
+ var strapM=clothMat(new THREE.Color(cfg.gloves).multiplyScalar(.58).getHex(),.55),patchM=clothMat(
   new THREE.Color(cfg.gloves).lerp(new THREE.Color(0xffffff),.38)
-  .getHex(),.45); /* remendo tonal, sem quadrado na luva */
+  .getHex(),.45); /* tira e remendo em tom da luva, sem quadrado preto */
  if(!cfg.noGloves)[-1,1].forEach(function(sd){
   var bone=sd<0?bones.RightHand:bones.LeftHand; /* Mixamo: direita é -x */
-  attachGear(bone,gearMesh(GG.glove,gloveM,.067,.060,.098),sd*.716*W,1.380*sy,.220*W);
-  attachGearQ(bone,gearMesh(GG.cuff,gloveM,1.12,.88,1),sd*.668*W,1.378*sy,.140*W,Math.SQRT1_2,0,0,Math.SQRT1_2);
-  attachGear(bone,gearMesh(GG.strap,strapM,1.12,.88,1),sd*.668*W,1.378*sy,.112*W);
-  attachGear(bone,gearMesh(GG.patch,patchM,.031,.009,.042),sd*.716*W,1.437*sy,.238*W);
+  gloveMeshes.push(attachGear(bone,gearMesh(GG.glove,gloveM,.067,.060,.098),sd*.716*W,1.380*sy,.220*W));
+  gloveMeshes.push(attachGearQ(bone,gearMesh(GG.cuff,gloveM,1.12,.88,1),sd*.668*W,1.378*sy,.140*W,Math.SQRT1_2,0,0,Math.SQRT1_2));
+  gloveMeshes.push(attachGear(bone,gearMesh(GG.strap,strapM,1.12,.88,1),sd*.668*W,1.378*sy,.112*W));
+  gloveMeshes.push(attachGear(bone,gearMesh(GG.patch,patchM,.031,.009,.042),sd*.716*W,1.437*sy,.238*W));
  });
  /* cabelo: calota unica seguindo o cranio, estilo desenhado nela */
  var hs=cfg.hairStyle||"fade";
@@ -4110,7 +4674,12 @@ function buildMocapFighter(cfg){
  }
  if(cfg.team||cfg.suit)dressShirtPiece(bones,cfg,W); /* blusa-peca, nunca pintura */
  return {root:root,body:body,inner:inner,bones:bones,mats:mats,eyes:eyes,brows:brows,cfg:cfg,mocap:true,
+  gloveWorn:!cfg.noGloves,gloveMeshes:gloveMeshes,
+  glovePaint:cfg.noGloves?[]:[
+   {mat:mats.mat_gloves,worn:new THREE.Color(cfg.gloves),bare:new THREE.Color(cfg.skin)},
+   {mat:mats.mat_ankle,worn:new THREE.Color(cfg.gloves),bare:new THREE.Color(0x14141c)}],
   bruiseCv:bruiseCv,bruiseTex:bruiseTex,bruiseStep:0,
+  icePack:makeIcePack(bones,-.030*W,1.642*sy,.092*W),
   hips:bones.Hips,torso:bones.Spine2,head:bones.Head,
   armL:{sh:bones.LeftArm,el:bones.LeftForeArm,wrist:bones.LeftHand},
   armR:{sh:bones.RightArm,el:bones.RightForeArm,wrist:bones.RightHand},
@@ -4156,6 +4725,7 @@ function dressGlove(bone,sd,cx,cy,cz,dir,scale,gloveM,GG){
  attachWorld(bone,g,cx,cy,cz,q.x,q.y,q.z,q.w);
  g.scale.multiplyScalar(scale||1);
  if(bone)bone.userData.gloveGroup=g;
+ return g;
 }
 function gloveColorOf(cfg){ /* vermelho vivo do nº8; o vermelho apagado
    do save antigo do jogador vira esse, sem mexer na cor dos rivais */
@@ -4168,8 +4738,9 @@ function gloveMaterial(cfg){
  m.roughness=.42;m.clearcoat=.45;m.clearcoatRoughness=.38;m.envMapIntensity=.75;
  m.emissive=new THREE.Color(gc);m.emissiveIntensity=.07; /* couro, nao neon: sem brilho de balao rosa */
  var c=new THREE.Color(gc);
- var lum=.2126*c.r+.7152*c.g+.0722*c.b;
- m.userData.strapM=clothMat(lum>.34?0x1c1c22:0xf5f2ea,.55);
+ /* faixa do punho em tom da propria luva, um degrau mais escuro:
+    nada de quadrado/faixa preta solta na luva (print do dono) */
+ m.userData.strapM=clothMat(c.clone().multiplyScalar(.58).getHex(),.55);
  /* remendo do dorso em tom da propria luva, so um degrau mais
     claro: costura de luva de verdade, sem quadrado preto */
  m.userData.patchM=clothMat(new THREE.Color(gc)
@@ -4203,8 +4774,30 @@ function gloveMaterial(cfg){
 var _TEE_BONE=["Hips","Spine","Spine1","Spine2","Spine2",
  "LeftArm","RightArm","Neck","Head"];
 var _TEE_FIT={
- F01:{sx:1.02,sy:.96,sz:1.0,oy:.010,oz:-.015,inflate:.016},
- F02:{sx:.95,sy:.92,sz:.90,oy:.020,oz:-.005,inflate:.014}};
+ F01:{sx:.90,sy:.88,sz:.88,oy:.045,oz:-.010,inflate:.012},
+ F02:{sx:.86,sy:.86,sz:.84,oy:.050,oz:-.005,inflate:.011}};
+/* uma peca por tipo de pessoa (cobranca do dono: nada de uma
+   blusa so, enorme e igual pra todo mundo). Cada variante muda
+   o CORTE da malha rigada: manga curta/longa, cintura, barra,
+   volume — e ganha gola, botoes, bolso, capuz ou ziper proprios.
+   Lutadora NAO entra aqui: ela veste o top original dela. */
+var _GARMENT={
+ camiseta:{sx:1,sy:1,sz:1,sleeve:.80,waist:.06,inflate:0,trim:.72},
+ polo:{sx:.98,sy:.99,sz:.98,sleeve:.88,waist:.03,inflate:0,trim:.45},
+ social:{sx:.97,sy:1.04,sz:.96,sleeve:1.62,waist:.05,inflate:-.002,trim:.8},
+ blusa:{sx:.96,sy:.97,sz:.95,sleeve:.72,waist:.13,inflate:0,trim:.7},
+ moletom:{sx:1.07,sy:1.0,sz:1.06,sleeve:1.55,waist:-.02,inflate:.008,trim:.75},
+ jaqueta:{sx:1.05,sy:1.02,sz:1.04,sleeve:1.58,waist:.01,inflate:.006,trim:.6}};
+function garmentOf(cfg){
+ if(cfg&&cfg.garment&&_GARMENT[cfg.garment])return cfg.garment;
+ var w=String((cfg&&cfg.word)||"").toUpperCase();
+ if(w.indexOf("RBITR")>=0)return "polo"; /* arbitro/arbitra */
+ if(w==="MESTRE")return "moletom";
+ if(w==="IMPRENSA")return "blusa";
+ if(cfg&&cfg.suit)return "social";
+ if(cfg&&cfg.gender==="f")return "blusa";
+ return "camiseta";
+}
 var _TEE_DATA={
 F01:[{n:637,pos:"eQ6DVYT+EQ6YVED8Kg0XVFv65AssVK/4UAosVDD3ZAgsVLP1EgYsVIP0VAMsVMjzAAAsVJzzAAAsVJzzt/wsVPzzCvosVMn0"+
 "ufcsVN/1sPUsVDD38fMsVJX4k/IYVEL6vPGUVDb8h/GDVYT+7/FvVgcB0vL0Vi4DF/T0VhQFrPX0VscGmff0VkUI7Pn0VnUJ"+
@@ -5152,6 +5745,9 @@ function dressShirtModel(bones,cfg,W,kind){
    throw new Error("blusa: corpo sem malha rigada");
   var fitName=bodyMesh.name.indexOf("boxer.")===0?"F02":"F01";
   var P=_TEE_FIT[fitName];
+  var gName=garmentOf(cfg),GV=_GARMENT[gName];
+  P={sx:P.sx*GV.sx,sy:P.sy*GV.sy,sz:P.sz*GV.sz,oy:P.oy,oz:P.oz,
+   inflate:P.inflate+GV.inflate};
   var skel=bodyMesh.skeleton,jidx={};
   skel.bones.forEach(function(b,i){
    jidx[b.name.replace(/[^A-Za-z0-9]/g,"").replace(/^mixamorig/,"")]=i;});
@@ -5185,7 +5781,7 @@ function dressShirtModel(bones,cfg,W,kind){
     sheenColor:col.clone().lerp(new THREE.Color(0xffffff),.35),
     envMapIntensity:.3,side:THREE.DoubleSide}),
    new THREE.MeshPhysicalMaterial({
-    color:col.clone().multiplyScalar(.72),roughness:.9,metalness:0,
+    color:col.clone().multiplyScalar(GV.trim),roughness:.9,metalness:0,
     map:_fabricTex,bumpMap:_fabricTex,bumpScale:.02,
     sheen:.3,sheenRoughness:.85,
     sheenColor:col.clone().lerp(new THREE.Color(0xffffff),.3),
@@ -5213,6 +5809,21 @@ function dressShirtModel(bones,cfg,W,kind){
     }
     if(wSum>0)for(var k2=0;k2<4;k2++)sw[i*4+k2]/=wSum;
     var wArm=wL+wR;
+    /* corte da variante: cintura marcada ou reta, manga curta
+       ou longa seguindo o braco (peso ja e do braco) */
+    if(wArm<.5&&vy>1.02&&vy<1.34){
+     var waistF=1-GV.waist*Math.sin(Math.PI*(vy-1.02)/.32);
+     p.x*=waistF;p.z*=waistF;
+    }
+    if(wArm>.35&&ax>.20){
+     var ext=(ax-.20)*(GV.sleeve-1);
+     p.x+=Math.sign(vx)*ext*wArm;
+     if(GV.sleeve>1){ /* manga longa afunila pro punho */
+      var tap=clamp((ax-.20)/.18,0,1)*.34*wArm;
+      p.y=1.47+(p.y-1.47)*(1-tap);
+      p.z=-.02+(p.z+.02)*(1-tap);
+     }
+    }
     p.addScaledVector(nn,P.inflate+4*wArm*(1-wArm)*.026);
     var pL=p.clone().sub(pivL).applyQuaternion(qL).add(pivL);
     var pR=p.clone().sub(pivR).applyQuaternion(qR).add(pivR);
@@ -5245,8 +5856,65 @@ function dressShirtModel(bones,cfg,W,kind){
    mesh.bind(skel,bodyMesh.bindMatrix);
   }
   _teeMaskBody(bodyMesh.material,fitName);
-  if(cfg.suit){ /* repórter/juiz de terno: gravata por cima da
-     camiseta modelo (variação da peça, sem jaqueta rasgada) */
+  /* detalhe que conta a peca: gola de polo, botoes da social,
+     bolso e capuz do moletom, ziper da jaqueta, gola da blusa */
+  (function(){
+   var neckY2=bonePos(bones.Neck).y;
+   var trimM=new THREE.MeshStandardMaterial({
+    color:col.clone().multiplyScalar(GV.trim),roughness:.8});
+   var darkM=new THREE.MeshStandardMaterial({color:0x1c1c22,roughness:.5});
+   function piece(geo,mat,x,y,z,rx,rz,bone){
+    var m=new THREE.Mesh(geo,mat);m.castShadow=true;
+    m.frustumCulled=false;m.name="blusa-detalhe";
+    m.userData.gearScale=new THREE.Vector3(W,W,W);
+    var q=new THREE.Quaternion().setFromEuler(
+     new THREE.Euler(rx||0,0,rz||0));
+    attachGearQ(bone||bones.Spine2,m,x*W,y*W,z*W,q.x,q.y,q.z,q.w);
+    return m;
+   }
+   if(gName==="polo"||gName==="social"||gName==="jaqueta"){
+    /* gola em pe ao redor do pescoco */
+    piece(new THREE.TorusGeometry(.072,.020,10,24),trimM,
+     0,neckY2+.015,-.01,Math.PI/2-.18);
+   }
+   if(gName==="blusa"){
+    piece(new THREE.TorusGeometry(.068,.013,10,24),trimM,
+     0,neckY2-.01,0,Math.PI/2-.30);
+   }
+   if(gName==="polo"||gName==="social"){
+    /* vista com botoes descendo o peito, reta no meio */
+    var placketH=gName==="polo"?.17:.40;
+    piece(new THREE.BoxGeometry(.040,placketH,.014),trimM,
+     0,neckY2-.02-placketH/2,.150,-.05);
+    var nBtn=gName==="polo"?3:6;
+    for(var bi=0;bi<nBtn;bi++)
+     piece(new THREE.SphereGeometry(.0095,10,8),darkM,
+      0,neckY2-.055-bi*(placketH-.06)/Math.max(1,nBtn-1),.160);
+   }
+   if(gName==="jaqueta"){
+    /* ziper central + faixa do peito */
+    piece(new THREE.BoxGeometry(.016,.42,.014),darkM,
+     0,neckY2-.23,.152,-.04);
+    piece(new THREE.BoxGeometry(.30,.045,.012),trimM,
+     0,neckY2-.14,.140,-.04);
+   }
+   if(gName==="moletom"){
+    /* capuz caido nas costas + bolso canguru */
+    var hood=piece(new THREE.SphereGeometry(.105,16,12),trimM,
+     0,neckY2-.03,-.115,.5);
+    hood.scale.multiply(new THREE.Vector3(1,.82,.62));
+    piece(new THREE.BoxGeometry(.20,.11,.030),trimM,
+     0,1.13,.145,-.06);
+    piece(new THREE.TorusGeometry(.070,.016,10,24),trimM,
+     0,neckY2+.005,-.005,Math.PI/2-.25);
+   }
+   if(gName==="camiseta"){
+    /* faixa no peito: camiseta de equipe, nao blusa lisa igual */
+    piece(new THREE.BoxGeometry(.30,.055,.012),trimM,
+     0,neckY2-.17,.142,-.04);
+   }
+  })();
+  if(cfg.suit&&(gName==="social"||gName==="jaqueta")){ /* gravata so na social/jaqueta */
    var neckY=bonePos(bones.Neck).y;
    var tie=new THREE.Mesh(new THREE.BoxGeometry(.042,.34,.016),
     new THREE.MeshStandardMaterial({color:0x7a1020,roughness:.55}));
@@ -5290,13 +5958,13 @@ function provaBlusa(){
   "padding:10px;box-sizing:border-box;overflow:auto";
  ov.innerHTML=
   "<div style='font-weight:900;font-size:18px;text-align:center'>"+
-  "Prova da blusa — modelo de verdade</div>"+
+  "Prova da roupa — uma peça por tipo de pessoa</div>"+
   "<div style='font-size:13px;text-align:center;max-width:900px;"+
   "margin:4px 0 8px'>Modelo: <b>Field 01 Lite</b> (SCK_TSH_001), "+
   "camiseta rigada, caimento F01 masculino e F02 feminino · "+
   "Fonte: Trembolonee no itch.io · Licença: grátis para jogo "+
   "comercial, sem redistribuir o arquivo solto. À esquerda o "+
-  "modelo sozinho girando; no meio e à direita, vestido nos "+
+  "modelo sozinho girando; depois \u00e1rbitro de polo, ju\u00edza de "+
   "dois lutadores.</div>"+
   "<div id='provaPose' style='font-size:13px;color:#ffd23e;"+
   "margin-bottom:6px'></div>";
@@ -5343,7 +6011,7 @@ function provaBlusa(){
    side:THREE.DoubleSide}));
   m.castShadow=true;solo.add(m);
  });
- solo.position.set(-1.35,-.32,0);scene.add(solo);
+ solo.position.set(-1.65,-.32,0);scene.add(solo);
  function figure(src,clips,cfg,x){
   var inner=THREE.SkeletonUtils.clone(src);
   var bones={};
@@ -5352,14 +6020,14 @@ function provaBlusa(){
    if(o.isBone)bones[o.name.replace(/[^A-Za-z0-9]/g,"")
     .replace(/^mixamorig/,"")]=o;
   });
-  if(cfg.gender==="f")inner.traverse(function(o){
+  if(cfg.gender==="f"&&cfg.garment)inner.traverse(function(o){
    if(o.isSkinnedMesh&&(o.material.name==="top"||
     o.material.name==="accent")){
     o.material=o.material.clone();
     o.material.transparent=true;o.material.opacity=0;
     o.material.depthWrite=false;
    }});
-  var ok=dressShirtModel(bones,cfg,1,"shirt");
+  var ok=cfg.garment?dressShirtModel(bones,cfg,1,"shirt"):true;
   inner.position.x=x;scene.add(inner);
   var fig={inner:inner,clips:clips,ok:ok,
    mixer:new THREE.AnimationMixer(inner),action:null,seq:null};
@@ -5369,9 +6037,11 @@ function provaBlusa(){
  }
  var figs=[
   figure(MOCAP.scene,MOCAP.clips,
-   {gender:"m",shirt:0xff5d8f,word:"PROVA"},0),
+   {gender:"m",shirt:0xf2f2f2,word:"ARBITRO",garment:"polo"},-.45),
   figure(FEM.scene,FEM.clips,
-   {gender:"f",shirt:0x2456c8,word:"PROVA"},1.35)];
+   {gender:"f",shirt:0x7e2434,word:"JUIZA",garment:"blusa"},.75),
+  figure(FEM.scene,FEM.clips,
+   {gender:"f",shirt:0xc21835,word:"LUTADORA"},1.95)];
  function playSeq(fig){
   var name=fig.seq.shift();
   var clip=fig.clips[name];if(!clip)return;
@@ -5483,7 +6153,9 @@ function buildBoxerFighter(cfg){
     do cinturão). Nada de friso branco/corda desenhada no cós. */
  var waistC=cfg.belt?new THREE.Color(0xd4a017):
   new THREE.Color(cfg.shorts).multiplyScalar(.72);
+ var hurtU={value:new THREE.Vector3(0,0,0)};
  var uniforms={
+  uHurt:hurtU,
   uSkin:{value:ratio},
   uShorts:{value:new THREE.Color(cfg.shorts)},
   uGloves:{value:new THREE.Color(cfg.suit?cfg.gloves:(cfg.noGloves?cfg.skin:gloveColorOf(cfg)))},
@@ -5504,7 +6176,7 @@ function buildBoxerFighter(cfg){
    .replace("#include <begin_vertex>","#include <begin_vertex>\nvBind=position;");
   sh.fragmentShader=sh.fragmentShader
    .replace("#include <common>","#include <common>\nvarying vec3 vBind;\n"+
-    "uniform vec3 uSkin;uniform vec3 uShorts;uniform vec3 uGloves;uniform vec3 uBoots;\n"+
+    "uniform vec3 uHurt;uniform vec3 uSkin;uniform vec3 uShorts;uniform vec3 uGloves;uniform vec3 uBoots;\n"+
     "uniform vec3 uHair;uniform vec3 uShirtCol;uniform vec3 uTrim;uniform vec3 uWaist;uniform float uSuit;uniform float uShirt;uniform float uTeam;uniform float uBeard;")
    .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
     /* tecido do shorts liso: o relevo de corda/friso do normal map
@@ -5520,7 +6192,7 @@ function buildBoxerFighter(cfg){
     vec3 tex=diffuseColor.rgb;
     float lum=dot(tex,vec3(.2126,.7152,.0722));
     float shade=clamp(.38+sqrt(max(lum,0.))*1.45,.42,1.12);
-    vec3 col=tex*uSkin;
+    vec3 col=tex*uSkin;`+hurtGLSL("1.625","1.00","1.42",".28",".66","1.435")+`
     float redM=smoothstep(2.0,3.4,tex.r/(tex.g+tex.b+.012));
     float shortsZone=smoothstep(.60,.66,vBind.y)*(1.-smoothstep(1.08,1.13,vBind.y))*step(abs(vBind.x),.30);
     float wrapZone=step(.40,abs(vBind.x))*smoothstep(.72,.80,vBind.y)*(1.-smoothstep(1.08,1.16,vBind.y));
@@ -5600,7 +6272,7 @@ function buildBoxerFighter(cfg){
  /* SEM remendo na cara: sobrancelha de capsula, bucal de bolinha,
     nome flutuando no shorts e calota-touca sairam. O rosto, o olho
     e o buzz do modelo sao de verdade; so a luva e vestida. */
- var gloveM=null,gloveAxis={};
+ var gloveM=null,gloveAxis={},gloveMeshes=[];
  if(!cfg.noGloves){
   gloveM=gloveMaterial(cfg);
   [-1,1].forEach(function(sd){
@@ -5613,7 +6285,7 @@ function buildBoxerFighter(cfg){
    bone.updateWorldMatrix(true,false);
    var wp=new THREE.Vector3();bone.getWorldPosition(wp);
    var ctr=wp.addScaledVector(dir,.103*W);
-   dressGlove(bone,sd,ctr.x,ctr.y,ctr.z,dir,.98,gloveM,GG);
+   gloveMeshes.push(dressGlove(bone,sd,ctr.x,ctr.y,ctr.z,dir,.98,gloveM,GG));
    bone.updateWorldMatrix(true,false);
    var bq=new THREE.Quaternion();bone.getWorldQuaternion(bq);
    gloveAxis[sd<0?"R":"L"]=dir.clone().applyQuaternion(bq.invert());
@@ -5652,15 +6324,21 @@ function buildBoxerFighter(cfg){
     (1.782-Math.abs(si-3)*.007)*sy,(-.045+(si%3)*.03)*W,sq.x,sq.y,sq.z,sq.w);
   }
  }
- if(cfg.team||cfg.suit||cfg.shirt){
-  /* camiseta modelo vestida; a pintura do tronco só fica
-     como reserva visível se o modelo não vestir */
+ if(cfg.team||cfg.suit){
+  /* peca da pessoa vestida; lutadora fica de top (shader),
+     sem blusa por cima */
   if(dressShirtPiece(bones,cfg,W))uniforms.uShirt.value=0;
  }
  return {root:root,body:body,inner:inner,bones:bones,eyes:eyes,brows:brows,cfg:cfg,
   mocap:true,boxer:true,gloveWorn:!cfg.noGloves,gloveAxis:gloveAxis,
+  gloveMeshes:gloveMeshes,
+  /* bandagem pintada na malha: de luva é a cor da luva, sem luva
+     vira pele — mão de verdade fora da luta, sem mão colorida */
+  glovePaint:cfg.noGloves?[]:[{u:uniforms.uGloves,
+   worn:new THREE.Color(gloveColorOf(cfg)),bare:new THREE.Color(cfg.skin)}],
   hipsScale:100,soleFoot:.14*W,soleToe:.04*W,bootColor:bootColorOf(cfg).getHex(),
-  bruiseCv:null,bruiseTex:null,bruiseStep:0,
+  bruiseCv:null,bruiseTex:null,bruiseStep:0,hurtU:hurtU,
+  icePack:makeIcePack(bones,-.037,1.625,.092),
   mats:{mat_skin:mat,mat_gloves:gloveM||mat},
   hips:bones.Hips,torso:bones.Spine2,head:bones.Head,
   armL:{sh:bones.LeftArm,el:bones.LeftForeArm,wrist:bones.LeftHand},
@@ -5696,6 +6374,7 @@ function dressGloveReal(forearm,sd,gloveM,GG,reach,gscale){
  g.position.set(sd*(reach||.365),0,.006);
  if(gscale)g.scale.setScalar(gscale);
  forearm.add(g);
+ return g;
 }
 /* ===== escultura do lutador masculino =====
    O corpo adaptado chegou magrelo (veredito: "nem musculoso").
@@ -5879,15 +6558,17 @@ function buildSurferFighter(cfg){
  var shirtC=new THREE.Color(cfg.shirt||cfg.shorts||0xc21835);
  var shortsC=new THREE.Color(cfg.shorts||0xc21835);
  var hairC=new THREE.Color(cfg.hair==null?0x120b06:cfg.hair);
+ var hurtU={value:new THREE.Vector3(0,0,0)};
  var tattooMode=!cfg.tattoo||cfg.tattoo==="none"?0:
   cfg.tattoo==="arm"?1:cfg.tattoo==="chest"?2:3;
+ var glovePaint=[];
  function tint(mat,mode){
   if(!mat)return;
   mat.vertexColors=true; /* definicao esculpida no vertice */
   mat.metalness=0;mat.roughness=mode===3?.62:mode===2?.78:.84;
   mat.roughnessMap=null;mat.envMapIntensity=.22;
   if(mat.normalScale)mat.normalScale.multiplyScalar(.55);
-  var uniforms={uMode:{value:mode},uSkin:{value:ratio},
+  var uniforms={uMode:{value:mode},uHurt:hurtU,uSkin:{value:ratio},
    uShorts:{value:shortsC},uShirtCol:{value:shirtC},
    uHair:{value:hairC},uShirt:{value:cfg.shirt?1:0},
    uSuit:{value:cfg.suit?1:0},uTeam:{value:cfg.team?1:0},uBelt:{value:cfg.belt?1:0},
@@ -5897,6 +6578,8 @@ function buildSurferFighter(cfg){
       (sem luva = pele, mão de verdade; nada de mão pintada) */
    uGloves:{value:new THREE.Color(cfg.noGloves?cfg.skin:(cfg.gloves||0xc21835))},
    uMint7:{value:MOCAP.mint7?1:0}};
+  if(!cfg.noGloves)glovePaint.push({u:uniforms.uGloves,
+   worn:new THREE.Color(cfg.gloves||0xc21835),bare:new THREE.Color(cfg.skin)});
   mat.onBeforeCompile=function(sh){
    Object.assign(sh.uniforms,uniforms);
    sh.vertexShader=sh.vertexShader
@@ -5904,7 +6587,7 @@ function buildSurferFighter(cfg){
     .replace("#include <begin_vertex>","#include <begin_vertex>\nvBind=position;");
    sh.fragmentShader=sh.fragmentShader
     .replace("#include <common>","#include <common>\nvarying vec3 vBind;\n"+
-     "uniform float uMode;uniform vec3 uSkin;uniform vec3 uShorts;\n"+
+     "uniform float uMode;uniform vec3 uHurt;uniform vec3 uSkin;uniform vec3 uShorts;\n"+
      "uniform vec3 uShirtCol;uniform vec3 uHair;uniform float uShirt;\n"+
      "uniform float uSuit;uniform float uTeam;uniform float uBelt;uniform float uBeard;uniform float uTattoo;"+
      "uniform vec3 uGloves;uniform float uMint7;")
@@ -5977,7 +6660,7 @@ function buildSurferFighter(cfg){
        (1.-smoothstep(1.04,1.12,vBind.y))*(1.-smoothstep(.24,.30,abs(vBind.x)));
       col=mix(col,uShorts*clamp(.62+sqrt(max(lum,0.))*1.15,.62,1.05),shortsM*.96);
       float hairM=uMint7*darkTex*smoothstep(1.64,1.71,vBind.y);
-      col=mix(col,uHair*clamp(.55+sqrt(max(lum,0.))*1.6,.55,1.05),hairM*.96);
+      col=mix(col,uHair*clamp(.55+sqrt(max(lum,0.))*1.6,.55,1.05),hairM*.96);`+hurtGLSL("1.675","1.00","1.46",".28",".68","1.475","1.-shirtM","1.-max(uTeam,uSuit)")+`
      }
      diffuseColor.rgb=col;`);
   };
@@ -6008,20 +6691,22 @@ function buildSurferFighter(cfg){
     sq.x,sq.y,sq.z,sq.w);
   }
  }
- var gloveM=null;
+ var gloveM=null,gloveMeshes=[];
  if(!cfg.noGloves){
   gloveM=gloveMaterial(cfg);
   /* nº7: mão/luva assada mais curta — luva do jogo senta mais perto */
   var gloveReach=MOCAP.mint7?.31:undefined;
   var gloveScale=MOCAP.mint7?1.18:undefined; /* luva de verdade, cobre a assada */
-  dressGloveReal(bones.LeftForeArm,1,gloveM,GG,gloveReach,gloveScale);
-  dressGloveReal(bones.RightForeArm,-1,gloveM,GG,gloveReach,gloveScale);
+  gloveMeshes.push(dressGloveReal(bones.LeftForeArm,1,gloveM,GG,gloveReach,gloveScale));
+  gloveMeshes.push(dressGloveReal(bones.RightForeArm,-1,gloveM,GG,gloveReach,gloveScale));
  }
- if(cfg.team||cfg.suit||cfg.shirt)dressShirtPiece(bones,cfg,W); /* blusa modelo, nunca pintura */
+ if(cfg.team||cfg.suit)dressShirtPiece(bones,cfg,W); /* peca da pessoa; lutadora de top, sem blusa */
  return {root:root,body:body,inner:inner,bones:bones,eyes:[],brows:[],cfg:cfg,
   mocap:true,surfer:true,gloveWorn:!cfg.noGloves,
+  gloveMeshes:gloveMeshes,glovePaint:glovePaint,
   hipsScale:1,soleFoot:.09*W,soleToe:.035*W,bootColor:bootColorOf(cfg).getHex(),
-  bruiseCv:null,bruiseTex:null,bruiseStep:0,
+  bruiseCv:null,bruiseTex:null,bruiseStep:0,hurtU:hurtU,
+  icePack:makeIcePack(bones,-.035,1.675,.090),
   mats:{mat_skin:mats.skin,mat_gloves:gloveM||mats.skin},
   hips:bones.Hips,torso:bones.Spine2,head:bones.Head,
   armL:{sh:bones.LeftArm,el:bones.LeftForeArm,wrist:bones.LeftHand},
@@ -6061,11 +6746,12 @@ function buildFemaleFighter(cfg){
  var glovesC=new THREE.Color(cfg.noGloves?cfg.skin:cfg.gloves);
  var hairC=new THREE.Color(cfg.hairStyle==="bald"?cfg.skin:cfg.hair);
  var trimC=new THREE.Color(0xf2ead8);
+ var hurtU={value:new THREE.Vector3(0,0,0)};
  function tint(mat,mode,colA,colB,trimOverride){
   if(!mat)return;
   mat.metalness=0;mat.roughness=mode===0?.88:.62;
   mat.roughnessMap=null;mat.envMapIntensity=.25;
-  var uniforms={uMode:{value:mode},uSkin:{value:ratio},
+  var uniforms={uMode:{value:mode},uHurt:hurtU,uSkin:{value:ratio},
    uA:{value:colA},uB:{value:colB},uTrim:{value:trimOverride||trimC},uHair:{value:hairC},
    uTeam:{value:cfg.team?1:0},uShirtCol:{value:topC},uPants:{value:shortsC}};
   mat.onBeforeCompile=function(sh){
@@ -6075,7 +6761,7 @@ function buildFemaleFighter(cfg){
     .replace("#include <begin_vertex>","#include <begin_vertex>\nvBind=position;");
    sh.fragmentShader=sh.fragmentShader
     .replace("#include <common>","#include <common>\nvarying vec3 vBind;\n"+
-     "uniform float uMode;uniform vec3 uSkin;uniform vec3 uA;uniform vec3 uB;uniform vec3 uTrim;uniform vec3 uHair;"+
+     "uniform float uMode;uniform vec3 uHurt;uniform vec3 uSkin;uniform vec3 uA;uniform vec3 uB;uniform vec3 uTrim;uniform vec3 uHair;"+
      "uniform float uTeam;uniform vec3 uShirtCol;uniform vec3 uPants;")
     .replace("#include <map_fragment>",`#include <map_fragment>
      vec3 tex=diffuseColor.rgb;
@@ -6083,7 +6769,7 @@ function buildFemaleFighter(cfg){
      float shade=clamp(.40+sqrt(max(lum,0.))*1.35,.45,1.12);
      vec3 col=tex;
      if(uMode<0.5){
-      col=tex*uSkin;
+      col=tex*uSkin;`+hurtGLSL("1.538",".98","1.16",".36",".70","1.40")+`
       /* equipe/corner vestida: camisa com manga e calça pintadas
          no corpo, top de luta some (staff não entra pra lutar) */
       if(uTeam>.5){
@@ -6108,12 +6794,13 @@ function buildFemaleFighter(cfg){
      diffuseColor.rgb=col;`);
   };
   mat.customProgramCacheKey=function(){return "femTint";};
+  return uniforms;
  }
  tint(mats.skin,0,new THREE.Color(cfg.skin),new THREE.Color(cfg.skin));
  tint(mats.top,1,topC,trimC);
  tint(mats.bottoms,1,shortsC,shortsC,shortsC.clone().multiplyScalar(.72)); /* shorts uma cor só, cós um tom abaixo */
  tint(mats.shoes,1,bootColorOf(cfg),trimC); /* bota combina, nao segue a luva */
- tint(mats.wraps,1,glovesC,glovesC);
+ var wrapsU=tint(mats.wraps,1,glovesC,glovesC);
  tint(mats.hair,2,hairC,hairC);
  tint(mats.accent,1,topC,trimC);
  if(cfg.team){ /* staff: top de luta invisivel, blusa-peca assume */
@@ -6123,7 +6810,7 @@ function buildFemaleFighter(cfg){
  inner.updateMatrixWorld(true);
  var GG=gearGeometries();
  var sy=inner.scale.y;
- var gloveM=null,gloveAxis={};
+ var gloveM=null,gloveAxis={},gloveMeshes=[];
  if(!cfg.noGloves){
   gloveM=gloveMaterial(cfg);
   [-1,1].forEach(function(sd){
@@ -6134,26 +6821,26 @@ function buildFemaleFighter(cfg){
    bone.updateWorldMatrix(true,false);
    var wp=new THREE.Vector3();bone.getWorldPosition(wp);
    var ctr=wp.addScaledVector(dir,.057*W);
-   dressGlove(bone,sd,ctr.x,ctr.y,ctr.z,dir,.82,gloveM,GG);
+   gloveMeshes.push(dressGlove(bone,sd,ctr.x,ctr.y,ctr.z,dir,.82,gloveM,GG));
    bone.updateWorldMatrix(true,false);
    var bq=new THREE.Quaternion();bone.getWorldQuaternion(bq);
    gloveAxis[sd<0?"R":"L"]=dir.clone().applyQuaternion(bq.invert());
   });
  }
- if(cfg.team||cfg.suit)dressShirtPiece(bones,cfg,W); /* blusa-peca, nunca pintura */
- else{
-  /* lutadora de blusa de modelo vestida por cima: manga, gola e
-     barra, ombro coberto — o top sem manga do modelo some. Se o
-     modelo nao vestir, o top original fica (nunca sem blusa). */
-  var dressed=false;
-  try{dressed=dressShirtModel(bones,cfg,W,"shirt");}catch(e){}
-  if(dressed)[mats.top,mats.accent].forEach(function(mm){
-   if(mm){mm.transparent=true;mm.opacity=0;mm.depthWrite=false;}});
- }
+ if(cfg.team||cfg.suit)dressShirtPiece(bones,cfg,W); /* staff: peca propria por tipo */
+ /* lutadora: top original do modelo, visivel, sem blusa por cima
+    (pedido do dono) — so os bracos foram desentortados */
  return {root:root,body:body,inner:inner,bones:bones,eyes:[],brows:[],cfg:cfg,
   mocap:true,female:true,gloveWorn:!cfg.noGloves,gloveAxis:gloveAxis,
+  gloveMeshes:gloveMeshes,
+  /* bandagem do pulso: de luva acompanha a luva, sem luva vira
+     pele — mão livre de verdade, top dela intacto */
+  glovePaint:(cfg.noGloves||!wrapsU)?[]:[
+   {u:wrapsU.uA,worn:new THREE.Color(cfg.gloves),bare:new THREE.Color(cfg.skin)},
+   {u:wrapsU.uB,worn:new THREE.Color(cfg.gloves),bare:new THREE.Color(cfg.skin)}],
   hipsScale:1,soleFoot:.10*W,soleToe:.035*W,bootColor:bootColorOf(cfg).getHex(),
-  bruiseCv:null,bruiseTex:null,bruiseStep:0,
+  bruiseCv:null,bruiseTex:null,bruiseStep:0,hurtU:hurtU,
+  icePack:makeIcePack(bones,-.024,1.538,.074),
   mats:{mat_skin:mats.skin,mat_gloves:gloveM||mats.wraps},
   hips:bones.Hips,torso:bones.Spine2,head:bones.Head,
   armL:{sh:bones.LeftArm,el:bones.LeftForeArm,wrist:bones.LeftHand},
@@ -6202,14 +6889,57 @@ function makeModel(cfg){
     diferente do shorts, mesmo se o cfg vier de caminho novo */
  if(cfg&&genderOf(cfg)==="f"&&(!cfg.shirt||cfg.shirt===(cfg.shorts||0xc21835)))
   cfg.shirt=topColorFor(cfg);
+ var built=null;
  if(MOCAP.ready||(cfg&&genderOf(cfg)==="f"&&FEM.ready)){
   try{
    var model=buildAnyFighter(cfg);
    if(!model.bones||!model.bones.Hips||!model.bones.Head)throw new Error("GLB sem ossos");
-   return {model:model,anim:makeAnim(model)};
+   built={model:model,anim:makeAnim(model)};
   }catch(e){if(window.console)console.warn("modelo mocap falhou, procedural assume",e);}
  }
- return {model:buildFighter(cfg),anim:null};
+ if(!built)built={model:buildFighter(cfg),anim:null};
+ /* marca as pecas da luva e da mao nua: reset de animacao nunca
+    ressuscita luva fora da luta nem esconde a mao livre */
+ (built.model.gloveMeshes||[]).forEach(function(gm){
+  if(gm)gm.userData.glovePart=true;});
+ (built.model.bareHandMeshes||[]).forEach(function(bm){
+  if(bm)bm.userData.bareHandPart=true;});
+ return built;
+}
+/* ===== luva so na luta (pedido do dono) =====
+   Fora da luta a mao e de verdade, livre pra segurar o celular:
+   academia, rua, casa, carro, vestiario e pesagem/entrevista sem
+   luva. Veste no vestiario pra entrada e fica de luva na luta,
+   no corner, na decisao e na vitoria; treino de saco/manopla
+   tambem e de luva. Voltou pra academia, tirou. Equipe, arbitro,
+   juizes e reporter nunca vestem (cfg.noGloves). */
+function setGlovesWorn(f,worn){
+ if(!f||!f.model)return;
+ if(f.cfg&&f.cfg.noGloves)worn=false;
+ var m=f.model;
+ if(m.gloveWorn===!!worn&&m._gloveApplied)return;
+ m.gloveWorn=!!worn;m._gloveApplied=true;
+ (m.gloveMeshes||[]).forEach(function(gm){if(gm)gm.visible=!!worn;});
+ (m.bareHandMeshes||[]).forEach(function(bm){if(bm)bm.visible=!worn;});
+ (m.glovePaint||[]).forEach(function(p){
+  if(!p)return;
+  var c=worn?p.worn:p.bare;
+  if(p.mat){p.mat.color.copy(c);
+   if(p.mat.emissive){p.mat.emissive.copy(worn?c:new THREE.Color(0));
+    p.mat.emissiveIntensity=worn?.1:0;}}
+  else if(p.u&&p.u.value&&p.u.value.copy)p.u.value.copy(c);
+ });
+}
+function glovesWornForPhase(){
+ var ph=G.phase==="paused"?(G.pausedFrom||"fighting"):G.phase;
+ return ["entrance","intro","fighting","roundEnd","decision",
+  "finished","result","replay","training"].indexOf(ph)>=0;
+}
+function syncGlovesForPhase(){
+ var worn=glovesWornForPhase();
+ if(typeof P!=="undefined")setGlovesWorn(P,worn);
+ if(typeof E!=="undefined")setGlovesWorn(E,worn);
+ if(typeof COACH!=="undefined")setGlovesWorn(COACH,false);
 }
 function resetAnim(f){
  /* reset de verdade: TODOS os clips voltam (idle/walk/jog/victory
@@ -6222,8 +6952,12 @@ function resetAnim(f){
    f.model.body.position.set(0,0,0);f.model.body.rotation.set(0,0,0);}
   if(f.model.inner)f.model.inner.visible=true;
   f.model.root.traverse(function(m){
-   /* manopla do Mestre não acende sozinha no reset (vazava pra arena) */
-   if(!(typeof padL!=="undefined"&&(m===padL||m===padR)))m.visible=true;
+   /* manopla do Mestre não acende sozinha no reset (vazava pra arena);
+      luva e mao nua seguem o momento: sem luva fora da luta */
+   if(m.userData&&m.userData.glovePart)m.visible=f.model.gloveWorn!==false;
+   else if(m.userData&&m.userData.bareHandPart)m.visible=f.model.gloveWorn===false;
+   else if(!(typeof padL!=="undefined"&&(m===padL||m===padR))&&
+      m!==f.model.icePack)m.visible=true;
    m.frustumCulled=false;});
  }
  if(!f.anim)return;
@@ -6676,19 +7410,19 @@ var REFEREES=[
  {id:"naldo",name:"Seu Naldo",style:"protetor",stop:2.55,strict:1,separate:.84,
   desc:"para cedo se não se defender · falta cobra rápido",
   cfg:{skin:0x8a5a33,hair:0x2a2a2a,hairStyle:"bald",beard:"trimmed",tattoo:"none",
-   build:.98,shorts:0x1c1c26,gloves:0x8a5a33,word:"ÁRBITRO",shirt:0xf2f2f2,noGloves:true,team:true}},
+   build:.98,shorts:0x1c1c26,gloves:0x8a5a33,word:"ÁRBITRO",shirt:0xf2f2f2,noGloves:true,team:true,garment:"polo"}},
  {id:"marta",name:"Marta Vieira",style:"deixa lutar",stop:4.15,strict:0,separate:1.22,
   desc:"dá chance de virar · separa tarde · avisa antes de tirar ponto",
   cfg:{gender:"f",skin:0xa0662c,hair:0x120b06,hairStyle:"bun",beard:"none",tattoo:"none",
-   build:.92,shorts:0x14141c,gloves:0xa0662c,word:"ÁRBITRA",shirt:0xf2f2f2,noGloves:true,team:true}},
+   build:.92,shorts:0x14141c,gloves:0xa0662c,word:"ÁRBITRA",shirt:0xf2f2f2,noGloves:true,team:true,garment:"polo"}},
  {id:"raimundo",name:"Raimundo “Olho Vivo”",style:"rigoroso",stop:3.35,strict:2,separate:.72,
   desc:"falta é −1 no cartão na hora · clinch parado separa rápido",
   cfg:{skin:0x6e4525,hair:0x555049,hairStyle:"fade",beard:"mustache",tattoo:"none",
-   build:1.04,shorts:0x14141c,gloves:0x6e4525,word:"ÁRBITRO",shirt:0xf2f2f2,noGloves:true,team:true}},
+   build:1.04,shorts:0x14141c,gloves:0x6e4525,word:"ÁRBITRO",shirt:0xf2f2f2,noGloves:true,team:true,garment:"polo"}},
  {id:"cida",name:"Cida Santos",style:"equilibrada",stop:3.35,strict:1,separate:1,
   desc:"deixa trabalhar, mas cobra falta repetida",
   cfg:{gender:"f",skin:0x7a4a21,hair:0x1a1208,hairStyle:"curly",beard:"none",tattoo:"none",
-   build:.95,shorts:0x14141c,gloves:0x7a4a21,word:"ÁRBITRA",shirt:0xf2f2f2,noGloves:true,team:true}}];
+   build:.95,shorts:0x14141c,gloves:0x7a4a21,word:"ÁRBITRA",shirt:0xf2f2f2,noGloves:true,team:true,garment:"polo"}}];
 var REF={persona:null,warn:{p:0,e:0},deduct:{p:0,e:0},danger:0,dangerWarned:false,
  sufoco:null,lockT:0,lockDef:null,foulHit:null,signalT:0,sportsman:false};
 function refSeed(){
@@ -6723,7 +7457,7 @@ var REF_F=makeFighterState(false,REFEREES[0].cfg);
    emissora na mão estendida pro jogador. Só aparece na entrevista. */
 var REP_CFG={gender:"m",skin:0x9c6642,hair:0x14100c,hairStyle:"fade",beard:"trimmed",
  tattoo:"none",build:.94,shorts:0x1a1d2b,gloves:0x9c6642,word:"IMPRENSA", /* mao em tom de pele segurando o microfone */
- shirt:0x22345e,noGloves:true,suit:true};
+ shirt:0x22345e,noGloves:true,suit:true,garment:"blusa"};
 var REP_F=makeFighterState(false,REP_CFG);
 REP_F._reporter=true;REP_F.pos.set(0,0,-.2);
 REP_F.model.root.visible=false;
@@ -6902,9 +7636,9 @@ var JUDGE_FIGS=[];
 var JUDGE_PLATFORM_Y=.8;
 (function buildJudges(){
  var cfgs=[
-  {name:"Seu Osmar",gender:"m",skin:0x8d5524,hair:0x8a8578,shirt:0x2c4a7e,shorts:0x1a1d2b,gloves:0x8d5524,noGloves:true,suit:true,build:1.0,hairStyle:"fade",beard:"trimmed",tattoo:"none",word:"",label:"J1 · PONTOS"},
-  {name:"Dona Cleusa",gender:"f",skin:0xe8b08a,hair:0x3a2410,shirt:0x7e2434,shorts:0x1c1c22,gloves:0xe8b08a,noGloves:true,team:true,build:.92,hairStyle:"bun",beard:"none",tattoo:"none",word:"",label:"J2 · DANO"},
-  {name:"Seu Rubens",gender:"m",skin:0x54331d,hair:0x0d0d0d,shirt:0x275c43,shorts:0x14141a,gloves:0x54331d,noGloves:true,suit:true,build:1.18,hairStyle:"bald",beard:"full",tattoo:"none",word:"",label:"J3 · AGRESSÃO"}];
+  {name:"Seu Osmar",gender:"m",skin:0x8d5524,hair:0x8a8578,shirt:0x2c4a7e,shorts:0x1a1d2b,gloves:0x8d5524,noGloves:true,suit:true,garment:"social",build:1.0,hairStyle:"fade",beard:"trimmed",tattoo:"none",word:"",label:"J1 · PONTOS"},
+  {name:"Dona Cleusa",gender:"f",skin:0xe8b08a,hair:0x3a2410,shirt:0x7e2434,shorts:0x1c1c22,gloves:0xe8b08a,noGloves:true,team:true,garment:"blusa",build:.92,hairStyle:"bun",beard:"none",tattoo:"none",word:"",label:"J2 · DANO"},
+  {name:"Seu Rubens",gender:"m",skin:0x54331d,hair:0x0d0d0d,shirt:0x275c43,shorts:0x14141a,gloves:0x54331d,noGloves:true,suit:true,garment:"social",build:1.18,hairStyle:"bald",beard:"full",tattoo:"none",word:"",label:"J3 · AGRESSÃO"}];
  cfgs.forEach(function(cfg,i){
   var g=new THREE.Group(),bodyParts=[];
    var plat=new THREE.Mesh(new THREE.BoxGeometry(1.55,JUDGE_PLATFORM_Y+.42,1.3),
@@ -6920,7 +7654,7 @@ var JUDGE_PLATFORM_Y=.8;
     clothMat(0xffd23e,.5));
    platTrim.position.set(0,-.035,.70);g.add(platTrim);
    var table=new THREE.Mesh(new THREE.BoxGeometry(1.15,.08,.58),
-   clothMat(0x232946,.55));table.position.y=.72;table.castShadow=true;g.add(table);
+   clothMat(0x232946,.55));table.position.set(0,.72,.10);table.castShadow=true;g.add(table);
   var clothTex=canvasTex(512,128,function(x,w,h){
    x.fillStyle="#14172c";x.fillRect(0,0,w,h);
    x.fillStyle="#ffd23e";x.font="italic 900 44px Archivo, Arial";x.textAlign="center";
@@ -6931,7 +7665,7 @@ var JUDGE_PLATFORM_Y=.8;
    new THREE.MeshBasicMaterial({map:clothTex}));
    cloth.position.set(0,-.40,.66);g.add(cloth); /* frente da plataforma */
    var chair=new THREE.Mesh(new THREE.BoxGeometry(.54,.78,.08),clothMat(0x2c3157,.6));
-   chair.position.set(0,.82,-.40);chair.castShadow=true;g.add(chair);
+   chair.position.set(0,.82,-.54);chair.castShadow=true;g.add(chair);
   var lap=new THREE.Mesh(new THREE.BoxGeometry(.34,.24,.02),
    new THREE.MeshPhysicalMaterial({color:0x10131f,roughness:.25,clearcoat:.8,envMapIntensity:.9}));
   lap.position.set(.3,.86,.08);lap.rotation.x=-.32;g.add(lap);
@@ -6948,8 +7682,8 @@ var JUDGE_PLATFORM_Y=.8;
    /* assento na altura do quadril sentado (pose pousa o quadril a
       ~.60 local) com pernas ate o tampo da plataforma */
    var seat=new THREE.Mesh(new THREE.BoxGeometry(.54,.08,.48),clothMat(0x2c3157,.6));
-   seat.position.set(0,.50,-.18);seat.castShadow=true;g.add(seat);
-   [[-.22,-.36],[.22,-.36],[-.22,0],[.22,0]].forEach(function(lp){
+   seat.position.set(0,.50,-.26);seat.castShadow=true;g.add(seat);
+   [[-.22,-.44],[.22,-.44],[-.22,-.08],[.22,-.08]].forEach(function(lp){
     var cleg=new THREE.Mesh(new THREE.BoxGeometry(.055,.50,.055),
      clothMat(0x9aa6bd,.4));
     cleg.position.set(lp[0],.25,lp[1]);g.add(cleg);});
@@ -6984,7 +7718,8 @@ function updateJudges(t){
   if(j.fig){
    if(MOCAP.ready&&!(j.fig.model&&j.fig.model.mocap))
     rebuildFighter(j.fig,j.cfg);
-   j.fig.pos.set(x,JUDGE_PLATFORM_Y+.20,-OCT_R-1.28-.16); /* sentado: sola na plataforma, quadril no assento */
+   j.fig.pos.set(x,JUDGE_PLATFORM_Y+.20,-OCT_R-1.28-.26); /* sentado: quadril sobre o assento, joelho sob a mesa */
+   j.fig._sitHipY=JUDGE_PLATFORM_Y+.575; /* quadril pousa no assento elevado, nao flutua sobre ele */
    j.fig.yaw=0;j.fig.faceYaw=0;j.fig._sitAmt=1;j.fig._outsideCage=true;
    if(j.model)j.model.root.visible=false; /* corpo unico: o fig posado */
    j.fig.model.root.visible=true;
@@ -7729,12 +8464,63 @@ function applyReactionMocap(f,t){
   m.body.rotation.x+=flz*kp*.14;
  }
 }
+
+/* postura do machucado por cima do mocap, pros DOIS lutadores:
+   tronco curvando, queixo caindo, ombro pesado, guarda descendo
+   (um lado mais que o outro, como gente cansada de verdade) e
+   respiração curta no peito. Golpe/clinch reduzem o efeito pra
+   não entortar o membro; sentado no corner é a mesma leitura
+   com a luva descansando. Nada de escala em braço/perna. */
+function applyHurtPosture(f,t,seated){
+ var hurt=f._hurt;
+ if(!hurt||hurt.overall<.03||f.down)return;
+ if(!((typeof P!=="undefined"&&f===P)||(typeof E!=="undefined"&&f===E)))return;
+ var m=f.model,B=m.bones||{};
+ var amt=hurt.overall,head=hurt.head,body=hurt.body;
+ var breath=Math.sin(t*hurt.breath+(f.isPlayer?0:2.1))*(REDUCED?.35:1);
+ if(seated){
+  boneRot(B.Spine2,_hx,.04+.13*amt+breath*.018*(.4+body));
+  boneRot(B.Head,_hx,.05+.20*head+breath*.012);
+  boneRot(B.Head,_hz,Math.sin(t*1.3+(f.isPlayer?0:1.7))*.045*head);
+  boneRot(B.LeftArm,_hx,.06+.10*amt);
+  boneRot(B.RightArm,_hx,.05+.08*amt);
+  boneRot(B.LeftShoulder,_hz,.05*amt);
+  boneRot(B.RightShoulder,_hz,-.05*amt);
+  return;
+ }
+ var busy=f.attack?.38:(f.grapKind?.45:(f.duckT>0?.55:1));
+ boneRot(B.Spine2,_hx,(.035+.115*amt)*busy+breath*(.010+.022*body));
+ boneRot(B.Spine1,_hx,(.02+.06*amt)*busy);
+ boneRot(B.Neck,_hx,.03*head*busy);
+ boneRot(B.Head,_hx,(.04+.19*head)*busy+breath*.008);
+ boneRot(B.Head,_hz,Math.sin(t*1.55+(f.isPlayer?0:1.3))*.055*head);
+ if(!f.grapKind){
+  /* guarda caindo: segurando a guarda ele tenta, mas o cotovelo
+     pesa; solto, a mão desce de verdade. Esquerda cai mais. */
+  var drop=(f.guard?.48:1)*busy;
+  boneRot(B.LeftArm,_hx,(.10+.30*amt)*drop);
+  boneRot(B.RightArm,_hx,(.08+.23*amt)*drop);
+  boneRot(B.LeftArm,_hz,(.06+.20*amt)*drop);
+  boneRot(B.RightArm,_hz,-(.05+.16*amt)*drop);
+  boneRot(B.LeftForeArm,_hx,(.06+.17*amt)*drop);
+  boneRot(B.RightForeArm,_hx,(.05+.13*amt)*drop);
+  boneRot(B.LeftShoulder,_hz,.07*amt+breath*.015*(.4+body));
+  boneRot(B.RightShoulder,_hz,-.07*amt-breath*.015*(.4+body));
+ }
+ m.body.position.y-=(.008+.026*amt)*busy;
+ m.body.rotation.z+=Math.sin(t*(1.15+amt*.7)+(f.isPlayer?0:2.0))*
+  (.012+.030*amt);
+}
+
 function poseMocap(f,t,dt){
  var an=f.anim,m=f.model;
  if(G.phase==="paused")dt=0;
  m.body.position.x=0;m.body.position.z=0; /* deslocamento visual e por quadro, nunca acumula */
  m.root.position.copy(f.pos);
  m.root.rotation.y=f.yaw;
+ var hurt=hurtState(f,dt); /* machucado progressivo, os dois lados */
+ if(m.hurtU)m.hurtU.value.set(hurt.head,hurt.body,hurt.leg);
+ updateIcePack(f);
  var target=an.target;
  for(var tn=0;tn<an.names.length;tn++)target[an.names[tn]]=0;
  var moveAmt=0,innerYawT=0;
@@ -7790,7 +8576,7 @@ function poseMocap(f,t,dt){
    moveAmt=clamp((f.speedNow-.3)/1.8,0,1);
    target.guard=1-moveAmt*.45;
    target.walk=moveAmt*.45;
-   (an.actions.walk||{setEffectiveTimeScale:function(){}}).setEffectiveTimeScale(clamp(f.speedNow/1.75,.55,1.8));
+   (an.actions.walk||{setEffectiveTimeScale:function(){}}).setEffectiveTimeScale(clamp(f.speedNow/1.75,.55,1.8)*(1-.16*hurt.leg));
   }else if(G.phase==="finished"&&G.result&&
     ((G.result.win&&f.isPlayer)||(!G.result.win&&f===E))){
    an.duckOn=false;
@@ -7805,18 +8591,19 @@ function poseMocap(f,t,dt){
    moveAmt=clamp((f.speedNow-.28)/1.7,0,1);
    var jogAmt=clamp(Math.abs(sideC)*1.15,0,1);
    if(fwdC<-.35)jogAmt=Math.max(jogAmt,.35);
-   /* parado é GUARDA, não idle: o idle do retarget cruza o
+   /* parado DE LUVA é GUARDA, não idle: o idle do retarget cruza o
       antebraço na barriga (braço torto do print); o clip guard
-      tem cotovelo fechado e luva na bochecha. Equipe/repórter
-      (camisa) continua no idle de gente em pé. */
-   var guardStand=!f._reporter&&!f.cfg.suit&&f.speedNow<.65&&
+      tem cotovelo fechado e luva na bochecha. Sem luva, fora da
+      luta, é gente em pé: idle/andando com braço natural (a mira
+      de braço humano abaixo endireita), mão livre pro celular. */
+   var guardStand=m.gloveWorn!==false&&!f._reporter&&!f.cfg.suit&&f.speedNow<.65&&
     (genderOf(f.cfg)==="f"||!f.cfg.shirt); /* top de luta nao e camisa */
    target.idle=guardStand?.12*(1-moveAmt):1-moveAmt;
    target.guard=guardStand?.88*(1-moveAmt):0;
    target.walk=moveAmt*(1-jogAmt);
    target.jog=moveAmt*jogAmt;
-   (an.actions.walk||{setEffectiveTimeScale:function(){}}).setEffectiveTimeScale((fwdC<-.35?-1:1)*clamp(f.speedNow/1.75,.55,1.9));
-   (an.actions.jog||{setEffectiveTimeScale:function(){}}).setEffectiveTimeScale(clamp(f.speedNow/2.7,.6,1.6));
+   (an.actions.walk||{setEffectiveTimeScale:function(){}}).setEffectiveTimeScale((fwdC<-.35?-1:1)*clamp(f.speedNow/1.75,.55,1.9)*(1-.18*hurt.leg));
+   (an.actions.jog||{setEffectiveTimeScale:function(){}}).setEffectiveTimeScale(clamp(f.speedNow/2.7,.6,1.6)*(1-.14*hurt.leg));
    if(moveAmt>.05&&vl>.3)
     innerYawT=clamp(Math.atan2(-sideC,Math.max(.15,fwdC)),-1.05,1.05)*.55*moveAmt;
   }
@@ -7860,25 +8647,25 @@ function poseMocap(f,t,dt){
  }
  /* camadas de machucado na textura da pele (mancha -> roxo -> corte) */
  if(m.bruiseCv){
-  var bStep=Math.min(5,Math.floor(f.bruise*6));
+  var bStep=Math.min(5,Math.floor(hurt.overall*6.5));
   if(bStep!==m.bruiseStep){m.bruiseStep=bStep;drawBruiseLayer(m.bruiseCv,bStep);m.bruiseTex.needsUpdate=true;}
  }
  /* hematoma: pele escurece conforme apanha */
- if(Math.abs(f.bruise-an.bruiseShown)>.02){
-  an.bruiseShown=f.bruise;
+ if(Math.abs(hurt.overall-an.bruiseShown)>.02){
+  an.bruiseShown=hurt.overall;
   if(m.boxer||m.surfer||m.female){
    if(m.mats.mat_skin)m.mats.mat_skin.color.setRGB(1,1,1)
-    .lerp(new THREE.Color(0x9a7a72),f.bruise*.3);
+    .lerp(new THREE.Color(0x9a7a72),hurt.overall*.3);
   }else{
    var base=new THREE.Color(f.cfg.skin),hurtC=new THREE.Color(0x5c2a3a);
-   var c=base.clone().lerp(hurtC,f.bruise*.42);
+   var c=base.clone().lerp(hurtC,hurt.overall*.42);
    if(m.mats.mat_skin)m.mats.mat_skin.color.copy(c);
    if(m.mats.mat_torso&&!f.cfg.shirt)m.mats.mat_torso.color.copy(c);
   }
  }
  /* suor: pele brilha mais a cada round e conforme apanha;
     material só é escrito quando o valor anda de verdade */
- var sweat=clamp((G.phase==="fighting"?.18:0)+(G.round-1)*.16+f.bruise*.55,0,1);
+ var sweat=clamp((G.phase==="fighting"?.18:0)+(G.round-1)*.16+hurt.overall*.55,0,1);
  if(an.sweatShown==null||Math.abs(sweat-an.sweatShown)>.02){
   an.sweatShown=sweat;
   /* suor so leve: roughness continua alto e emissivo zerado —
@@ -7890,17 +8677,23 @@ function poseMocap(f,t,dt){
   if(m.mats.mat_torso&&!f.cfg.shirt)m.mats.mat_torso.roughness=.86-sweat*.14;
   if(m.mats.mat_gloves&&!m.boxer&&!m.surfer)m.mats.mat_gloves.roughness=.5-sweat*.08; /* couro suado */
  }
- /* respiracao no idle + piscada */
- if(!f.attack&&!f.down)m.body.position.y+=Math.sin(t*1.7+(f.isPlayer?0:2.1))*.009;
- /* manca com a perna machucada; balança tonto com a cabeça machucada */
- var legLv=zoneLvl(f,"leg"),headLv=zoneLvl(f,"head");
- if(!f.down&&legLv>.25&&f.speedNow>.3){
-  m.body.position.y-=Math.abs(Math.sin(t*7))*.035*legLv;
-  m.body.rotation.z=Math.sin(t*7)*.05*legLv;
- }else m.body.rotation.z=0;
- if(!f.down&&headLv>.3){
-  m.body.rotation.x=Math.sin(t*1.9+(f.isPlayer?0:1.3))*.045*headLv;
- }else m.body.rotation.x=0;
+ /* respiração: leve no começo, curta e pesada machucado */
+ if(!f.attack&&!f.down)
+  m.body.position.y+=Math.sin(t*hurt.breath+(f.isPlayer?0:2.1))*
+   (.007+.012*hurt.overall)*(REDUCED?.5:1);
+ /* passo arrastado com a perna machucada (queda assimétrica a
+    cada passada); balanço tonto com a cabeça machucada */
+ var legLv=hurt.leg,headLv=hurt.head;
+ if(!f.down&&legLv>.18&&f.speedNow>.3){
+  var dragPh=t*(4.6+f.speedNow*1.35)+(f.isPlayer?0:2.1);
+  m.body.position.y-=Math.pow(Math.max(0,Math.sin(dragPh)),1.5)*.045*legLv;
+  m.body.rotation.z=Math.sin(dragPh)*.065*legLv;
+  m.body.rotation.x=Math.max(0,Math.sin(dragPh+1.2))*.03*legLv;
+ }else{m.body.rotation.z=0;m.body.rotation.x=0;}
+ if(!f.down&&headLv>.22){
+  m.body.rotation.x+=Math.sin(t*1.7+(f.isPlayer?0:1.3))*.055*headLv;
+  m.body.rotation.z+=Math.sin(t*1.25+(f.isPlayer?0:1.3))*.03*headLv;
+ }
  /* linguagem corporal da intenção por cima do mocap: tronco gira
     pro lado do golpe, agacha e projeta — finta arma menos fundo */
  if(f.tellT>0&&f.attack&&!f.down){
@@ -7943,22 +8736,8 @@ function poseMocap(f,t,dt){
    boneRot(gB.Head,_hx,-.22*bEnv);boneRot(gB.Spine2,_hx,-.12*bEnv);
   }
  }
- /* cabeça do lutador no corpo (sem barra): abalado = ombro
-    alto, guarda caindo e respiro curto; quebrado = cabeça
-    baixa, tronco pra frente, mão chamando e passo pesado */
- if(f===E&&!f.down&&!(f._sitAmt>.05)&&!G.watching&&typeof headTier==="function"&&headTier()>0){
-  var ht=headTier(),hB=m.bones||{},hPulse=REDUCED?0:Math.sin(t*(ht===2?9:6.5))*.5+.5;
-  boneRot(hB.Spine2,_hx,ht===2?.16:.07);
-  boneRot(hB.Head,_hx,ht===2?.3:.12); /* queixo cai */
-  boneRot(hB.Head,_hz,(ht===2?.1:.04)*Math.sin(t*2.3));
-  if(!f.attack&&!f.guard){
-   boneRot(hB.LeftArm,_hx,ht===2?.34:.16);boneRot(hB.RightArm,_hx,ht===2?.34:.16);
-   boneRot(hB.LeftArm,_hz,ht===2?.3:.14);boneRot(hB.RightArm,_hz,ht===2?-.3:-.14);
-   boneRot(hB.LeftForeArm,_hx,ht===2?.22:.1);boneRot(hB.RightForeArm,_hx,ht===2?.22:.1);
-  }
-  m.body.position.y-=(ht===2?.035:.015)+hPulse*(ht===2?.012:.006);
-  m.body.rotation.z+=Math.sin(t*(ht===2?3.1:2.2))*(ht===2?.035:.018);
- }
+ /* degrau Firme/Abalado/Quebrado no corpo: applyHurtPosture,
+    depois da guarda natural, pros dois lutadores */
  /* trocando a base: braços abertos e passo cruzado — guarda aberta se vê */
  if(f.stanceSwitchT>0&&!f.down&&!f.attack){
   var sB=m.bones||{},sProg=1-clamp(f.stanceSwitchT/(f.stanceSwitchDur||1),0,1);
@@ -7986,6 +8765,8 @@ function poseMocap(f,t,dt){
     bochecha e cotovelo fecha. Golpe/queda/clinch nao mexem. */
  if(!f.down&&!f.attack&&f.duckT<=0&&!f.grapKind&&!(f._sitAmt>.05)){
   var gAmt=clamp((an.weights.guard||0)+.55*(an.weights.idle||0),0,1);
+  /* sem luva nao tem guarda: braco natural abaixo assume */
+  if(m.gloveWorn===false&&!f.cfg.team&&!f.cfg.suit&&!f._reporter)gAmt=0;
   if(m.surfer||m.female)gAmt*=.85; /* correcao firme: antebraco nunca atras da cabeca */
   if(f.speedNow>.45)gAmt*=clamp(1-(f.speedNow-.45)/1.2,.25,1);
   if(gAmt>.02){
@@ -8011,22 +8792,39 @@ function poseMocap(f,t,dt){
   }
  }
  /* BRACO HUMANO de quem usa blusa (equipe, arbitro, juiz,
-    reporter): o idle retargetado dobrava o cotovelo e encurtava
-    o braco — "braco de dinossauro" do print. Ombro relaxado,
-    braco descendo ao lado do corpo, antebraco levemente a
-    frente; andando, balanca como gente. Corner do Mestre e
-    sentado tem pose propria depois desta. */
+    reporter) e do lutador SEM LUVA fora da luta: o idle
+    retargetado dobrava o cotovelo e encurtava o braco — "braco
+    de dinossauro" do print. Ombro relaxado, braco descendo ao
+    lado do corpo, antebraco levemente a frente; andando,
+    balanca como gente. Com o celular na mao, o braco direito
+    sobe e segura o aparelho na frente do peito, cabeca olhando
+    pra tela. Corner do Mestre e sentado tem pose propria. */
+ var bareFighter=m.gloveWorn===false&&!f.cfg.team&&!f.cfg.suit&&!f._reporter;
  if(!f.down&&!f.attack&&f.duckT<=0&&!f.grapKind&&!(f._sitAmt>.05)&&
-    (f.cfg.team||f.cfg.suit||f._reporter)){
+    (f.cfg.team||f.cfg.suit||f._reporter||bareFighter)){
   var nB=m.bones||{},nYaw=f.yaw,nCos=Math.cos(nYaw),nSin=Math.sin(nYaw);
   var swing=clamp(f.speedNow/1.6,0,1)*Math.sin(t*6.2+(f.isPlayer?0:2.1))*.38;
   function nDir(lx,ly,lz){
    _aimC.set(lx*nCos+lz*nSin,ly,-lx*nSin+lz*nCos);return _aimC;}
+  var phoneK=(f.isPlayer&&bareFighter&&typeof PHONE3D!=="undefined"&&
+   (G.phase==="gym"||G.phase==="home"))?smooth(PHONE3D.t):0;
   aimBone(nB.LeftArm,nB.LeftForeArm,nDir(.30,-1,swing),.88);
-  aimBone(nB.RightArm,nB.RightForeArm,nDir(-.30,-1,-swing),.88);
   aimBone(nB.LeftForeArm,nB.LeftHand,nDir(-.06,-1,.30+swing*.5),.88);
-  aimBone(nB.RightForeArm,nB.RightHand,nDir(.06,-1,.30-swing*.5),.88);
-  boneRot(nB.Head,_hx,-.06); /* queixo levantado, olhando a luta */
+  if(phoneK>.02){
+   /* cotovelo junto a costela, antebraco subindo pra frente:
+      mao direita na frente do peito segurando o celular fora
+      do braco, sem atravessar mao/antebraco */
+   aimBone(nB.RightArm,nB.RightForeArm,nDir(-.26,-1,.30),.88);
+   aimBone(nB.RightForeArm,nB.RightHand,
+    nDir(lerp(.06,.78,phoneK),lerp(-1,.16,phoneK),lerp(.30,.70,phoneK)),
+    .55+.42*phoneK);
+   boneRot(nB.Head,_hx,.30*phoneK); /* olhando pra tela dele */
+   boneRot(nB.Neck,_hx,.12*phoneK);
+  }else{
+   aimBone(nB.RightArm,nB.RightForeArm,nDir(-.30,-1,-swing),.88);
+   aimBone(nB.RightForeArm,nB.RightHand,nDir(.06,-1,.30-swing*.5),.88);
+   boneRot(nB.Head,_hx,-.06); /* queixo levantado, olhando a luta */
+  }
  }
  /* BASE LARGA LEGÍVEL: a guarda do clip é de lado e a perna de trás
     sumia atrás da da frente (print: uma perna só). Coxa abre pra fora
@@ -8035,6 +8833,7 @@ function poseMocap(f,t,dt){
  if(!f.down&&!f.attack&&f.duckT<=0&&!f.grapKind&&!f._reporter&&!(f._sitAmt>.05)){
   var sAmt=(G.phase==="fighting"?.62:.38)*(f.speedNow>.6?.45:1);
   if(m.surfer||m.female)sAmt*=.55; /* pernas ja se leem separadas */
+  if(m.gloveWorn===false)sAmt*=.45; /* fora da luta, pe de gente, nao base de guarda */
   var sB=m.bones||{},sYaw=f.yaw;
   var sOutX=Math.cos(sYaw),sOutZ=-Math.sin(sYaw); /* esquerda dele */
   var sFwdX=Math.sin(sYaw),sFwdZ=Math.cos(sYaw);
@@ -8076,6 +8875,9 @@ function poseMocap(f,t,dt){
    hand.updateWorldMatrix(false,true);
   });
  }
+ /* machucado no corpo por cima da guarda natural: guarda cai,
+    ombro pesa, queixo desce — o pe plantado abaixo segura a sola */
+ if(!(f._sitAmt>.05))applyHurtPosture(f,t,false);
  /* PE PLANTADO NOS DOIS SENTIDOS: mede a sola real (osso do pe/dedo
     menos a altura da sola) com clip+overlays aplicados e encosta o
     pe mais baixo no chao — levanta se penetrou, DESCE se flutuava
@@ -8095,8 +8897,10 @@ function poseMocap(f,t,dt){
   if(sB2.Hips){
    sB2.Hips.updateWorldMatrix(true,false);
    var _hp=sB2.Hips.getWorldPosition(_gv);
-   /* assento a .49m: quadril a .575m senta sem atravessar */
-   m.body.position.y-=clamp(_hp.y-.575,-.1,.55)*sit;
+   /* assento a .49m: quadril a .575m senta sem atravessar;
+      juiz na plataforma elevada tem altura propria (_sitHipY) */
+   var _hipY=f._sitHipY||.575;
+   m.body.position.y-=clamp(_hp.y-_hipY,-.1,f._sitHipY?.95:.55)*sit;
    /* centra o quadril sobre a raiz/banquinho (delta de mundo
       virado pro eixo local do corpo) */
    var _dx=(f.pos.x-_hp.x)*sit,_dz=(f.pos.z-_hp.z)*sit;
@@ -8139,6 +8943,7 @@ function poseMocap(f,t,dt){
    m.body.position.y+=an.groundLift;
   }
  }else if(an.groundLift)an.groundLift=0;
+ if(f._sitAmt>.05&&!f.down)applyHurtPosture(f,t,true); /* corner: machucado aliviando */
  /* passo de entrada VISUAL: o clip mocap e no lugar e a luva
     parava 30-50cm antes da cabeca (jab/cruzado/gancho) — golpe
     pontuava sem encostar. A raiz avanca no pico do golpe, igual
@@ -8238,14 +9043,18 @@ function updateFace(f,t){
  var m=f.model,eyes=m.eyes||[];
  if(!eyes.length&&!(m.brows&&m.brows.length))return;
  if(!m.faceInit)faceInit(f);
- var tired=clamp((38-f.stam)/38,0,1)*.6+clamp(f.bruise,0,1)*.4; /* cansaço + machucado */
+ var hurtO=f._hurt?f._hurt.overall:clamp(f.bruise||0,0,1);
+ var hurtH=f._hurt?f._hurt.head:0;
+ var tired=clamp((38-f.stam)/38,0,1)*.6+hurtO*.55; /* cansaço + machucado */
  if(f===E&&!G.watching&&typeof headTier==="function")tired=clamp(tired+headTier()*.22,0,1); /* pálpebra pesa no degrau */
  var ph=(t*.37+(f.isPlayer?.13:.57))%1;
  var lid=ph<.035?Math.sin(ph/.035*Math.PI):0; /* pisca rapidinho a cada ~2,7s */
- lid=clamp(lid+tired*.38,0,1); /* pálpebra pesada quando cansado */
+ lid=clamp(lid+tired*.38+hurtH*.30,0,1); /* pálpebra pesada e inchada */
  for(var ei=0;ei<eyes.length;ei++){var e=eyes[ei];
   if(e.userData.baseY==null)e.userData.baseY=e.scale.y;
-  e.scale.y=e.userData.baseY*(1-lid*.88);
+  /* olho pior (primeiro par) fecha mais que o outro */
+  var lidE=clamp(lid+(ei<2?hurtH*.22:0),0,1);
+  e.scale.y=e.userData.baseY*(1-lidE*.88);
  }
  /* íris segue o rival (ou o jogador, no caso do Mestre) */
  var foe=(f===P)?E:P;
@@ -8270,6 +9079,13 @@ function updateFace(f,t){
 function poseFighter(f,t,dt){
  if(f.anim){poseMocap(f,t,dt);return;}
  var m=f.model;
+ var hurt=hurtState(f,dt);
+ if(m.hurtPatches)m.hurtPatches.forEach(function(mat){
+  var k=mat.userData.kind;
+  mat.opacity=k==="head"?hurt.head*.85:
+   k==="body"?(f.cfg.shirt?0:hurt.body*.65):hurt.leg*.65;
+ });
+ updateIcePack(f);
  m.body.position.x=0;m.body.position.z=0; /* idem mocap: nao acumula */
  m.root.position.copy(f.pos);
  m.root.rotation.y=f.yaw;
@@ -8283,7 +9099,7 @@ function poseFighter(f,t,dt){
  if(tellAmt>0)crouch+=(TELL_POSE[tellKind]||TELL_POSE.direto).crouch*2.4*tellAmt;
  var hurt=f.hurtT>0?Math.sin(clamp(f.hurtT/.32,0,1)*Math.PI):0;
  /* corpo */
- m.body.position.y=bounce-crouch*.55+(f.jumpY||0)+(!f.attack&&!f.down?Math.sin(t*1.7+(f.isPlayer?0:2.1))*.008:0);
+ m.body.position.y=bounce-crouch*.55+(f.jumpY||0)+(!f.attack&&!f.down?Math.sin(t*hurt.breath+(f.isPlayer?0:2.1))*(.007+.011*hurt.overall):0);
  blinkEyes(f,t);
  m.body.rotation.x=0;m.body.rotation.z=0;
  if(f.down){
@@ -8309,6 +9125,20 @@ function poseFighter(f,t,dt){
  if(f.guardBreakT>0){var _bE=clamp(f.guardBreakT/1.25,0,1);
   shLx+=.5*_bE;shRx+=.5*_bE;shLz+=.75*_bE;shRz-=.75*_bE;}
  if(f.down){shLx=-.3;shLz=1.1;elL=-.4;shRx=-.2;shRz=-1.2;elR=-.5;}
+ /* sem luva, fora da luta: braco de gente andando/parado, e a
+    mao direita segura o celular na frente do peito */
+ if(m.gloveWorn===false&&!f.down&&!f.attack&&!f.grapKind){
+  var swP=Math.sin(f.walkPhase)*moving*.55;
+  shLx=-.08+swP;shLz=.16;elL=-.35;
+  shRx=-.08-swP;shRz=-.16;elR=-.35;
+  var phK=(f.isPlayer&&typeof PHONE3D!=="undefined"&&
+   (G.phase==="gym"||G.phase==="home"))?smooth(PHONE3D.t):0;
+  if(phK>.02){
+   shRx=lerp(shRx,-.42,phK);shRz=lerp(shRz,-.10,phK);
+   elR=lerp(elR,-1.85,phK); /* antebraco sobe, mao no peito */
+   m.head.rotation.x+=.34*phK;
+  }
+ }
  /* pernas: base escalonada + passada */
  var step=Math.sin(f.walkPhase)*moving;
  var hipLx=-.34+step*.55,hipRx=.3-step*.55,kneeL=.5+Math.max(0,-step)*.7,kneeR=.42+Math.max(0,step)*.7;
@@ -8392,14 +9222,28 @@ function poseFighter(f,t,dt){
   m.body.rotation.z+=Math.sin(lPh)*.07*lAmp;
   kneeL+=Math.max(0,Math.sin(lPh))*.5*lAmp;
  }
- if(f===E&&!f.down&&!G.watching&&typeof headTier==="function"&&headTier()>0){
-  var ht2=headTier();
-  m.torso.rotation.x+=ht2===2?.2:.09;m.head.rotation.x+=ht2===2?.34:.14;
-  m.head.rotation.z+=Math.sin(t*2.3)*(ht2===2?.1:.04);
-  if(!f.attack&&!f.guard){shLx+=ht2===2?.4:.18;shRx+=ht2===2?.4:.18;
-   shLz+=ht2===2?.34:.15;shRz-=ht2===2?.34:.15;elL+=.3;elR+=.3;}
-  m.body.position.y-=(ht2===2?.04:.018);
-  m.body.rotation.z+=Math.sin(t*(ht2===2?3.1:2.2))*(ht2===2?.04:.02);
+ if(!f.down&&hurt.overall>.03&&
+    ((typeof P!=="undefined"&&f===P)||(typeof E!=="undefined"&&f===E))){
+  var hAmt=hurt.overall,hBusy=f.attack?.38:(f.grapKind?.45:1);
+  m.torso.rotation.x+=(.03+.15*hAmt)*hBusy+
+   Math.sin(t*hurt.breath+(f.isPlayer?0:2.1))*(.012+.02*hurt.body);
+  m.head.rotation.x+=(.04+.24*hurt.head)*hBusy;
+  m.head.rotation.z+=Math.sin(t*1.55+(f.isPlayer?0:1.3))*.06*hurt.head;
+  if(!f.attack&&!f.grapKind){
+   var hDrop=(f.guard?.48:1)*hBusy;
+   shLx+=(.10+.34*hAmt)*hDrop;shRx+=(.08+.27*hAmt)*hDrop;
+   shLz+=(.06+.24*hAmt)*hDrop;shRz-=(.05+.19*hAmt)*hDrop;
+   elL+=.20*hAmt*hDrop;elR+=.16*hAmt*hDrop;
+  }
+  m.body.position.y-=(.008+.028*hAmt)*hBusy;
+  m.body.rotation.z+=Math.sin(t*(1.15+hAmt*.7)+(f.isPlayer?0:2.0))*
+   (.012+.03*hAmt);
+  if(moving>.1&&hurt.leg>.18){ /* passo arrastado */
+   m.body.position.y-=Math.pow(Math.max(0,Math.sin(f.walkPhase)),2)*
+    .04*hurt.leg*moving;
+   m.body.rotation.z+=Math.sin(f.walkPhase)*.05*hurt.leg*moving;
+   kneeL+=Math.max(0,Math.sin(f.walkPhase))*.35*hurt.leg*moving;
+  }
  }
  if(f.isPlayer&&f.tauntT>0&&!f.down&&!f.attack){
   var tEnv2=clamp(f.tauntT/.9,0,1);
@@ -8425,6 +9269,9 @@ function poseFighter(f,t,dt){
   hipLz=lerp(hipLz,.20,sitP);hipRz=lerp(hipRz,-.20,sitP);
   shLx=lerp(shLx,-.52,sitP);shRx=lerp(shRx,-.52,sitP);
   elL=lerp(elL,-.55,sitP);elR=lerp(elR,-.55,sitP);
+  /* corner: machucado aliviando, sem sumir */
+  m.torso.rotation.x+=(.04+.13*hurt.overall)*sitP;
+  m.head.rotation.x+=(.05+.22*hurt.head)*sitP;
  }
  m.armL.sh.rotation.set(shLx,0,shLz);m.armL.el.rotation.x=elL;
  m.armR.sh.rotation.set(shRx,0,shRz);m.armR.el.rotation.x=elR;
@@ -8856,6 +9703,15 @@ function clampHp(f){
  if(f&&isFinite(f.maxHp)&&f.maxHp>0)f.hp=clamp(f.hp,0,hpCapOf(f));
  return f?f.hp:0;
 }
+/* dano que aparece = dano que cai: inteiro, dos dois lados.
+   Antes o popup arredondava (Math.round) e a vida caía quebrada,
+   então o número do HUD descia 1 a mais ou a menos que o popup
+   em parte dos golpes. Teto pelo que a vida mostrada (ceil)
+   pode descer sem passar do piso (0, ou 1 no golpe em caído). */
+function dmgInt(dmg,hp,floorHp){
+ var maxDrop=Math.max(0,Math.ceil(hp)-(floorHp||0));
+ return clamp(Math.round(dmg||0),0,maxDrop);
+}
 function fairRecover(f){ /* mesma fórmula, os dois lutadores */
  clampHp(f); /* ja acima do teto: volta pro teto, sem recuperar */
  var cap=hpCapOf(f),before=f.hp;
@@ -8883,6 +9739,7 @@ function atkDamage(f,kind){
   else if(equipActive("luvacarbono"))attr*=1.12;
   else if(equipActive("luva"))attr*=1.1;
   if(equipActive("luvapesada"))attr*=1.15;
+  if(shopOwned("luvaNeon"))attr*=1.02; /* luva de marca: +2%, sem virar pagar pra ganhar */
   if(equipActive("coletepro"))attr*=.97;else if(equipActive("colete"))attr*=.95;
   if(G.fightMods)attr*=G.fightMods.pDmg;if(G.cornerMods&&G.cornerMods.dmg)attr*=(G.cornerMods.dmgMult||1.12);
   if(G.week.sparring==="forte")attr*=1.08;
@@ -9538,7 +10395,7 @@ function applyHit(att,def,kind,mult,noRepeat){
  if(!(dmg>0))dmg=0; /* dano nunca negativo: golpe nao cura */
  /* dano registrado/popup = HP que realmente caiu: overkill no
     golpe final nao inventa numero maior que a vida que tinha */
- dmg=Math.min(dmg,Math.max(0,def.hp));
+ dmg=dmgInt(dmg,def.hp,0);
  def.hp=clamp(def.hp-dmg,0,def.maxHp);
  setReaction(att,def,kind,dmg,blocked,(counter||intention)?1.3:1); /* corpo mostra o golpe */
  def.bruise=clamp(def.bruise+dmg/260,0,1);
@@ -9573,6 +10430,25 @@ function applyHit(att,def,kind,mult,noRepeat){
      "Mestre: “"+pronCap(opp())+" tá tont"+adjG(opp(),"o","a")+": guarda frouxa e golpe lento. <b>Na cabeça!</b>”",2.4);
    }
   });
+ }
+ /* degrau do machucado cruzou: o corpo avisa e o Mestre traduz.
+    Vale pros dois; descer no corner libera avisar de novo. */
+ if(G.phase==="fighting"&&!G.watching&&(def===P||def===E)){
+  var hTierNow=hurtTierOf(hurtTarget(def).overall);
+  if(hTierNow<(def._hurtAnn||0))def._hurtAnn=hTierNow;
+  if(hTierNow>(def._hurtAnn||0)&&hTierNow>0){
+   def._hurtAnn=hTierNow;
+   var hWord=hTierNow===2?"QUEBRAD":"ABALAD";
+   var hAdj=def.isPlayer?adjG(meG(),"O","A"):adjG(opp(),"O","A");
+   addFloater(headPos(def),(def.isPlayer?"TU TÁ ":
+    (opp().name||"Ele").toUpperCase()+" TÁ ")+hWord+hAdj+"!",
+    def.isPlayer?"#ff8fa3":"#ffd23e",21);
+   showCoachHint(def.isPlayer?
+    (hTierNow===2?"Mestre: “<b>Tu tá quebrad"+adjG(meG(),"o","a")+" no corpo</b>: guarda caindo, respiro curto. Guarda alta, jab pra medir, clinch pra respirar — nada de trocar de frente!”":
+     "Mestre: “<b>Tu tá abalad"+adjG(meG(),"o","a")+"</b>: ombro pesado e guarda descendo. Levanta essa guarda, respira e sai do bolso!”"):
+    (hTierNow===2?"Mestre: “<b>"+pronCap(opp())+" tá quebrad"+adjG(opp(),"o","a")+" no corpo</b>: cabeça baixa, passo arrastado. Pressiona com mistura e lê a intenção — sem afobar!”":
+     "Mestre: “<b>"+pronCap(opp())+" abalou no corpo</b>: ombro pesado, guarda caindo. Continua no corpo e na perna que "+pron(opp())+" não acompanha!”"),2.8);
+  }
  }
  att.special=clamp(att.special+dmg*.85*(att.isPlayer&&G.camp==="pontos"?1.25:1),0,100);
  def.special=clamp(def.special+dmg*.4,0,100);
@@ -9705,7 +10581,7 @@ function applyHit(att,def,kind,mult,noRepeat){
   G.crowdHype=clamp(G.crowdHype+dmg/60,0,1);
   if(dmg>13)sfx("cheer");
  }
- var _chipTxt=dmg>=.5?"-"+Math.round(dmg)+" na guarda · ":"na guarda · ";
+ var _chipTxt=dmg>=1?"-"+dmg+" na guarda · ":"na guarda · ";
  if(G.watching){
   if(!blocked)addFloater(hitPos,"-"+Math.round(dmg)+" · +"+ptsWon+" pts",
    att.isPlayer?"#ffd23e":"#ff8fa3",16);
@@ -10001,7 +10877,7 @@ function refLegKick(att,def){
  att.attack="chutePerna";att.atkT=0;att.atkDone=true;att.guard=false;
  att.stam=Math.max(0,att.stam-ATTACKS.chutePerna.stam);
  clampHp(att);clampHp(def);
- var dmg=Math.min(atkDamage(att,"chutePerna")*.8,Math.max(0,def.hp-1));
+ var dmg=dmgInt(atkDamage(att,"chutePerna")*.8,def.hp,1);
  def.hp=clamp(def.hp-dmg,1,def.maxHp);
  scoreDamage(att,dmg); /* machucou: dano no placar, sem ponto */
  if(def.zoneDmg)def.zoneDmg.leg+=dmg;
@@ -10071,7 +10947,7 @@ function sufocoElbow(def){
   return true;
  }
  var att=s.att;clampHp(att);clampHp(def);
- var dmg=Math.min(atkDamage(def,"cotovelada")*.42,Math.max(0,att.hp));
+ var dmg=dmgInt(atkDamage(def,"cotovelada")*.42,att.hp,0);
  att.hp=clamp(att.hp-dmg,0,att.maxHp);att.hurtT=Math.max(att.hurtT,.3);
  scoreDamage(def,dmg); /* machucou: dano no placar, sem ponto */
  var dx=att.pos.x-def.pos.x,dz=att.pos.z-def.pos.z,dl=Math.hypot(dx,dz)||1;
@@ -10160,8 +11036,8 @@ function updateReferee(dt,realDt){
    var fh=REF.foulHit;REF.foulHit=null;
    if(fh.def.down&&G.phase==="fighting"){
     clampHp(fh.att);clampHp(fh.def);
-    var dmg=Math.min(atkDamage(fh.att,"chuteCabeca")*
-     (REF.sufoco&&REF.sufoco.guard?.48:.92),Math.max(0,fh.def.hp-1));
+    var dmg=dmgInt(atkDamage(fh.att,"chuteCabeca")*
+     (REF.sufoco&&REF.sufoco.guard?.48:.92),fh.def.hp,1);
     fh.def.hp=clamp(fh.def.hp-dmg,1,fh.def.maxHp);
     scoreDamage(fh.att,dmg); /* dano da falta registrado, sem ponto */
     if(fh.def.zoneDmg)fh.def.zoneDmg.head+=dmg;
@@ -10472,6 +11348,15 @@ function updateRefereeVisual(dt){
     Math.hypot(cx-REF_F.pos.x,cz-REF_F.pos.z)*.35;
    var sup=refSupport(cx,cz);
    if(sup>OCT_R-.85)score+=(sup-(OCT_R-.85))*6;
+   /* nunca entre a camera e a luta: corpo gigante tampando a
+      visao era ele parado na linha camera->meio dos dois */
+   var _segX=mx-camera.position.x,_segZ=mz-camera.position.z;
+   var _segL2=_segX*_segX+_segZ*_segZ||1;
+   var _segT=clamp(((cx-camera.position.x)*_segX+
+    (cz-camera.position.z)*_segZ)/_segL2,0,1);
+   var _segD=Math.hypot(cx-(camera.position.x+_segX*_segT),
+    cz-(camera.position.z+_segZ*_segT));
+   if(_segT>.15&&_segT<.92&&_segD<1.15)score+=(1.15-_segD)*14;
    if(cz<-OCT_R+1.3)score+=(-OCT_R+1.3-cz)*8; /* fora da mesa dos juízes */
    [P,E].forEach(function(f){
     var dd=Math.hypot(cx-f.pos.x,cz-f.pos.z),need=refMinDist(f)+.75;
@@ -10817,7 +11702,7 @@ function bodyRadius(f){
     do jab (0,94) e da joelhada — colado nao encostava */
  return .40*clamp(b,.85,1.3);
 }
-var CLINCH_DIST=.94; /* agarrão com distância própria: peito encosta, tronco não interpenetra */
+var CLINCH_DIST=.98; /* agarrão com distância própria: peito encosta, tronco não interpenetra */
 var GROUND_DIST=.2; /* chão é MONTADA: centros quase um sobre o outro,
  quadril do de cima na barriga do de baixo, joelhos no tatame dos
  lados do tronco — a 0,66 ele ajoelhava do lado das pernas e não
@@ -10933,7 +11818,7 @@ function separateVisualRoots(){
     empurrando as raízes. */
  var _visSum=bodyRadius(P)+bodyRadius(E);
  var clinch=typeof GRAP!=="undefined"&&GRAP.mode==="clinch";
- var minChest=clinch?clamp(_visSum-.14,.72,.86):
+ var minChest=clinch?clamp(_visSum,.86,1.0):
   clamp(_visSum-.18,.68,.86);
  var rp=P.model.root.position,re=E.model.root.position;
  var cp=chestWorld(P,{x:0,z:0}),ce=chestWorld(E,{x:0,z:0});
@@ -13482,7 +14367,7 @@ function enterGround(top,bottom,opts){
   /* impacto da queda: contato que machuca — dano registrado no
      placar junto dos +4, popup e HP contam a mesma historia */
   clampHp(top);clampHp(bottom);
-  var dmg=Math.min(6*rand(.85,1.15),Math.max(0,bottom.hp));
+  var dmg=dmgInt(6*rand(.85,1.15),bottom.hp,0);
   bottom.hp=clamp(bottom.hp-dmg,0,bottom.maxHp);
   scoreDamage(top,dmg);
   grapPts(top,4);
@@ -14648,12 +15533,31 @@ var GYM_STATIONS=[
  {id:"cut",person:"cut",x:TEAM_SPOTS.cut[0],z:TEAM_SPOTS.cut[1],r:1.05,label:"🧊 Tia Neide",sub:"falar com a cutman",color:"#38c8ff"},
  {id:"prep",person:"prep",x:TEAM_SPOTS.prep[0],z:TEAM_SPOTS.prep[1],r:1.05,label:"🧢 Professor Rafa",sub:"falar com o preparador",color:"#ff5d8f"},
  {id:"mgr",person:"mgr",x:TEAM_SPOTS.mgr[0],z:TEAM_SPOTS.mgr[1],r:1.05,label:"📝 Empresário",sub:"falar com o empresário",color:"#ffd23e"},
+ /* rua do bairro: lojas de verdade andando ate a porta */
+ {id:"lojaRoupa",street:true,x:4.0,z:18.2,ly:3.1,r:1.15,label:"👕 Loja de roupa de luta",sub:"entrar e comprar no mundo",color:"#ff5d8f"},
+ {id:"lojaMercado",street:true,x:-4.0,z:22.8,ly:3.1,r:1.15,label:"🛒 Mercadinho do bairro",sub:"comida pra geladeira",color:"#37e08b"},
+ {id:"lojaCarros",street:true,x:4.0,z:27.4,ly:3.1,r:1.15,label:"🚗 Loja de carro",sub:"ver os carros e comprar",color:"#38c8ff"},
+ /* placas das casas a venda na calcada: preco e beneficio no prompt */
+ {id:"casaSign:kitnet",street:true,x:-3.8,z:6.9,ly:1.7,r:.85,label:"🏠 Quitinete · R$ 60 mil",sub:"+10 vida · descanso +18 CORPO",color:"#ffd23e"},
+ {id:"casaSign:casa",street:true,x:-3.8,z:11.0,ly:1.7,r:.85,label:"🏡 Casa própria · R$ 180 mil",sub:"+25 vida · descanso +30 CORPO",color:"#ffd23e"},
+ {id:"casaSign:casaGrande",street:true,x:-3.8,z:12.7,ly:1.7,r:.85,label:"🏘 Sobrado · R$ 300 mil",sub:"+35 vida · descanso +40 CORPO",color:"#ffd23e"},
+ {id:"casaSign:mansao",street:true,x:-3.8,z:14.4,ly:1.7,r:.85,label:"🏰 Mansão · R$ 450 mil",sub:"+45 vida · descanso +55 CORPO",color:"#ffd23e"},
  {id:"casa",x:-4.15,z:9.0,ly:2.55,r:1.05,label:"🏠 Casa",sub:"entrar e descansar",color:"#ffd23e"},
- {id:"carro",x:.95,z:7.95,ly:1.9,r:1.1,label:"🚗 Ir pra luta",sub:"entrar no carro e ir pra pesagem",color:"#37e08b"}
+ {id:"carro",x:.95,z:7.95,ly:1.9,r:1.1,label:"🚗 Ir pra luta",sub:"entrar no carro e ir pra pesagem",color:"#37e08b"},
+ /* gastar a bolada, andando: placa da academia própria, equipe
+    completa dentro da academia, loja sua, festa e novato no ringue */
+ {id:"wealth:academia",street:true,x:4.0,z:7.3,ly:2.0,r:.9,label:"🔑 Academia própria",sub:"comprar e melhorar a academia",color:"#ffd23e"},
+ {id:"wealth:team:treinador",x:-1.8,z:-5.15,ly:2.15,r:.8,label:"🧢 Coach Renan",sub:"treinador de elite",color:"#38c8ff"},
+ {id:"wealth:team:nutri",x:1.9,z:-5.15,ly:2.15,r:.8,label:"🥗 Nutri Paula",sub:"nutricionista",color:"#37e08b"},
+ {id:"wealth:team:fisio",x:8.1,z:-2.55,ly:2.15,r:.8,label:"🩺 Dra. Camila",sub:"fisioterapeuta",color:"#ff5d8f"},
+ {id:"wealth:loja",street:true,x:-4.0,z:20.7,ly:2.0,r:.9,label:"🏪 Comprar o mercadinho",sub:"loja sua · aluguel toda semana",color:"#37e08b"},
+ {id:"wealth:festa",street:true,x:-1.6,z:34.4,ly:2.2,r:1.0,label:"🎉 Festa do campeão",sub:"comemorar o cinturão no ringue do bairro",color:"#ff5d8f"},
+ {id:"wealth:invest",street:true,x:3.1,z:35.6,ly:2.15,r:.9,label:"🥊 Caio, o novato",sub:"investir e virar empresário dele",color:"#ffd23e"}
 ];
 /* dentro da tua casa: descansar (recupera o CORPO) e sair pra rua */
 var HOME_STATIONS=[
  {id:"descansar",x:-1.5,z:-.7,ly:2.1,r:1.1,label:"🛏 Descansar em casa",sub:"recupera o CORPO · 1x por semana",color:"#37e08b"},
+ {id:"geladeira",x:2.95,z:-1.3,ly:2.15,r:1.0,label:"🧊 Geladeira",sub:"comer o que comprou no mercadinho",color:"#38c8ff"},
  {id:"sairCasa",x:2.6,z:1.8,ly:2.1,r:1.0,label:"🚪 Sair pra rua",sub:"voltar pra academia",color:"#ffd23e"}
 ];
 /* ===== colisão sólida da academia =====
@@ -14663,18 +15567,30 @@ var HOME_STATIONS=[
    sem precisar entrar no objeto. NPCs/molecada entram como
    círculos dinâmicos em updateGym. */
 var GYM_CIRCLES=[
- [GYM_BAG.x,GYM_BAG.z,.84],          /* saco de pancada (balança: folga) */
+ [GYM_BAG.x,GYM_BAG.z,.94],          /* saco de pancada (balança: folga pra cabeça não entrar) */
  [GYM_BAG.x-1.5,GYM_BAG.z,.5],[GYM_BAG.x+1.5,GYM_BAG.z,.5], /* postes do saco */
  [GYM_ROPE.x,GYM_ROPE.z,.84],        /* corda enrolada */
  [7.0,-2.05,.95],                   /* pneu da zona de físico */
  [-8.0,2.2,.5],[-8.0,3.0,.5],[-8.0,3.8,.5], /* cones encostados na parede oeste */
  [-7.35,-.55,.55],                   /* barril das varas: encostado na parede oeste, longe do Mestre — passagem livre na zona da vara */
- [-3.6,10.6,.5]                      /* poste da rua */
+ [-3.6,10.6,.42],[-3.6,17.1,.42],[-3.6,23.6,.42],[-3.6,30.1,.42],[-3.6,36.6,.42], /* postes da rua */
+ [3.6,14.0,.42],[3.6,20.5,.42],[3.6,33.5,.42],[3.6,39.0,.42],
+ [-4.25,14.5,.55],[-4.25,25.5,.55],[-4.25,36.5,.55],  /* arvores da calcada */
+ [4.25,15.5,.55],[4.25,31.5,.55],[4.25,38.5,.55],
+ [-4.18,16.8,.6],[4.18,24.5,.6],[4.18,21.0,.55],      /* bancos e ponto de onibus */
+ [-3.8,6.9,.4],[-3.8,11.0,.4],[-3.8,12.7,.4],[-3.8,14.4,.4], /* placas das casas */
+ [4.0,7.3,.42],[-4.0,20.7,.42], /* placas academia própria e loja sua */
+ [-4.35,12.2,.42],[4.35,12.2,.42],   /* postes do arco da rua */
+ [7.45,.8,.85],[3.55,-1.85,.62],       /* esteira e bicicleta do fisico */
+ [-6.7,-4.15,.5],[6.95,2.7,.8],[-7.0,-1.1,.8],[7.0,-1.0,.7] /* saco, remo, gaiola, banco */
 ];
 var GYM_RECTS=[
  [-9,-.78,4.62,5.42],[.78,9,4.62,5.42], /* parede sul, vão da porta no meio */
  [.92,3.58,5.42,10.42],   /* o carro inteiro: lateral + corpo encostando */
  [-4.85,-.3,6.3,8.42],    /* carro-modelo estacionado na vaga da esquerda */
+ [-3.7,-1.7,15.3,19.7],   /* hatch estacionado na rua */
+ [-3.75,-1.35,29.2,34.4], /* picape estacionada na rua */
+ [-2.3,2.3,35.3,39.9],   /* ringue do bairro no fim da rua */
  [5.19,6.01,-7.2,-4.5],   /* divisória oeste do vestiário (porta z -4,5..-3,4) */
  [5.19,9.2,-3.75,-3.05],  /* divisória sul do vestiário */
  [7.55,9.2,-6.6,-4.0],    /* armários + banco do vestiário */
@@ -14712,7 +15628,7 @@ function gymPenetration(x,z,dyn,opts){
 function resolveGymBody(pos,vel,dyn,opts){
  /* opts.zMax: treino não sai pela porta pra rua (4.55);
     andar livre vai até o carro (9.15) */
- var zMax=opts&&opts.zMax!=null?opts.zMax:9.15;
+ var zMax=opts&&opts.zMax!=null?opts.zMax:39.6;
  for(var pass=0;pass<5;pass++){
   var xLim=pos.z>5.05?4.35:8.2;
   pos.x=clamp(pos.x,-xLim,xLim);
@@ -14997,10 +15913,10 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
  [[-4.85,7.36,.09,2.1],[-.3,7.36,.09,2.1],[-2.57,8.42,4.64,.09]].forEach(function(vl){
   var vline=new THREE.Mesh(new THREE.PlaneGeometry(vl[2],vl[3]),clothMat(0xf2ead8,.8));
   vline.rotation.x=-Math.PI/2;vline.position.set(vl[0],.016,vl[1]);gym.add(vline);});
- var street=new THREE.Mesh(new THREE.PlaneGeometry(9,34),clothMat(0x1d2238,.95));
- street.rotation.x=-Math.PI/2;street.position.set(0,0,22);street.receiveShadow=true;gym.add(street);
+ var street=new THREE.Mesh(new THREE.PlaneGeometry(9,41),clothMat(0x1d2238,.95));
+ street.rotation.x=-Math.PI/2;street.position.set(0,0,24.5);street.receiveShadow=true;gym.add(street);
  var lineM=clothMat(0xffd23e,.8);
- for(var si=0;si<9;si++){
+ for(var si=0;si<11;si++){
   var dash=new THREE.Mesh(new THREE.PlaneGeometry(.16,1.5),lineM);
   dash.rotation.x=-Math.PI/2;dash.position.set(1.7,.015,7+si*3.4);gym.add(dash);
  }
@@ -15452,37 +16368,6 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
    new THREE.MeshBasicMaterial({map:decalTex,transparent:true}));
   decalL.position.set(-.068,.47,-.6);decalL.rotation.y=-Math.PI/2;carDoor.add(decalL);
   gymCar.position.set(2.25,0,7.9);gym.add(gymCar);
-  /* CARRO MODELO baixado (sports car) estacionado na rua da
-     academia, do outro lado: tamanho real, roda no chao */
-  (function loadCarModel(){
-   if(!window.THREE||!THREE.GLTFLoader)return;
-   fetch("assets/car.glb?v=ringue9").then(function(r){
-    if(!r.ok)throw new Error("car "+r.status);return r.arrayBuffer();
-   }).then(function(buf){
-    new THREE.GLTFLoader().parse(buf,"",function(gltf){
-     try{
-      var car=gltf.scene;
-      car.traverse(function(o){
-       if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-      var box=new THREE.Box3().setFromObject(car);
-      var size=box.getSize(new THREE.Vector3());
-      var sc=4.35/Math.max(size.z,.001);
-      car.scale.setScalar(sc);
-      car.rotation.y=Math.PI/2; /* estacionado paralelo à fachada */
-      car.updateMatrixWorld(true);
-      var box2=new THREE.Box3().setFromObject(car);
-      var c2=box2.getCenter(new THREE.Vector3());
-      /* vaga na rua, à esquerda da porta: centro (-2.57, 7.36),
-         rodas encostando no asfalto, corredor da porta livre */
-      car.position.x+=-2.57-c2.x;
-      car.position.z+=7.36-c2.z;
-      car.position.y+=-box2.min.y;
-      car.name="carro-modelo";
-      gym.add(car);window.__carModel=car;
-     }catch(e){if(window.console)console.warn("carro modelo falhou",e);}
-    },function(){});
-   }).catch(function(){});
-  })();
  /* placa do Hall das Lendas na parede norte, sobre o anel dela */
  var hallTex=canvasTex(512,640,function(x,w,h){
   x.fillStyle="#14101f";x.fillRect(0,0,w,h);
@@ -15835,12 +16720,1060 @@ var gymCar=new THREE.Group(),carDoor=null,carWheels=[];
   ring.rotation.x=Math.PI/2;ring.position.set(st.x,.045,st.z);gym.add(ring);st.ring=ring;
  });
 })();
-/* celular 3D que sai do bolso */
+/* ================= MUNDO ABERTO: a rua do bairro =================
+   Saiu pela porta da academia, a rua continua: calçada, poste,
+   árvore, banco, gente andando, casas dos vizinhos e três lojas
+   de verdade pra entrar e comprar andando — roupa de luta,
+   mercadinho e loja de carro. Os modelos são os da prévia do
+   mundo (Grab3D CC0), otimizados pro celular e carregados aos
+   poucos depois da abertura; enquanto não chegam, a fachada e a
+   vitrine desenhadas em código já mostram a loja funcionando.
+   Comprar é no mundo: encosta no item, o prompt mostra preço e
+   efeito, aperta E ou toca. Nada de botão de menu pra isso. */
+var WORLD_PEOPLE=[];
+var VENDOR_LINES={
+ roupa:"<b>Dona Marta</b> · loja de roupa de luta: “Luva boa não é gasto, é seguro do teu punho. Prova aí no espelho.”",
+ mercado:"<b>Seu Zé</b> · mercadinho: “Lutador sem comida é só vontade. Leva frango e ovo que o corpo agradece.”",
+ carros:"<b>Carla</b> · loja de carro: “Quando a bolsa crescer, tu sai daqui de carro novo. Olha sem pressa.”"};
+var CUR_INT=null;
+var INTERIORS={};
+var _streetGroup=new THREE.Group();gym.add(_streetGroup);
+var _streetModels=new THREE.Group();gym.add(_streetModels);
+var _peopleGroup=new THREE.Group();gym.add(_peopleGroup);
+var _matCache={};
+function wmat(color,rough){
+ var k=color+"_"+(rough||.85);
+ if(!_matCache[k])_matCache[k]=clothMat(color,rough||.85);
+ return _matCache[k];
+}
+function wbox(parent,w,h,d,mat,x,y,z,ry){
+ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);if(ry)m.rotation.y=ry;
+ m.receiveShadow=true;parent.add(m);return m;
+}
+function wcyl(parent,r0,r1,h,mat,x,y,z,seg){
+ var m=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,seg||12),mat);
+ m.position.set(x,y,z);m.receiveShadow=true;parent.add(m);return m;
+}
+function signMesh(text,sub,bg,fg,w,h){
+ var tex=canvasTex(1024,Math.round(1024*h/w),function(x,cw,ch){
+  x.fillStyle=bg;x.fillRect(0,0,cw,ch);
+  x.strokeStyle=fg;x.lineWidth=10;x.strokeRect(10,10,cw-20,ch-20);
+  x.fillStyle=fg;x.textAlign="center";x.textBaseline="middle";
+  var fs=sub?ch*.34:ch*.44;
+  x.font="italic 900 "+fs+"px Archivo, Arial";
+  while(x.measureText(text).width>cw-70&&fs>24){fs-=4;x.font="italic 900 "+fs+"px Archivo, Arial";}
+  x.fillText(text,cw/2,sub?ch*.36:ch*.52);
+  if(sub){x.fillStyle="#ffffff";x.font="800 "+Math.round(ch*.2)+"px Archivo, Arial";
+   x.fillText(sub,cw/2,ch*.74);}
+ });
+ var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+  new THREE.MeshBasicMaterial({map:tex}));
+ return m;
+}
+/* ---------- gente do bairro: corpo simples, roupa variada ---------- */
+function makePerson(cfg){
+ var g=new THREE.Group();
+ var skin=wmat(cfg.skin,.75),shirt=wmat(cfg.shirt,.9),pants=wmat(cfg.pants,.9),
+  hairM=wmat(cfg.hair,.95),shoe=wmat(0x1c1e28,.7);
+ function part(geo,mat,x,y,z,parent){
+  var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);
+  (parent||g).add(m);return m;
+ }
+ var legL=new THREE.Group();legL.position.set(-.11,.86,0);g.add(legL);
+ var legR=new THREE.Group();legR.position.set(.11,.86,0);g.add(legR);
+ [legL,legR].forEach(function(leg){
+  part(new THREE.CapsuleGeometry(.075,.62,4,10),cfg.dress?skin:pants,0,-.4,0,leg);
+  part(new THREE.BoxGeometry(.11,.07,.24),shoe,0,-.82,.05,leg);
+ });
+ if(cfg.dress){
+  var skirt=part(new THREE.CylinderGeometry(.17,.3,.55,14),shirt,0,.98,0);
+  skirt.castShadow=false;
+ }
+ var torso=part(new THREE.CapsuleGeometry(.21,.42,6,14),shirt,0,1.22,0);
+ torso.scale.set(1.12,1,.78);
+ var armL=new THREE.Group();armL.position.set(-.27,1.44,0);g.add(armL);
+ var armR=new THREE.Group();armR.position.set(.27,1.44,0);g.add(armR);
+ [armL,armR].forEach(function(arm,ai){
+  var a=part(new THREE.CapsuleGeometry(.06,.5,4,10),cfg.sleeve?shirt:skin,0,-.3,0,arm);
+  a.rotation.z=(ai===0?1:-1)*.1;
+ });
+ part(new THREE.CapsuleGeometry(.055,.06,4,8),skin,0,1.56,0);
+ var head=part(new THREE.SphereGeometry(.145,18,14),skin,0,1.72,0);
+ head.scale.set(.92,1.05,.98);
+ if(cfg.hairStyle==="bun"){
+  var cap=part(new THREE.SphereGeometry(.15,16,12),hairM,0,1.78,-.02);
+  cap.scale.set(.95,.82,1);
+  part(new THREE.SphereGeometry(.07,12,10),hairM,0,1.9,-.1);
+ }else if(cfg.hairStyle==="cap"){
+  var cap2=part(new THREE.SphereGeometry(.152,16,10),wmat(cfg.capColor||0xc21835,.8),0,1.79,0);
+  cap2.scale.set(.98,.62,1);
+  part(new THREE.BoxGeometry(.2,.03,.16),wmat(cfg.capColor||0xc21835,.8),0,1.76,.17);
+ }else if(cfg.hairStyle!=="bald"){
+  var cap3=part(new THREE.SphereGeometry(.15,16,12),hairM,0,1.79,-.015);
+  cap3.scale.set(.96,.8,1);
+ }
+ if(cfg.bag){
+  part(new THREE.BoxGeometry(.3,.36,.12),wmat(cfg.bag,.85),.34,1.05,.02);
+ }
+ var blob=new THREE.Mesh(new THREE.CircleGeometry(.34,20),
+  new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.32,depthWrite:false}));
+ blob.rotation.x=-Math.PI/2;blob.position.y=.015;g.add(blob);
+ g.scale.setScalar(cfg.scale||1);
+ return {g:g,armL:armL,armR:armR,legL:legL,legR:legR,cfg:cfg,
+  phase:Math.random()*6.28};
+}
+var _peopleCfg=[
+ {skin:0x8d5524,shirt:0xffd23e,pants:0x2c4a7e,hair:0x120b06,hairStyle:"fade",x:-3.78,z:12,dir:1,speed:1.05},
+ {skin:0xc68642,shirt:0xff5d8f,pants:0x57132e,hair:0x241206,hairStyle:"bun",dress:true,x:3.78,z:20,dir:-1,speed:.9},
+ {skin:0x54331d,shirt:0x37e08b,pants:0x1c1e28,hair:0x0d0d0d,hairStyle:"cap",capColor:0x1479b8,x:-3.78,z:27,dir:-1,speed:1.2,bag:0x8a5a33},
+ {skin:0xe8b08a,shirt:0x38c8ff,pants:0x3a3f5e,hair:0x5a3a1a,hairStyle:"fade",x:3.78,z:31,dir:1,speed:1.0},
+ {skin:0xa0662c,shirt:0xf2ead8,pants:0x6e2f24,hair:0x1a120b,hairStyle:"bun",x:-3.78,z:35,dir:1,speed:.85,sleeve:true},
+ {skin:0x7a4a21,shirt:0xc21835,pants:0x232946,hair:0x120b06,hairStyle:"cap",capColor:0xffd23e,x:3.78,z:14,dir:1,speed:1.15},
+ {skin:0xd9a066,shirt:0x8a5cff,pants:0x1c3a4a,hair:0x2e1a08,hairStyle:"fade",x:-3.78,z:20.5,dir:1,speed:1.1,bag:0x2c4a7e},
+ {skin:0x6b4423,shirt:0xff8a1f,pants:0x2a2e48,hair:0x0d0d0d,hairStyle:"bald",x:3.78,z:36,dir:-1,speed:.95,sleeve:true}];
+_peopleCfg.forEach(function(cfg){
+ var p=makePerson(cfg);
+ p.g.position.set(cfg.x,0,cfg.z);
+ p.baseX=cfg.x;p.dir=cfg.dir;p.speed=cfg.speed;p.walk=true;
+ p.yaw=cfg.dir>0?0:Math.PI;p.g.rotation.y=p.yaw;
+ _peopleGroup.add(p.g);WORLD_PEOPLE.push(p);
+});
+/* parados conversando / esperando */
+[[{skin:0xc68642,shirt:0x1479b8,pants:0x2a2e48,hair:0x120b06,hairStyle:"fade"},-3.85,17.6,.7],
+ [{skin:0x8d5524,shirt:0xffd23e,pants:0x57132e,hair:0x241206,hairStyle:"bun",dress:true},-3.55,18.15,-2.2],
+ [{skin:0xe8b08a,shirt:0x37e08b,pants:0x3a3f5e,hair:0x5a3a1a,hairStyle:"cap",capColor:0xc21835,bag:0x8a5a33},3.9,20.1,-.4]
+].forEach(function(sp){
+ var p=makePerson(sp[0]);
+ p.g.position.set(sp[1],0,sp[2]);p.g.rotation.y=sp[3];
+ p.walk=false;p.baseX=sp[1];p.dir=0;p.speed=0;
+ _peopleGroup.add(p.g);WORLD_PEOPLE.push(p);
+});
+function updateWorldPeople(dt){
+ if(window.__wealthVis&&window.__wealthVis.party&&
+    window.__wealthVis.party.visible&&Date.now()>=(G._partyUntil||0))
+  applyWealthVisuals(); /* festa acabou: luz e gente somem juntas */
+ _peopleGroup.visible=P.pos.z>2.6;
+ if(!_peopleGroup.visible)return;
+ WORLD_PEOPLE.forEach(function(p){
+  p.phase+=dt*(p.walk?p.speed*3.4:1.6);
+  if(p.walk){
+   p.g.position.z+=p.dir*p.speed*dt;
+   if(p.g.position.z>39.2){p.dir=-1;}
+   if(p.g.position.z<6.6){p.dir=1;}
+   /* desvia do jogador na calçada, sem atravessar o corpo dele */
+   var dx=P.pos.x-p.g.position.x,dz=P.pos.z-p.g.position.z;
+   var targetX=p.baseX;
+   if(Math.abs(dz)<1.6&&Math.abs(dx)<.9)
+    targetX=clamp(p.baseX+(p.g.position.x<P.pos.x?-.5:.5),-4.25,4.25);
+   /* e desvia de poste/arvore/banco/placa: a calcada anda em
+      x=+-3,78 e o poste mora em x=+-3,6 — sem isto a pessoa
+      atravessava o poste inteiro (playtest) */
+   if(typeof GYM_CIRCLES!=="undefined")GYM_CIRCLES.forEach(function(ob){
+    if(Math.abs(ob[1]-p.g.position.z)<1.35&&
+       Math.abs(ob[0]-p.baseX)<.85&&ob[2]<=.62)
+     targetX=clamp(ob[0]+(p.baseX<ob[0]?-.62:.62),-4.3,4.3);});
+   p.g.position.x+=(targetX-p.g.position.x)*Math.min(1,dt*3);
+   /* empurrao final: ninguem termina o quadro dentro de objeto
+      nem dentro do jogador — quem desvia e a pessoa da rua */
+   if(typeof GYM_CIRCLES!=="undefined")GYM_CIRCLES.forEach(function(ob){
+    if(ob[2]>.62)return;
+    var ox=p.g.position.x-ob[0],oz=p.g.position.z-ob[1];
+    var od=Math.hypot(ox,oz),need=Math.min(ob[2],.5);
+    if(od<need&&od>.001){
+     p.g.position.x=ob[0]+ox/od*need;
+     p.g.position.z=ob[1]+oz/od*need;}});
+   var pdx=p.g.position.x-P.pos.x,pdz=p.g.position.z-P.pos.z;
+   var pd=Math.hypot(pdx,pdz);
+   if(pd<.66&&pd>.001){
+    p.g.position.x=P.pos.x+pdx/pd*.66;
+    p.g.position.z=P.pos.z+pdz/pd*.66;}
+   var wantYaw=p.dir>0?0:Math.PI;
+   var dy=((wantYaw-p.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+   p.g.rotation.y+=dy*Math.min(1,dt*5);
+   var sw=Math.sin(p.phase)*.55;
+   p.legL.rotation.x=sw;p.legR.rotation.x=-sw;
+   p.armL.rotation.x=-sw*.75;p.armR.rotation.x=sw*.75;
+   p.g.position.y=Math.abs(Math.sin(p.phase))*.045;
+  }else if(p.party){
+   p.armL.rotation.x=-2.4+Math.sin(p.phase*2.2)*.7;
+   p.armR.rotation.x=-2.4+Math.cos(p.phase*2.2)*.7;
+   p.g.position.y=Math.abs(Math.sin(p.phase*2.2))*.14;
+   p.g.rotation.y+=Math.sin(p.phase)*.01;
+  }else if(p.novato){
+   var jab=Math.max(0,Math.sin(p.phase*3.2));
+   p.armL.rotation.x=-1.35-jab*.55;
+   p.armR.rotation.x=-1.35-Math.max(0,Math.sin(p.phase*3.2+Math.PI))*.55;
+   p.legL.rotation.x=Math.sin(p.phase*3.2)*.22;
+   p.legR.rotation.x=-Math.sin(p.phase*3.2)*.22;
+   p.g.position.y=Math.abs(Math.sin(p.phase*3.2))*.035;
+  }else{
+   p.armL.rotation.x=Math.sin(p.phase)*.14;
+   p.armR.rotation.x=Math.sin(p.phase*1.3+1)*.2;
+   p.g.position.y=Math.sin(p.phase*2)*.012;
+  }
+ });
+}
+/* ---------- rua vestida: calçada, árvore, banco, placa ---------- */
+(function buildStreetDressing(){
+ var g=_streetGroup;
+ /* calçadas dos dois lados + meio-fio amarelo */
+ [-1,1].forEach(function(sd){
+  wbox(g,1.55,.05,35.5,wmat(0x4a5170,.95),sd*4.05,.012,23.1);
+  wbox(g,.16,.06,35.5,wmat(0xd4a017,.85),sd*3.3,.015,23.1);
+  /* faixa de grama/terra atrás das casas */
+  wbox(g,7,.04,38,wmat(0x1e3a2a,.98),sd*11.5,-.01,24);
+ });
+ /* faixas de pedestre */
+ [13.6,25.9].forEach(function(cz){
+  var tex=canvasTex(256,128,function(x,w,h){
+   x.clearRect(0,0,w,h);x.fillStyle="rgba(242,234,216,.92)";
+   for(var i=0;i<6;i++)x.fillRect(10+i*42,8,24,h-16);
+  });
+  var cw=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.7),
+   new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+  cw.rotation.x=-Math.PI/2;cw.position.set(0,.02,cz);g.add(cw);
+ });
+ /* árvores em canteiro */
+ [[-4.25,14.5],[4.25,15.5],[-4.25,25.5],[4.25,31.5],[-4.25,36.5],[4.25,38.5]]
+ .forEach(function(tp,i){
+  wbox(g,.85,.34,.85,wmat(0x6e4a2e,.9),tp[0],.17,tp[1]);
+  wcyl(g,.07,.1,1.5,wmat(0x4a3220,.95),tp[0],1.05,tp[1],8);
+  var greens=[0x1f7a4a,0x2a9a5a,0x17603a];
+  [[0,2.15,0,.78],[-.42,1.8,.18,.52],[.4,1.86,-.16,.56]].forEach(function(sp,j){
+   var s=new THREE.Mesh(new THREE.SphereGeometry(sp[3],14,11),
+    wmat(greens[(i+j)%3],.95));
+   s.position.set(tp[0]+sp[0],sp[1],tp[1]+sp[2]);g.add(s);
+  });
+ });
+ /* bancos */
+ [[-4.18,16.8,1],[4.18,24.5,-1],[4.18,21.0,-1]].forEach(function(bp){
+  wbox(g,.5,.09,1.7,wmat(0x8a5a33,.85),bp[0],.46,bp[1]);
+  wbox(g,.08,.5,1.7,wmat(0x6e4a2e,.85),bp[0]+bp[2]*.24,.72,bp[1]);
+  [-.65,.65].forEach(function(off){
+   wbox(g,.42,.44,.08,wmat(0x2a2e48,.7),bp[0],.22,bp[1]+off);});
+ });
+ /* ponto de ônibus */
+ wcyl(g,.045,.045,2.9,wmat(0x2a2e48,.6),4.35,1.45,19.6,8);
+ var busSign=signMesh("ÔNIBUS","ponto do bairro","#1479b8","#ffffff",1.15,.62);
+ busSign.position.set(4.32,2.75,19.6);busSign.rotation.y=-Math.PI/2;g.add(busSign);
+ /* postes do lado direito (o esquerdo já existia) */
+ [14.0,20.5,33.5,39.0].forEach(function(lz){
+  wcyl(g,.05,.06,3.6,wmat(0x2a2e48,.6),3.6,1.8,lz,8);
+  var lamp=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),
+   new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffd98a,emissiveIntensity:2.4}));
+  lamp.position.set(3.6,3.65,lz);g.add(lamp);
+ });
+ /* luz quente da rua (2 pontos só, celular agradece) */
+ [16.5,30.5].forEach(function(lz){
+  var pl=new THREE.PointLight(0xffd9a8,26,19,1.7);
+  pl.position.set(0,4.4,lz);g.add(pl);
+ });
+ /* arco de entrada da rua */
+ [-1,1].forEach(function(sd){
+  wcyl(g,.09,.11,5.4,wmat(0xc21835,.6),sd*4.35,2.7,12.2,10);
+ });
+ var arch=signMesh("RUA DO RINGUE","lojas · mercadinho · tua casa","#141428","#ffd23e",7.0,.92);
+ arch.position.set(0,5.05,12.2);arch.rotation.y=Math.PI;g.add(arch);
+ var arch2=arch.clone();arch2.rotation.y=0;arch2.position.z=12.26;g.add(arch2);
+ /* fim da rua: cerca, placa e o prédio fechando a vista */
+ for(var fx=-4;fx<=4;fx+=1){
+  wcyl(g,.04,.04,1.05,wmat(0x2a2e48,.6),fx,.52,40.3,6);
+ }
+ wbox(g,8.6,.09,.06,wmat(0xffd23e,.7),0,1.02,40.3);
+ wbox(g,8.6,.09,.06,wmat(0x2a2e48,.7),0,.55,40.3);
+ var endSign=signMesh("BAIRRO DO RINGUE","aqui mora campeão","#57132e","#ffd23e",4.6,1.0);
+ endSign.position.set(0,2.0,40.25);endSign.rotation.y=Math.PI;g.add(endSign);
+ /* prédios de fundo dos dois lados (silhueta com janela acesa) */
+ var winTex=canvasTex(256,512,function(x,w,h){
+  x.fillStyle="#141a33";x.fillRect(0,0,w,h);
+  for(var r=0;r<10;r++)for(var c=0;c<5;c++){
+   x.fillStyle=(r*7+c*3)%4===0?"#ffd98a":"#232c52";
+   x.fillRect(18+c*46,20+r*48,28,32);}
+ });
+ [[-17,10,9],[17,8,11],[-17,30,12],[17,40,10],[-16,44,9],[16,20,8]]
+ .forEach(function(bd){
+  var b=new THREE.Mesh(new THREE.BoxGeometry(7,bd[2],7),
+   new THREE.MeshStandardMaterial({map:winTex,roughness:.95}));
+  b.position.set(bd[0],bd[2]/2,bd[1]);g.add(b);
+ });
+ /* estrelas e lua da noite do bairro */
+ var starGeo=new THREE.BufferGeometry();
+ var pts=[];
+ for(var si=0;si<260;si++)
+  pts.push((Math.random()-.5)*70,16+Math.random()*18,-6+Math.random()*62);
+ starGeo.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));
+ var stars=new THREE.Points(starGeo,new THREE.PointsMaterial({
+  color:0xcfe0ff,size:.14,transparent:true,opacity:.85}));
+ g.add(stars);
+ var moon=new THREE.Mesh(new THREE.CircleGeometry(1.6,28),
+  new THREE.MeshBasicMaterial({color:0xfff3cf}));
+ moon.position.set(-13,17,52);moon.rotation.y=Math.PI;g.add(moon);
+ /* placas das casas à venda na calçada */
+ [["kitnet","QUITINETE","R$ 60 mil · +10 vida",6.9],
+  ["casa","CASA PRÓPRIA","R$ 180 mil · +25 vida",11.0],
+  ["casaGrande","SOBRADO","R$ 300 mil · +35 vida",12.7],
+  ["mansao","MANSÃO","R$ 450 mil · +45 vida",14.4]].forEach(function(hs){
+  wcyl(g,.035,.035,1.15,wmat(0x2a2e48,.6),-3.8,.57,hs[3],8);
+  var board=signMesh(hs[1],hs[2],"#c21835","#ffffff",1.15,.66);
+  board.position.set(-3.78,1.32,hs[3]);board.rotation.y=Math.PI/2;g.add(board);
+  var back=board.clone();back.rotation.y=-Math.PI/2;back.position.x=-3.82;g.add(back);
+ });
+})();
+/* ---------- fachadas das lojas (código) + placa grande ---------- */
+function shopFront(sd,z,title,sub,bg,fg,accent){
+ /* sd: +1 loja do lado direito (fachada olhando -x), -1 esquerdo */
+ var g=_streetGroup;
+ var fx=sd*5.15;
+ wbox(g,1.3,3.15,4.9,wmat(0x2c3358,.9),fx,1.57,z);
+ wbox(g,1.45,.22,5.15,wmat(accent,.7),fx,3.25,z);
+ var faceX=sd*4.48,ry=sd>0?-Math.PI/2:Math.PI/2;
+ var sign=signMesh(title,sub,bg,fg,4.5,.95);
+ sign.position.set(faceX,2.78,z);sign.rotation.y=ry;g.add(sign);
+ /* porta aberta escura + vitrines acesas */
+ var door=new THREE.Mesh(new THREE.PlaneGeometry(1.15,2.25),
+  new THREE.MeshBasicMaterial({color:0x0a0a18}));
+ door.position.set(faceX,1.13,z);door.rotation.y=ry;g.add(door);
+ [-1.55,1.55].forEach(function(off){
+  var win=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),
+   new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffc95c,
+    emissiveIntensity:1.15,roughness:.2}));
+  win.position.set(faceX,1.35,z+off);win.rotation.y=ry;g.add(win);
+  wbox(g,.06,1.62,1.62,wmat(0x14141c,.6),sd*4.52,1.35,z+off);
+ });
+ /* toldo listrado */
+ var awnTex=canvasTex(256,64,function(x,w,h){
+  for(var i=0;i<8;i++){x.fillStyle=i%2?"#f2ead8":"#c21835";x.fillRect(i*32,0,32,h);}
+ });
+ var awn=new THREE.Mesh(new THREE.BoxGeometry(1.05,.06,4.7),
+  new THREE.MeshStandardMaterial({map:awnTex,roughness:.85}));
+ awn.position.set(sd*4.15,2.32,z);awn.rotation.z=sd*.38;g.add(awn);
+ /* caixas e cone na calçada */
+ wbox(g,.55,.55,.55,wmat(0x8a5a33,.9),sd*4.15,.28,z-2.15);
+ wbox(g,.45,.45,.45,wmat(0xa06a3a,.9),sd*4.2,.78,z-2.1,.4);
+ var cone=new THREE.Mesh(new THREE.ConeGeometry(.19,.52,14),wmat(0xff6a1f,.8));
+ cone.position.set(sd*3.98,.26,z+2.3);g.add(cone);
+}
+shopFront(1,18.2,"ROUPA DE LUTA","luva · tênis · robe de campeão","#57132e","#ffd23e",0xff5d8f);
+shopFront(-1,22.8,"MERCADINHO","comida de verdade pra geladeira","#0c4a2e","#ffffff",0x37e08b);
+shopFront(1,27.4,"LOJA DE CARRO","sai de carro novo daqui","#123a5e","#ffffff",0x38c8ff);
+/* ---------- interiores: sala da loja, vendedor e vitrine ---------- */
+function addStationVisuals(group,stations){
+ stations.forEach(function(st){
+  var lab=labelSprite(st.label,st.color);
+  lab.position.set(st.x,st.ly||2.05,st.z);
+  lab.scale.set(1.15,.26,1);
+  group.add(lab);st.sprite=lab;
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.03,8,36),
+   new THREE.MeshBasicMaterial({color:new THREE.Color(st.color),
+    transparent:true,opacity:.75}));
+  ring.rotation.x=Math.PI/2;ring.position.set(st.x,.045,st.z);
+  group.add(ring);st.ring=ring;
+ });
+}
+function buildRoom(def){
+ var g=new THREE.Group();g.visible=false;scene.add(g);
+ var bx=def.bx,bz0=def.bz0,bz1=def.bz1;
+ var w=bx*2+1.4,d=bz1-bz0+1.6,cz=(bz0+bz1)/2-.3;
+ var floorTex=canvasTex(512,512,function(x,fw,fh){
+  x.fillStyle=def.floor[0];x.fillRect(0,0,fw,fh);
+  x.fillStyle=def.floor[1];
+  for(var i=0;i<4;i++)for(var j=0;j<4;j++)
+   if((i+j)%2===0)x.fillRect(i*128,j*128,128,128);
+  x.strokeStyle="rgba(0,0,0,.35)";x.lineWidth=3;
+  for(var k=0;k<=4;k++){x.beginPath();x.moveTo(k*128,0);x.lineTo(k*128,fh);x.stroke();
+   x.beginPath();x.moveTo(0,k*128);x.lineTo(fw,k*128);x.stroke();}
+ },true);
+ floorTex.repeat.set(3,2);
+ var floor=new THREE.Mesh(new THREE.PlaneGeometry(w,d),
+  new THREE.MeshStandardMaterial({map:floorTex,roughness:.55}));
+ floor.rotation.x=-Math.PI/2;floor.position.set(0,0,cz);
+ floor.receiveShadow=true;g.add(floor);
+ var wallM=wmat(def.wall,.92);
+ wbox(g,w,3.4,.16,wallM,0,1.7,bz0-.55);
+ wbox(g,.16,3.4,d,wallM,-bx-.62,1.7,cz);
+ wbox(g,.16,3.4,d,wallM,bx+.62,1.7,cz);
+ wbox(g,w,.5,.05,wmat(def.accent,.8),0,.25,bz0-.45);
+ var sign=signMesh(def.title,def.sub,def.signBg,"#ffd23e",4.6,.95);
+ sign.position.set(0,2.72,bz0-.44);g.add(sign);
+ [-bx+.9,bx-.9].forEach(function(wx){
+  var win=new THREE.Mesh(new THREE.PlaneGeometry(1.25,1.35),
+   new THREE.MeshStandardMaterial({color:0x16283f,emissive:0x2a4a7a,
+    emissiveIntensity:.9,roughness:.2}));
+  win.position.set(wx,2.0,bz0-.45);g.add(win);
+ });
+ var light=new THREE.PointLight(0xffe2b8,30,17,1.6);
+ light.position.set(0,3.0,.2);g.add(light);
+ var light2=new THREE.PointLight(0xbfd4ff,10,12,1.7);
+ light2.position.set(-bx+.8,2.7,-1.6);g.add(light2);
+ [-2.2,0,2.2].forEach(function(lx){
+  wcyl(g,.015,.015,.7,wmat(0x14141c,.6),lx,3.35,.9,6);
+  var bulb=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),
+   new THREE.MeshStandardMaterial({color:0xfff2cc,emissive:0xffd98a,
+    emissiveIntensity:2.2}));
+  bulb.position.set(lx,2.98,.9);g.add(bulb);
+ });
+ def.group=g;
+ return g;
+}
+function displayTable(g,x,z,w,d,color){
+ wbox(g,w,.09,d,wmat(color||0x5a3a22,.8),x,.8,z);
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(c){
+  wbox(g,.07,.78,.07,wmat(0x2a2e48,.7),x+c[0]*(w/2-.08),.39,z+c[1]*(d/2-.08));
+ });
+}
+function shelfUnit(g,x,z,w,color){
+ [-1,1].forEach(function(sd){
+  wbox(g,.07,1.9,.5,wmat(color||0x2c4a7e,.7),x+sd*(w/2),.95,z);
+ });
+ [.35,.85,1.35,1.85].forEach(function(sy){
+  wbox(g,w+.1,.06,.52,wmat(0xe8ecf5,.6),x,sy,z);
+ });
+ /* pacotes coloridos nas prateleiras: prateleira nunca vazia */
+ var cols=[0xff4757,0xffd23e,0x37e08b,0x38c8ff,0xff8a1f,0xf2ead8];
+ for(var i=0;i<Math.floor(w/.34);i++){
+  [.35,.85,1.35].forEach(function(sy,j){
+   if((i+j)%4===3)return;
+   wbox(g,.24,.34,.3,wmat(cols[(i+j*2)%cols.length],.85),
+    x-w/2+.2+i*.34,sy+.2,z);
+  });
+ }
+}
+function counterUnit(g,x,z,w,color){
+ wbox(g,w,1.02,.72,wmat(color,.8),x,.51,z);
+ wbox(g,w+.12,.07,.84,wmat(0xf2ead8,.55),x,1.05,z);
+ wbox(g,.42,.34,.36,wmat(0x14141c,.5),x+w/2-.35,1.26,z);
+ var scr=new THREE.Mesh(new THREE.PlaneGeometry(.34,.24),
+  new THREE.MeshBasicMaterial({color:0x37e08b}));
+ scr.position.set(x+w/2-.35,1.3,z+.19);g.add(scr);
+}
+function vendorIn(g,cfg,x,z,ry){
+ var p=makePerson(cfg);
+ p.g.position.set(x,0,z);p.g.rotation.y=ry||0;
+ p.walk=false;p.baseX=x;p.dir=0;p.speed=0;p.phase=Math.random()*6;
+ g.add(p.g);
+ if(!g.userData.people)g.userData.people=[];
+ g.userData.people.push(p);
+ return p;
+}
+/* ---------- as três lojas por dentro ---------- */
+INTERIORS.roupa={
+ id:"roupa",title:"ROUPA DE LUTA",sub:"Dona Marta · prova no espelho",
+ bx:4.6,bz0:-2.55,bz1:2.55,camZ:1.15,wall:0x3a2438,floor:["#4a2c44","#3d2438"],
+ accent:0xff5d8f,signBg:"#57132e",
+ spawn:[0,1.4],exitPos:[3.5,18.2],exitYaw:-Math.PI/2,
+ hint:"👕 <b>Loja de roupa de luta</b> · encosta no item pra ver preço e efeito",
+ furn:[[-3.6,-2.05,.55],[-2.2,-2.05,.55],[-.8,-2.05,.55],[.6,-2.05,.55],
+  [2.0,-2.05,.55],[3.4,-2.05,.55],[-3.4,-.35,.55],[-1.9,-.35,.55],
+  [-.4,-.35,.55],[1.1,-.35,.55],[2.6,-.35,.55],[3.9,-.35,.55],[4.05,1.45,.75]],
+ stations:[
+  {id:"buyEquip:luva",x:-3.6,z:-1.35,ly:1.85,r:.7,label:"🥊 Luva profissional",color:"#ff4757"},
+  {id:"buyEquip:luvapesada",x:-2.2,z:-1.35,ly:1.85,r:.7,label:"🥊 Luva pesada",color:"#ff4757"},
+  {id:"buyEquip:luvacarbono",x:-.8,z:-1.35,ly:1.85,r:.7,label:"🥊 Luva de carbono",color:"#38c8ff"},
+  {id:"buyEquip:luvaouro",x:.6,z:-1.35,ly:1.85,r:.7,label:"👑 Luva de ouro",color:"#ffd23e"},
+  {id:"buyShop:luvaNeon",x:2.0,z:-1.35,ly:1.85,r:.7,label:"🧤 Luva de marca Neon Pro",color:"#37e08b"},
+  {id:"buyShop:tenisMarca",x:3.4,z:-1.35,ly:1.85,r:.7,label:"👟 Tênis de marca",color:"#ffb35c"},
+  {id:"buyShop:kitMarca",x:-3.4,z:.35,ly:1.6,r:.7,label:"✨ Kit de marca completo",color:"#b78cff"},
+  {id:"buyShop:robe",x:-1.9,z:.35,ly:1.6,r:.7,label:"🥋 Robe de marca",color:"#ffd23e"},
+  {id:"buyShop:shortsOuro",x:-.4,z:.35,ly:1.6,r:.7,label:"🩳 Shorts de marca dourado",color:"#ffd23e"},
+  {id:"buyShop:corrente",x:1.1,z:.35,ly:1.6,r:.7,label:"⛓ Corrente de ouro",color:"#ffd23e"},
+  {id:"buyEquip:tenispro",x:2.6,z:.35,ly:1.6,r:.7,label:"👟 Tênis profissional",color:"#ffb35c"},
+  {id:"buyShop:relogio",x:3.9,z:.35,ly:1.6,r:.7,label:"⌚ Relógio de luxo",color:"#ffd23e"},
+  {id:"vendor:roupa",x:3.55,z:1.45,ly:2.15,r:.95,label:"👕 Dona Marta",sub:"falar com a dona da loja",color:"#ff5d8f"},
+  {id:"sairLoja",x:0,z:2.55,ly:2.05,r:.6,label:"🚪 Sair pra rua",sub:"voltar pra calçada",color:"#ffd23e"}]};
+INTERIORS.mercado={
+ id:"mercado",title:"MERCADINHO DO BAIRRO",sub:"Seu Zé · comida de verdade",
+ bx:4.6,bz0:-2.55,bz1:2.55,camZ:1.15,wall:0x24382e,floor:["#2e4a3a","#27402f"],
+ accent:0x37e08b,signBg:"#0c4a2e",
+ spawn:[0,1.4],exitPos:[-3.5,22.8],exitYaw:Math.PI/2,
+ hint:"🛒 <b>Mercadinho</b> · compra comida, guarda na geladeira de casa e come pra recuperar o CORPO",
+ furn:[[-3.4,-2.15,.6],[-1.7,-2.15,.6],[0,-2.15,.6],[1.7,-2.15,.6],[3.4,-2.15,.6],
+  [-3.4,-.55,.6],[-1.7,-.55,.6],[0,-.55,.6],[1.7,-.55,.6],[3.4,-.55,.6],
+  [4.15,-1.5,.6],[-4.05,.85,.8]],
+ stations:[
+  {id:"buyFood:banana",x:-3.4,z:-1.4,ly:1.95,r:.7,label:"🍌 Banana · R$ 12",color:"#ffd23e"},
+  {id:"buyFood:leite",x:-1.7,z:-1.4,ly:1.95,r:.7,label:"🥛 Leite · R$ 15",color:"#f2ead8"},
+  {id:"buyFood:ovo",x:0,z:-1.4,ly:1.95,r:.7,label:"🥚 Ovos · R$ 25",color:"#ffb35c"},
+  {id:"buyFood:frango",x:1.7,z:-1.4,ly:1.95,r:.7,label:"🍗 Frango · R$ 45",color:"#ff8a1f"},
+  {id:"buyFood:carne",x:3.4,z:-1.4,ly:1.95,r:.7,label:"🥩 Carne · R$ 60",color:"#ff4757"},
+  {id:"buyFood:whey",x:0,z:.25,ly:1.6,r:.7,label:"🥤 Whey · R$ 90",color:"#38c8ff"},
+  {id:"comer",x:-2.85,z:1.15,ly:2.0,r:.9,label:"🍽 Comer no balcão",sub:"come do teu estoque",color:"#37e08b"},
+  {id:"vendor:mercado",x:-3.85,z:.85,ly:2.15,r:.85,label:"🛒 Seu Zé",sub:"falar com o dono do mercadinho",color:"#37e08b"},
+  {id:"sairLoja",x:0,z:2.55,ly:2.05,r:.6,label:"🚪 Sair pra rua",sub:"voltar pra calçada",color:"#ffd23e"}]};
+INTERIORS.carros={
+ id:"carros",title:"LOJA DE CARRO",sub:"Carla · sai de carro novo",
+ bx:5.4,bz0:-2.55,bz1:2.55,camZ:2.1,wall:0x24304a,floor:["#2c3a5e","#24304e"],
+ accent:0x38c8ff,signBg:"#123a5e",
+ spawn:[0,1.4],exitPos:[3.5,27.4],exitYaw:-Math.PI/2,
+ hint:"🚗 <b>Loja de carro</b> · encosta no carro pra ver preço e fama",
+ furn:[[-4.05,-1.15,1.45],[-1.35,-1.15,1.45],[1.35,-1.15,1.45],[4.05,-1.15,1.45],
+  [-5.0,1.45,.75]],
+ stations:[
+  {id:"buyShop:carroSeda",x:-4.05,z:.75,ly:2.0,r:1.0,label:"🚗 Sedã do bairro",color:"#38c8ff"},
+  {id:"buyShop:carroSuv",x:-1.35,z:.75,ly:2.0,r:1.0,label:"🛻 Picape bruta",color:"#37e08b"},
+  {id:"buyShop:carroEsportivo",x:1.35,z:.75,ly:2.0,r:1.0,label:"🏎 Esportivo",color:"#ffd23e"},
+  {id:"buyShop:carroLimo",x:4.05,z:.75,ly:2.0,r:1.0,label:"👑 Muscle do campeão",color:"#ff5d8f"},
+  {id:"vendor:carros",x:-4.55,z:1.45,ly:2.15,r:.9,label:"🚗 Carla",sub:"falar com a vendedora",color:"#38c8ff"},
+  {id:"sairLoja",x:0,z:2.55,ly:2.05,r:.6,label:"🚪 Sair pra rua",sub:"voltar pra calçada",color:"#ffd23e"}]};
+(function buildInteriors(){
+ /* roupa */
+ var R=INTERIORS.roupa,gR=buildRoom(R);
+ [-3.6,-2.2,-.8,.6,2.0,3.4].forEach(function(x){
+  displayTable(gR,x,-2.05,1.15,.8,0x57132e);});
+ [-3.4,-1.9,-.4,1.1,2.6,3.9].forEach(function(x){
+  displayTable(gR,x,-.35,1.15,.8,0x3a2438);});
+ /* shorts dourado e corrente e relógio em código, na vitrine */
+ wbox(gR,.52,.34,.3,wmat(0xd4a017,.5),-.4,1.02,-.35);
+ var chain=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,10,28),
+  new THREE.MeshStandardMaterial({color:0xffd23e,roughness:.25,metalness:.85}));
+ chain.position.set(1.1,1.12,-.35);gR.add(chain);
+ wbox(gR,.3,.12,.3,wmat(0x14141c,.5),3.9,.9,-.35);
+ var watch=new THREE.Mesh(new THREE.TorusGeometry(.11,.03,8,24),
+  new THREE.MeshStandardMaterial({color:0xdfe8f5,roughness:.2,metalness:.9}));
+ watch.rotation.x=Math.PI/2;watch.position.set(3.9,1.0,-.35);gR.add(watch);
+ counterUnit(gR,4.05,1.45,1.5,0x57132e);
+ vendorIn(gR,{skin:0xc68642,shirt:0xff5d8f,pants:0x3a2438,hair:0x241206,
+  hairStyle:"bun",dress:true,sleeve:true},4.35,1.95,Math.PI);
+ /* espelho de prova na parede oeste */
+ var mir=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.7),
+  new THREE.MeshPhysicalMaterial({color:0xcfe8f7,roughness:.05,metalness:.65,
+   envMapIntensity:1.6}));
+ mir.position.set(-4.95,1.35,-.4);mir.rotation.y=Math.PI/2;gR.add(mir);
+ wbox(gR,.06,1.85,1.1,wmat(0xd4a017,.5),-5.0,1.35,-.4);
+ addStationVisuals(gR,R.stations);
+ /* mercadinho */
+ var M=INTERIORS.mercado,gM=buildRoom(M);
+ [-3.4,-1.7,0,1.7,3.4].forEach(function(x){shelfUnit(gM,x,-2.15,1.45,0x0c7a4a);});
+ [-3.4,-1.7,1.7,3.4].forEach(function(x){shelfUnit(gM,x,-.55,1.45,0x1479b8);});
+ shelfUnit(gM,0,-.55,1.45,0xc21835);
+ /* caixas de fruta no chão */
+ [[-4.15,-1.5,0xff8a1f],[-4.15,-.75,0x37e08b],[4.15,.1,0xffd23e]].forEach(function(c){
+  wbox(gM,.62,.42,.62,wmat(0x8a5a33,.9),c[0],.21,c[1]);
+  for(var i=0;i<5;i++){
+   var fr=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),wmat(c[2],.7));
+   fr.position.set(c[0]-.18+(i%3)*.18,.48,c[1]-.12+Math.floor(i/3)*.2);gM.add(fr);
+  }
+ });
+ counterUnit(gM,-4.05,.85,1.6,0x0c4a2e);
+ vendorIn(gM,{skin:0x8d5524,shirt:0x37e08b,pants:0x2a2e48,hair:0x3a3a3a,
+  hairStyle:"bald",sleeve:true},-4.35,1.35,Math.PI);
+ addStationVisuals(gM,M.stations);
+ /* carros */
+ var C=INTERIORS.carros,gC=buildRoom(C);
+ [-4.05,-1.35,1.35,4.05].forEach(function(x,i){
+  var rug=new THREE.Mesh(new THREE.CircleGeometry(1.55,36),
+   wmat([0x123a5e,0x0c4a2e,0x57132e,0x3a2a5e][i],.9));
+  rug.rotation.x=-Math.PI/2;rug.position.set(x,.015,-1.15);gC.add(rug);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(1.55,.035,8,48),
+   new THREE.MeshBasicMaterial({color:0xffd23e,transparent:true,opacity:.65}));
+  ring.rotation.x=Math.PI/2;ring.position.set(x,.03,-1.15);gC.add(ring);
+ });
+ counterUnit(gC,-5.0,1.45,1.4,0x123a5e);
+ vendorIn(gC,{skin:0xe8b08a,shirt:0x38c8ff,pants:0x1c1e28,hair:0x5a3a1a,
+  hairStyle:"bun",sleeve:true},-5.25,1.95,Math.PI);
+ addStationVisuals(gC,C.stations);
+})();
+function curStations(){
+ if(CUR_INT&&CUR_INT.stations)return CUR_INT.stations;
+ return HOME_STATIONS;
+}
+function hideInteriors(){
+ Object.keys(INTERIORS).forEach(function(k){
+  if(INTERIORS[k].group)INTERIORS[k].group.visible=false;});
+ CUR_INT=null;
+}
+function enterInterior(id){
+ if(id==="home"){
+  var h=houseInfo();if(!h)return;
+  CUR_INT=null;
+  G.phase="home";G.phaseT=0;
+  nearStation=null;_promptStation=null;_gymPromptCache="";
+  gym.visible=false;setArenaVisible(false);setStationLabelsVisible(false);
+  hideInteriors();
+  if(window.__homeVis)window.__homeVis.group.visible=true;
+  loadPack("home");
+  COACH.model.root.visible=false;E.model.root.visible=false;
+  if(typeof REF_F!=="undefined"){REF_F.model.root.visible=false;
+   if(REF_F._label)REF_F._label.visible=false;}
+  [CUT_F,PREP_F,MGR_F].forEach(function(f){
+   f.model.root.visible=false;if(f._label)f._label.visible=false;});
+  P.model.root.visible=true;P.attack=null;P.guard=false;P.down=false;
+  P.speedNow=0;P.vel.set(0,0,0);P.pos.set(2.4,0,1.25);
+  P.yaw=Math.PI;P.faceYaw=Math.PI;resetAnim(P);
+  $("gymHint").innerHTML="🏠 <b>"+h.name+"</b> · descansa pra recuperar o corpo · geladeira: "+foodCount()+" itens";
+  hideFightHud();$("trainHud").style.display="none";
+  if(typeof camPos!=="undefined"){camPos.set(0,3.15,6.1);camTarget.set(0,.95,-.4);}
+  sfx("good");refreshGymControls();
+  return;
+ }
+ var def=INTERIORS[id];if(!def)return;
+ CUR_INT=def;
+ G.phase="home";G.phaseT=0;
+ nearStation=null;_promptStation=null;_gymPromptCache="";
+ gym.visible=false;setArenaVisible(false);setStationLabelsVisible(false);
+ if(window.__homeVis)window.__homeVis.group.visible=false;
+ Object.keys(INTERIORS).forEach(function(k){
+  INTERIORS[k].group.visible=(k===id);});
+ loadPack(id);
+ COACH.model.root.visible=false;E.model.root.visible=false;
+ if(typeof REF_F!=="undefined"){REF_F.model.root.visible=false;
+  if(REF_F._label)REF_F._label.visible=false;}
+ [CUT_F,PREP_F,MGR_F].forEach(function(f){
+  f.model.root.visible=false;if(f._label)f._label.visible=false;});
+ P.model.root.visible=true;P.attack=null;P.guard=false;P.down=false;
+ P.speedNow=0;P.vel.set(0,0,0);
+ P.pos.set(def.spawn[0],0,def.spawn[1]);
+ P.yaw=Math.PI;P.faceYaw=Math.PI;resetAnim(P);
+ $("gymHint").innerHTML=def.hint+" · 💰 <b>"+fmt(G.money)+"</b>";
+ hideFightHud();$("trainHud").style.display="none";
+ if(typeof camPos!=="undefined"){
+  camPos.set(0,3.15,6.1+(def.camZ||0));camTarget.set(0,.95,-.4);}
+ sfx("good");refreshGymControls();
+}
+function exitInterior(){
+ var def=CUR_INT;
+ hideInteriors();
+ if(window.__homeVis)window.__homeVis.group.visible=false;
+ enterGym(false);
+ if(def){
+  P.pos.set(def.exitPos[0],0,def.exitPos[1]);
+  P.yaw=def.exitYaw;P.faceYaw=P.yaw;P.vel.set(0,0,0);
+ }else{
+  P.pos.set(-3.95,0,9.0);P.yaw=Math.PI/2;P.faceYaw=P.yaw;P.vel.set(0,0,0);
+ }
+ if(typeof camPos!=="undefined"){
+  var frame=gymCamFrame(window.innerWidth/Math.max(1,window.innerHeight));
+  camPos.copy(frame.pos);camTarget.copy(frame.look);}
+ refreshGymControls();
+}
+/* luz e névoa: dentro da academia é noite fechada, na rua abre */
+function gymNightLook(){
+ scene.background.setHex(0x070714);
+ scene.fog.color.setHex(0x070714);
+ scene.fog.near=11.5;scene.fog.far=34;
+}
+function worldStreetLook(){
+ var t=smooth(clamp((P.pos.z-4.6)/3.5,0,1));
+ if(t<=0){gymNightLook();return;}
+ scene.background.setHex(0x0b1230);
+ scene.fog.color.setHex(0x0b1230);
+ scene.fog.near=11.5+t*7;
+ scene.fog.far=34+t*46;
+}
+/* ---------- modelos da prévia do mundo, leves e aos poucos ----------
+   Cada modelo é um GLB otimizado (textura menor, vértice
+   quantizado) em assets/mundo/. Carrega por pacote: rua e
+   academia depois da abertura, cada loja/casa na primeira
+   entrada. Se um modelo falhar, a vitrine em código fica — erro
+   cru nunca aparece na tela. */
+var _modelTpl={},_modelLoading={},_placements={},_packLoaded={},_packQueue=[];
+function placeModel(pack,name,parent,o){
+ if(!_placements[pack])_placements[pack]=[];
+ _placements[pack].push({name:name,parent:parent,o:o||{},done:false});
+ if(_packLoaded[pack])applyPlacements(pack);
+}
+var _packState={};
+function loadPack(pack){
+ if(_packLoaded[pack]||_packQueue.indexOf(pack)>=0)return;
+ if(pack==="rua"||pack==="academia")_packQueue.push(pack);
+ else _packQueue.unshift(pack); /* loja/casa que tu entrou vem primeiro */
+ pumpPacks();
+}
+var _pumping=false;
+function pumpPacks(){
+ if(_pumping)return;
+ var pack=_packQueue[0];
+ if(!pack)return;
+ if(!_packState[pack]){
+  var names=[];
+  (_placements[pack]||[]).forEach(function(pl){
+   if(names.indexOf(pl.name)<0)names.push(pl.name);});
+  _packState[pack]={names:names,i:0};
+ }
+ var st=_packState[pack];
+ if(st.i>=st.names.length){
+  _packLoaded[pack]=true;_packQueue.shift();
+  applyPlacements(pack);pumpPacks();return;
+ }
+ _pumping=true;
+ loadModelTpl(st.names[st.i++],function(){
+  _pumping=false;
+  applyPlacements(pack); /* cada modelo aparece assim que chega */
+  setTimeout(pumpPacks,320);
+ });
+}
+function loadModelTpl(name,cb){
+ if(_modelTpl[name]!==undefined){cb();return;}
+ if(!window.THREE||!THREE.GLTFLoader){_modelTpl[name]=null;cb();return;}
+ fetch("assets/mundo/"+name+".glb?v=mundo1").then(function(r){
+  if(!r.ok)throw new Error("modelo "+r.status);
+  return r.arrayBuffer();
+ }).then(function(buf){
+  new THREE.GLTFLoader().parse(buf,"",function(gltf){
+   _modelTpl[name]=gltf.scene;cb();
+  },function(){_modelTpl[name]=null;cb();});
+ }).catch(function(){_modelTpl[name]=null;cb();});
+}
+function applyPlacements(pack){
+ (_placements[pack]||[]).forEach(function(pl){
+  if(pl.done)return;
+  var tpl=_modelTpl[pl.name];
+  if(!tpl)return;
+  pl.done=true;
+  try{
+   var o=pl.o;
+   var wrap=new THREE.Group();
+   var inner=tpl.clone(true);
+   inner.rotation.y=o.rotY||0;
+   inner.traverse(function(n){
+    if(n.isMesh){
+     n.castShadow=false;n.receiveShadow=true;
+     if(o.tint!=null&&n.material){
+      n.material=n.material.clone();
+      if(n.material.color)n.material.color.setHex(o.tint);
+     }
+     if(n.material&&n.material.envMapIntensity!=null)
+      n.material.envMapIntensity=.55;
+    }
+   });
+   wrap.add(inner);
+   wrap.updateMatrixWorld(true);
+   var box=new THREE.Box3().setFromObject(inner);
+   var size=box.getSize(new THREE.Vector3());
+   var center=box.getCenter(new THREE.Vector3());
+   var s=o.scale||1;
+   if(o.fitW)s=o.fitW/Math.max(size.x,.001);
+   else if(o.fitH)s=o.fitH/Math.max(size.y,.001);
+   else if(o.fitD)s=o.fitD/Math.max(size.z,.001);
+   inner.position.set(-center.x,-box.min.y,-center.z);
+   wrap.scale.setScalar(s);
+   wrap.position.set(o.x||0,o.y||0,o.z||0);
+   pl.parent.add(wrap);
+   if(o.hideRect)hideCodeInRect(pl.parent,o.hideRect,wrap);
+  }catch(e){/* modelo que falhou não quebra o jogo */}
+ });
+}
+function hideCodeInRect(parent,rect,keep){
+ /* esconde o móvel desenhado em código que o modelo substitui */
+ var toHide=[];
+ parent.traverse(function(n){
+  if(n===keep||keep.children.indexOf(n)>=0)return;
+  var p=n;
+  while(p){if(p===keep)return;p=p.parent;}
+  if(!n.isMesh)return;
+  var wp=new THREE.Vector3();
+  n.getWorldPosition(wp);
+  if(wp.x>rect[0]&&wp.x<rect[1]&&wp.z>rect[2]&&wp.z<rect[3]&&wp.y<2.3)
+   toHide.push(n);
+ });
+ toHide.forEach(function(n){n.visible=false;});
+}
+/* --- rua: fachadas, casas dos vizinhos e carros estacionados --- */
+placeModel("rua","sports-car",_streetModels,
+ {x:-2.57,z:7.36,rotY:Math.PI/2,scale:1});
+placeModel("rua","konbini-shop-front",_streetModels,
+ {x:-8.55,z:22.8,rotY:Math.PI/2,scale:1.05});
+placeModel("rua","department-store",_streetModels,
+ {x:13.5,z:18.2,rotY:-Math.PI*3/4,scale:.5});
+placeModel("rua","car-dealership",_streetModels,
+ {x:12.2,z:27.4,rotY:-Math.PI/2,scale:.6});
+placeModel("rua","apartment-building",_streetModels,
+ {x:0,z:47.5,rotY:Math.PI,scale:.8});
+placeModel("rua","cottage-house",_streetModels,
+ {x:-10.2,z:15.0,rotY:Math.PI/2,scale:.85});
+placeModel("rua","timber-frame-house",_streetModels,
+ {x:-10.6,z:33.5,rotY:Math.PI/2,scale:.72});
+placeModel("rua","stone-house",_streetModels,
+ {x:10.4,z:35.5,rotY:-Math.PI/2,scale:.82});
+placeModel("rua","hatchback",_streetModels,
+ {x:-2.7,z:17.5,rotY:0,scale:1});
+placeModel("rua","pickup-truck",_streetModels,
+ {x:-2.55,z:31.8,rotY:0,scale:.92});
+placeModel("rua","boxing-ring",_streetModels,
+ {x:0,z:37.6,rotY:0,fitW:4.6});
+placeModel("rua","mudbrick-house",_streetModels,
+ {x:11.0,z:41.0,rotY:-Math.PI/2,fitH:6.5});
+placeModel("rua","mansion",_streetModels,
+ {x:-12.0,z:27.0,rotY:Math.PI/2,fitH:9.5});
+/* --- academia: equipamento de verdade no físico --- */
+placeModel("academia","treadmill",gym,{x:7.45,z:.8,rotY:0,scale:1});
+placeModel("academia","exercise-bike",gym,{x:3.55,z:-1.85,rotY:.6,scale:1});
+placeModel("academia","dumbbell",gym,{x:5.25,y:.72,z:-5.6,rotY:.4,scale:1.7});
+placeModel("academia","dumbbell",gym,{x:5.25,y:.72,z:-5.05,rotY:-.3,scale:1.7});
+placeModel("academia","punching-bag",gym,{x:-6.7,z:-4.15,fitH:2.05});
+placeModel("academia","jump-rope",gym,{x:4.95,z:2.95,rotY:.6,fitW:.95});
+placeModel("academia","rowing-machine",gym,{x:6.95,z:2.7,rotY:-.45,fitD:2.3});
+placeModel("academia","squat-rack",gym,{x:-7.0,z:-1.1,rotY:Math.PI/2,fitH:2.35});
+placeModel("academia","weight-bench",gym,{x:7.0,z:-1.0,rotY:.25,fitD:1.85});
+/* --- tua casa por dentro --- */
+if(window.__homeVis){
+ var _hg=window.__homeVis.group;
+ placeModel("home","refrigerator",_hg,
+  {x:2.95,z:-2.32,fitH:1.82,hideRect:[2.5,3.4,-2.75,-1.9]});
+ placeModel("home","chesterfield-sofa",_hg,
+  {x:-.55,z:-1.62,fitW:2.05,hideRect:[-1.75,.65,-2.2,-1.0]});
+ placeModel("home","bed",_hg,
+  {x:-2.75,z:-1.45,fitD:2.2,hideRect:[-3.45,-2.05,-2.7,-.2]});
+ placeModel("home","television",_hg,
+  {x:-.55,y:.42,z:-2.6,fitW:1.5,hideRect:[-1.45,.35,-2.85,-2.3]});
+ placeModel("home","dining-table",_hg,
+  {x:1.55,z:-.55,fitW:1.65,hideRect:[.8,2.3,-1.3,.2]});
+ placeModel("home","oven",_hg,
+  {x:.62,z:-2.45,fitW:.78,hideRect:[.15,1.1,-2.85,-2.05]});
+ placeModel("home","trophy-cabinet",_hg,
+  {x:-3.28,z:.65,rotY:Math.PI/2,fitH:1.9});
+ placeModel("home","game-console",_hg,
+  {x:-.55,y:.42,z:-2.28,fitW:.42});
+ placeModel("home","trophy",_hg,
+  {x:2.25,y:2.3,z:-2.68,fitH:.36});
+ placeModel("home","castle-copper-bathtub",_hg,
+  {x:3.15,z:.95,rotY:-Math.PI/2,fitW:1.65});
+ placeModel("home","game-controller",_hg,
+  {x:-.05,y:.44,z:-2.2,rotY:.5,fitW:.34});
+}
+/* --- loja de roupa: vitrine com modelo de verdade --- */
+(function(){
+ var g=INTERIORS.roupa.group;
+ placeModel("roupa","clothes-rack",g,{x:-3.5,z:-2.45,fitH:1.7});
+ placeModel("roupa","clothes-rack",g,{x:0,z:-2.45,fitH:1.7});
+ placeModel("roupa","clothes-rack",g,{x:3.5,z:-2.45,fitH:1.7});
+ placeModel("roupa","boxing-gloves",g,{x:-3.6,y:.85,z:-2.05,fitW:.42,tint:0xffffff});
+ placeModel("roupa","boxing-gloves",g,{x:-2.2,y:.85,z:-2.05,fitW:.46,tint:0x9a6a6a});
+ placeModel("roupa","boxing-gloves",g,{x:-.8,y:.85,z:-2.05,fitW:.42,tint:0x666e7e});
+ placeModel("roupa","boxing-gloves",g,{x:.6,y:.85,z:-2.05,fitW:.44,tint:0xffe9a8});
+ placeModel("roupa","boxing-gloves",g,{x:2.0,y:.85,z:-2.05,fitW:.42,tint:0x9dffb0});
+ placeModel("roupa","sneaker",g,{x:3.4,y:.85,z:-2.05,rotY:-.5,fitW:.4});
+ placeModel("roupa","sneaker",g,{x:2.6,y:.85,z:-.35,rotY:-.5,fitW:.42,tint:0x9fd0ff});
+ placeModel("roupa","hoodie",g,{x:-3.4,y:.85,z:-.35,fitH:.95,tint:0x7fa8d8});
+ placeModel("roupa","hoodie",g,{x:-1.9,y:.85,z:-.35,fitH:.95,tint:0xffb3a0});
+ placeModel("roupa","full-length-mirror",g,{x:4.55,z:-1.9,rotY:-Math.PI/2,fitH:1.75});
+ placeModel("roupa","school-locker",g,{x:-4.55,z:1.6,rotY:Math.PI/2,fitH:1.85});
+})();
+/* --- mercadinho: comida de verdade na prateleira --- */
+(function(){
+ var g=INTERIORS.mercado.group;
+ placeModel("mercado","banana",g,{x:-3.4,y:1.42,z:-2.15,fitW:.34});
+ placeModel("mercado","banana",g,{x:-3.15,y:.92,z:-2.15,fitW:.3,rotY:1.2});
+ placeModel("mercado","milk-carton",g,{x:-1.7,y:1.42,z:-2.15,fitH:.34});
+ placeModel("mercado","milk-carton",g,{x:-1.42,y:.92,z:-2.15,fitH:.3});
+ placeModel("mercado","egg-carton",g,{x:0,y:1.42,z:-2.15,fitW:.42});
+ placeModel("mercado","egg-carton",g,{x:.28,y:.92,z:-2.15,fitW:.38,rotY:.4});
+ placeModel("mercado","roast-chicken",g,{x:1.7,y:1.42,z:-2.15,fitW:.46});
+ placeModel("mercado","roast-chicken",g,{x:1.98,y:.92,z:-2.15,fitW:.4,rotY:2.1});
+ placeModel("mercado","steak-plate",g,{x:3.4,y:1.42,z:-2.15,fitW:.44});
+ placeModel("mercado","steak-plate",g,{x:3.68,y:.92,z:-2.15,fitW:.4,rotY:1});
+ placeModel("mercado","milk-carton",g,{x:0,y:1.42,z:-.55,fitH:.4,tint:0xffb35c});
+ placeModel("mercado","milk-carton",g,{x:.3,y:.92,z:-.55,fitH:.36,tint:0x38c8ff});
+ placeModel("mercado","refrigerator",g,{x:4.25,z:-1.5,rotY:-Math.PI/2,fitH:1.85});
+})();
+/* --- loja de carro: os quatro no salão --- */
+(function(){
+ var g=INTERIORS.carros.group;
+ placeModel("carros","hatchback",g,{x:-4.05,z:-1.15,rotY:.32,scale:.92});
+ placeModel("carros","pickup-truck",g,{x:-1.35,z:-1.15,rotY:.32,scale:.8});
+ placeModel("carros","sports-car",g,{x:1.35,z:-1.15,rotY:.32,scale:.9});
+ placeModel("carros","muscle-car",g,{x:4.05,z:-1.15,rotY:.32,scale:.88});
+ placeModel("carros","oil-can-display",g,{x:5.35,z:.6,rotY:-Math.PI/2,fitH:1.65});
+})();
+/* ===== gastar a bolada no mundo: visual de cada compra =====
+   Carro muda por modelo na frente da academia, academia própria
+   ganha placa/equipamento por nível, equipe completa mora na
+   academia, loja comprada troca a placa, festa acende o ringue
+   do bairro e o novato treina esperando investimento. */
+function applyWealthVisuals(){
+ var V=window.__wealthVis;if(!V)return;
+ var tier=academiaTier();
+ V.academiaBoards.forEach(function(b,i){b.visible=(i===tier);});
+ V.tierGroups.forEach(function(g,i){g.visible=(tier>=i+1);});
+ if(V.banner)V.banner.visible=tier>=1;
+ Object.keys(V.teamRings).forEach(function(id){
+  V.teamRings[id].visible=!!wealthState().team[id];});
+ if(V.lojaSign)V.lojaSign.visible=shopOwned("lojaMercado");
+ if(V.lojaBoard)V.lojaBoard.visible=!shopOwned("lojaMercado");
+ var partyOn=Date.now()<(G._partyUntil||0);
+ if(V.party)V.party.visible=partyOn;
+ if(V.partyPeople)V.partyPeople.forEach(function(pp){pp.g.visible=partyOn;});
+}
+(function buildWealthWorld(){
+ var V={academiaBoards:[],tierGroups:[],teamRings:{}};
+ window.__wealthVis=V;
+ /* --- carro por modelo: extras presos no carro da rua --- */
+ var extras={};
+ function extraGroup(key){var g=new THREE.Group();g.visible=false;
+  gymCar.add(g);extras[key]=g;return g;}
+ var chrome=new THREE.MeshStandardMaterial({color:0xdfe8f5,roughness:.22,metalness:.85});
+ var dark=wmat(0x14141c,.5),gold=wmat(0xd4a017,.45);
+ var gSeda=extraGroup("seda");
+ wbox(gSeda,1.15,.16,1.5,dark,0,1.48,-.35); /* bagageiro de teto */
+ wbox(gSeda,1.3,.05,.28,dark,0,.98,-1.95);
+ var gSuv=extraGroup("suv");
+ wbox(gSuv,1.5,.5,.09,chrome,0,.48,2.22); /* quebra-mato */
+ [-.55,.55].forEach(function(x){wbox(gSuv,.09,.62,.09,chrome,x,.5,2.24);});
+ wbox(gSuv,1.3,.07,1.7,dark,0,1.46,-.3); /* rack */
+ [-.6,.6].forEach(function(x){wbox(gSuv,.06,.12,1.7,chrome,x,1.4,-.3);});
+ var spare=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.16,20),dark);
+ spare.rotation.x=Math.PI/2;spare.position.set(0,.78,-2.22);gSuv.add(spare);
+ var gEsp=extraGroup("esportivo");
+ wbox(gEsp,1.55,.06,.42,dark,0,1.22,-1.95); /* aerofólio grande */
+ [-.55,.55].forEach(function(x){wbox(gEsp,.07,.3,.07,dark,x,1.05,-1.9);});
+ var neon=new THREE.Mesh(new THREE.PlaneGeometry(2.1,4.5),
+  new THREE.MeshBasicMaterial({color:0x37e08b,transparent:true,opacity:.4,depthWrite:false}));
+ neon.rotation.x=-Math.PI/2;neon.position.y=.035;gEsp.add(neon);
+ [-1,1].forEach(function(sd){wbox(gEsp,.07,.14,3.2,dark,sd*.9,.16,-.05);});
+ var gMus=extraGroup("limo");
+ wbox(gMus,.62,.2,.95,dark,0,.94,1.05); /* entrada de ar do muscle */
+ [-.22,.22].forEach(function(x){
+  wbox(gMus,.3,.025,1.5,gold,x,.875,1.15);
+  wbox(gMus,.3,.025,1.15,gold,x,1.375,-.35);});
+ wbox(gMus,1.62,.16,.1,chrome,0,.34,2.2);
+ [-.58,.58].forEach(function(x){
+  var ex=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.2,12),chrome);
+  ex.rotation.x=Math.PI/2;ex.position.set(x,.2,-2.18);gMus.add(ex);});
+ window.__carExtras=extras;
+ /* --- academia própria: placa na calçada + equipamento por nível --- */
+ var g=_streetGroup;
+ wcyl(g,.04,.04,1.5,wmat(0x2a2e48,.6),4.0,.75,7.3,8);
+ [["ACADEMIA À VENDA","vira tua · R$ 900 mil","#c21835","#ffffff"],
+  ["ACADEMIA DO CAMPEÃO","do bairro, com dono","#141428","#ffd23e"],
+  ["ACADEMIA PROFISSIONAL","centro de treinamento","#123a5e","#ffffff"],
+  ["CENTRO DO CAMPEÃO","estrutura de elite","#d4a017","#2a1500"]].forEach(function(bd){
+  var holder=new THREE.Group();
+  var board=signMesh(bd[0],bd[1],bd[2],bd[3],1.7,.78);
+  board.position.set(3.98,1.62,7.3);board.rotation.y=-Math.PI/2;holder.add(board);
+  var back=board.clone();back.rotation.y=Math.PI/2;back.position.x=4.02;holder.add(back);
+  g.add(holder);V.academiaBoards.push(holder);});
+ var banner=signMesh("ACADEMIA DO CAMPEÃO","treino de verdade, todo dia","#141428","#ffd23e",4.4,.85);
+ banner.position.set(0,3.18,-6.9);gym.add(banner);V.banner=banner;
+ /* nível 1: sacos novos na parede oeste */
+ var t1=new THREE.Group();gym.add(t1);V.tierGroups.push(t1);
+ [-2.6,.9].forEach(function(z){
+  wcyl(t1,.03,.03,.7,dark,-8.5,3.15,z,6);
+  var bag=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.85,6,14),wmat(0xc21835,.65));
+  bag.position.set(-8.5,2.05,z);bag.castShadow=true;t1.add(bag);
+  wbox(t1,.64,.16,.64,gold,-8.5,2.62,z);});
+ /* nível 2: rack de halteres + luz de arena */
+ var t2=new THREE.Group();gym.add(t2);V.tierGroups.push(t2);
+ wbox(t2,2.5,.08,.5,dark,0,.55,-6.5);
+ wbox(t2,2.5,.08,.5,dark,0,1.0,-6.5);
+ [-1.15,1.15].forEach(function(x){wbox(t2,.08,1.05,.5,dark,x,.52,-6.5);});
+ for(var di=0;di<6;di++){
+  var dx=-1.0+di*.4;
+  [-.16,.16].forEach(function(off){
+   var db=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),chrome);
+   db.position.set(dx+off,1.13,-6.5);t2.add(db);});
+  wcyl(t2,.025,.025,.34,dark,dx,1.13,-6.5,8).rotation.z=Math.PI/2;}
+ [-7.4,7.4].forEach(function(x){
+  var strip=new THREE.Mesh(new THREE.BoxGeometry(.09,.05,10.5),
+   new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xcfe9ff,emissiveIntensity:2.6}));
+  strip.position.set(x,3.72,-1);t2.add(strip);});
+ /* nível 3: troféus + anel de luz dourado */
+ var t3=new THREE.Group();gym.add(t3);V.tierGroups.push(t3);
+ wbox(t3,1.9,.08,.42,dark,-5.9,1.55,-6.62);
+ [-6.55,-5.9,-5.25].forEach(function(x,i){
+  wcyl(t3,.05,.09,.34,gold,x,1.78,-6.62,10);
+  var cup=new THREE.Mesh(new THREE.CylinderGeometry(.17,.09,.3,14),gold);
+  cup.position.set(x,2.08,-6.62);t3.add(cup);});
+ var ringLight=new THREE.Mesh(new THREE.TorusGeometry(2.1,.045,10,56),
+  new THREE.MeshStandardMaterial({color:0xffd23e,emissive:0xffc95c,emissiveIntensity:2.4}));
+ ringLight.rotation.x=Math.PI/2;ringLight.position.set(0,3.62,-.4);t3.add(ringLight);
+ /* --- equipe completa morando na academia --- */
+ window.__wealthTeamPeople=[];
+ [[{skin:0x6b3f22,shirt:0x38c8ff,pants:0x1c1e28,hair:0x0d0d0d,hairStyle:"fade",sleeve:true},"treinador",-1.8,-5.15,0],
+  [{skin:0xe8b08a,shirt:0x37e08b,pants:0x2a3a2e,hair:0x5a3a1a,hairStyle:"bun",dress:true,sleeve:true},"nutri",1.9,-5.15,0],
+  [{skin:0xc68642,shirt:0xff5d8f,pants:0x3a2438,hair:0x241206,hairStyle:"bun",dress:true,sleeve:true},"fisio",8.1,-2.55,-Math.PI/2]
+ ].forEach(function(sp){
+  var p=makePerson(sp[0]);
+  p.g.position.set(sp[2],0,sp[3]);p.g.rotation.y=sp[4];
+  p.walk=false;p.phase=Math.random()*6;
+  gym.add(p.g);window.__wealthTeamPeople.push(p);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(.52,.035,8,40),
+   new THREE.MeshBasicMaterial({color:0xffd23e,transparent:true,opacity:.9}));
+  ring.rotation.x=Math.PI/2;ring.position.set(sp[2],.05,sp[3]);
+  gym.add(ring);V.teamRings[sp[1]]=ring;});
+ /* --- loja sua: placa nova no mercadinho + placa de venda --- */
+ var lojaSign=signMesh("MERCADINHO DO CAMPEÃO","loja do campeão · aluguel em dia","#0c4a2e","#ffd23e",4.5,.95);
+ lojaSign.position.set(-4.40,2.78,22.8);lojaSign.rotation.y=Math.PI/2;
+ g.add(lojaSign);V.lojaSign=lojaSign;
+ var lojaHolder=new THREE.Group();
+ wcyl(lojaHolder,.035,.035,1.15,wmat(0x2a2e48,.6),-4.0,.57,20.7,8);
+ var lb=signMesh("VENDE-SE A LOJA","R$ 2,4 mi · aluguel R$ 70 mil/semana","#c21835","#ffffff",1.5,.72);
+ lb.position.set(-3.98,1.38,20.7);lb.rotation.y=Math.PI/2;lojaHolder.add(lb);
+ var lb2=lb.clone();lb2.rotation.y=-Math.PI/2;lb2.position.x=-4.02;lojaHolder.add(lb2);
+ g.add(lojaHolder);V.lojaBoard=lojaHolder;
+ /* --- novato no ringue do bairro --- */
+ var novato=makePerson({skin:0xa0662c,shirt:0xffd23e,pants:0xc21835,hair:0x120b06,
+  hairStyle:"spiky",sleeve:false});
+ novato.g.position.set(3.1,0,35.6);novato.g.rotation.y=-Math.PI/2;
+ novato.walk=false;novato.novato=true;novato.phase=0;
+ _peopleGroup.add(novato.g);WORLD_PEOPLE.push(novato);
+ /* --- festa do campeão: luz, balão, gente dançando --- */
+ var party=new THREE.Group();party.visible=false;g.add(party);V.party=party;V.partyPeople=[];
+ var pSign=signMesh("FESTA DO CAMPEÃO","o cinturão é do bairro","#57132e","#ffd23e",4.6,1.0);
+ pSign.position.set(0,2.6,34.85);pSign.rotation.y=Math.PI;party.add(pSign);
+ [[-3.2,34.2],[3.2,34.2],[-3.2,39.6],[3.2,39.6]].forEach(function(pp){
+  wcyl(party,.04,.04,3.4,wmat(0x2a2e48,.6),pp[0],1.7,pp[1],8);});
+ var bulbCols=[0xff4757,0xffd23e,0x37e08b,0x38c8ff,0xff5d8f];
+ for(var bi=0;bi<=16;bi++){
+  var bx=-3.2+bi*.4,by=3.35-Math.sin(bi/16*Math.PI)*.45;
+  var bulb=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),
+   new THREE.MeshStandardMaterial({color:bulbCols[bi%5],
+    emissive:bulbCols[bi%5],emissiveIntensity:2.2}));
+  bulb.position.set(bx,by,34.2);party.add(bulb);
+  var bulb2=bulb.clone();bulb2.position.z=39.6;party.add(bulb2);}
+ for(var ai=0;ai<10;ai++){
+  var bal=new THREE.Mesh(new THREE.SphereGeometry(.21,14,11),
+   wmat(bulbCols[ai%5],.55));
+  bal.scale.y=1.18;
+  bal.position.set(-3+ai*.66,2.15+((ai*37)%10)/22,34.7+((ai*53)%10)/9);
+  party.add(bal);}
+ [[{skin:0x8d5524,shirt:0xff4757,pants:0x2c4a7e,hair:0x120b06,hairStyle:"fade"},-2.2,35.3,.5],
+  [{skin:0xc68642,shirt:0xffd23e,pants:0x57132e,hair:0x241206,hairStyle:"bun",dress:true},-1.1,35.0,-.4],
+  [{skin:0x54331d,shirt:0x37e08b,pants:0x1c1e28,hair:0x0d0d0d,hairStyle:"cap",capColor:0xffd23e},.2,35.2,.2],
+  [{skin:0xe8b08a,shirt:0x38c8ff,pants:0x3a3f5e,hair:0x5a3a1a,hairStyle:"fade"},1.4,35.0,-.6],
+  [{skin:0xa0662c,shirt:0xff5d8f,pants:0x2e0d14,hair:0x1a0f06,hairStyle:"bun",dress:true},2.4,35.4,.9],
+  [{skin:0x7a4a21,shirt:0xf2ead8,pants:0x232946,hair:0x120b06,hairStyle:"fade"},-.4,36.1,2.8]
+ ].forEach(function(sp){
+  var p=makePerson(sp[0]);
+  p.g.position.set(sp[1],0,sp[2]);p.g.rotation.y=sp[3];
+  p.walk=false;p.party=true;p.phase=Math.random()*6;p.g.visible=false;
+  _peopleGroup.add(p.g);WORLD_PEOPLE.push(p);V.partyPeople.push(p);});
+ applyWealthVisuals();
+ if(typeof applyShopVisuals==="function")applyShopVisuals();
+})();
+/* rua e academia carregam depois da abertura, sem travar o jogo */
+setTimeout(function(){loadPack("academia");loadPack("rua");},2600);
+/* estado do mundo pro playtest conferir */
+window.__rdqWorldState=function(){
+ return {phase:G.phase,
+  p:{x:+P.pos.x.toFixed(2),z:+P.pos.z.toFixed(2)},
+  near:nearStation?nearStation.id:null,
+  interior:CUR_INT?CUR_INT.id:(G.phase==="home"?"home":null),
+  people:WORLD_PEOPLE.length,
+  packs:Object.keys(_packLoaded),
+  models:Object.keys(_modelTpl).filter(function(k){return !!_modelTpl[k];}),
+  food:foodCount(),money:G.money,streetCam:!!G._streetCam,
+  wealth:{academiaTier:academiaTier(),car:shopState().car,
+   team:wealthState().team,salary:wealthTeamSalary(),
+   loja:shopOwned("lojaMercado"),invest:wealthState().invest,
+   festaCount:wealthState().festaCount}};
+};
+
+/* celular 3D que sai do bolso, tamanho de verdade (10,5 x 21 cm),
+   segurado na mao direita SEM luva: tela virada pra ele (+z local
+   aponta pro rosto dele), costas com camera e logo pra fora,
+   dedos enrolados nas bordas na cor da pele dele. Com luva ele
+   fica guardado no bolso — nunca dentro da luva nem do braco. */
 var phoneProp=new THREE.Group();phoneProp.visible=false;scene.add(phoneProp);
+var phoneSkinM=null;
 (function buildPhoneProp(){
- var body=new THREE.Mesh(new THREE.BoxGeometry(.34,.68,.045),
-  new THREE.MeshPhysicalMaterial({color:0x14141c,roughness:.3,clearcoat:.7}));
+ var body=new THREE.Mesh(new THREE.BoxGeometry(.105,.21,.012),
+  new THREE.MeshPhysicalMaterial({color:0x232946,roughness:.32,clearcoat:.7,
+   clearcoatRoughness:.35,envMapIntensity:.7}));
  body.castShadow=true;phoneProp.add(body);
+ var frame=new THREE.Mesh(new THREE.BoxGeometry(.109,.214,.007),
+  new THREE.MeshPhysicalMaterial({color:0x8a93b8,roughness:.35,metalness:.65,
+   envMapIntensity:.9}));
+ frame.position.z=-.001;phoneProp.add(frame);
  var scrTex=canvasTex(256,512,function(x,w,h){
   var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#2a1030");g.addColorStop(1,"#0b0b1e");
   x.fillStyle=g;x.fillRect(0,0,w,h);
@@ -15854,13 +17787,81 @@ var phoneProp=new THREE.Group();phoneProp.visible=false;scene.add(phoneProp);
   x.fillStyle="#ffffff";x.font="800 24px Archivo, Arial";
   x.fillText("fama · contratos",w/2,340);x.fillText("falar com o rival",w/2,376);
  });
- var scr=new THREE.Mesh(new THREE.PlaneGeometry(.3,.62),
+ var scr=new THREE.Mesh(new THREE.PlaneGeometry(.096,.198),
   new THREE.MeshBasicMaterial({map:scrTex}));
- scr.position.z=.026;phoneProp.add(scr);
- var camDot=new THREE.Mesh(new THREE.CircleGeometry(.018,10),clothMat(0x38c8ff,.3));
- camDot.position.set(0,.29,.027);phoneProp.add(camDot);
+ scr.position.z=.0065;phoneProp.add(scr); /* tela pra ele */
+ /* costas do aparelho: modulo de camera e logo, sem quadrado preto */
+ var camMod=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.006,20),
+  new THREE.MeshPhysicalMaterial({color:0x39406e,roughness:.3,metalness:.4,
+   clearcoat:.6,envMapIntensity:.8}));
+ camMod.rotation.x=Math.PI/2;camMod.position.set(-.032,.082,-.008);
+ phoneProp.add(camMod);
+ var camLens=new THREE.Mesh(new THREE.CircleGeometry(.009,16),
+  new THREE.MeshBasicMaterial({color:0x38c8ff}));
+ camLens.position.set(-.032,.082,-.0115);camLens.rotation.y=Math.PI;
+ phoneProp.add(camLens);
+ var logo=new THREE.Mesh(new THREE.CircleGeometry(.014,20),
+  new THREE.MeshBasicMaterial({color:0xffd23e}));
+ logo.position.set(0,.01,-.0065);logo.rotation.y=Math.PI;phoneProp.add(logo);
+ /* dedos da mao direita enrolados no aparelho: quatro dedos
+    subindo pelas costas ate a borda esquerda dele, pontas
+    virando pra tela, polegar na borda direita e palma embaixo.
+    Peca leve, cor da pele atualizada em updatePhone3d. */
+ phoneSkinM=new THREE.MeshPhysicalMaterial({color:0xa0662c,roughness:.82,
+  sheen:.25,sheenRoughness:.7,sheenColor:new THREE.Color(0xd9a184),
+  envMapIntensity:.25});
+ function finger(r,len,x,y,z,rz){
+  var fg=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,4,10),phoneSkinM);
+  fg.position.set(x,y,z);fg.rotation.z=rz;fg.castShadow=true;
+  phoneProp.add(fg);return fg;
+ }
+ for(var fi=0;fi<4;fi++){
+  var fy=-.062+fi*.034;
+  finger(.0085,.052,-.034,fy,-.010,.42);
+  var tip=new THREE.Mesh(new THREE.SphereGeometry(.0085,10,8),phoneSkinM);
+  tip.position.set(-.055,fy+.026,.001);tip.castShadow=true;phoneProp.add(tip);
+ }
+ finger(.0095,.058,.050,-.038,-.004,-.48); /* polegar */
+ var thumbTip=new THREE.Mesh(new THREE.SphereGeometry(.0095,10,8),phoneSkinM);
+ thumbTip.position.set(.047,-.006,.007);thumbTip.castShadow=true;
+ phoneProp.add(thumbTip);
+ var palm=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),phoneSkinM);
+ palm.scale.set(.040,.052,.018);palm.position.set(.004,-.092,-.013);
+ palm.castShadow=true;phoneProp.add(palm);
 })();
 var PHONE3D={t:0,target:0};
+/* diagnostico luva/celular pro playtest: fase a fase, luva so na
+   luta e celular na mao livre fora do braco, tela pra ele */
+window.__rdqLuvaCelularTest=function(){
+ var save={phase:G.phase,pausedFrom:G.pausedFrom,t:PHONE3D.t,
+  target:PHONE3D.target,yaw:P.yaw};
+ var out={};
+ ["gym","home","menu","car","entrance","intro","fighting","roundEnd",
+  "decision","finished","result","training"].forEach(function(ph){
+  G.phase=ph;syncGlovesForPhase();
+  out[ph]={jogador:!!(P.model&&P.model.gloveWorn),
+   rival:!!(E.model&&E.model.gloveWorn),
+   pecasVisiveis:(P.model.gloveMeshes||[]).filter(function(gm){
+    return gm&&gm.visible;}).length};
+ });
+ G.phase="gym";syncGlovesForPhase();P.yaw=0;
+ PHONE3D.t=1;PHONE3D.target=1;
+ poseFighter(P,G.time,.016);updatePhone3d(.016);
+ var hand=P.model&&P.model.bones&&P.model.bones.RightHand;
+ var hp=new THREE.Vector3();
+ if(hand){hand.updateWorldMatrix(true,false);hand.getWorldPosition(hp);}
+ var screenN=new THREE.Vector3(0,0,1).applyQuaternion(phoneProp.quaternion);
+ out.celular={visivel:phoneProp.visible,
+  distanciaDaMao:+phoneProp.position.distanceTo(hp).toFixed(3),
+  telaPraEle:+(screenN.z).toFixed(3), /* yaw 0: frente +z, tela -z */
+  altura:+phoneProp.position.y.toFixed(3)};
+ G.phase="fighting";syncGlovesForPhase();updatePhone3d(.016);
+ out.celularDeLuva={visivel:phoneProp.visible,alvo:PHONE3D.target};
+ G.phase=save.phase;G.pausedFrom=save.pausedFrom;
+ PHONE3D.t=save.t;PHONE3D.target=save.target;P.yaw=save.yaw;
+ syncGlovesForPhase();
+ return out;
+};
 var nearStation=null;
 var _gymOverlays=null;
 function gymOverlayOpen(){
@@ -15885,7 +17886,7 @@ function updateGymHint(){
     são lutas diferentes — sem rótulo parecia valor divergente */
  $("gymHint").innerHTML="🏆 <b>"+escHtml(st.nextLabel)+"</b> · bolsa "+fmt(currentPrize())+" · 💰 <b>"+fmt(G.money)+"</b>"+
   (_ct&&st.contractId!==st.oppId?" · 📝 Contrato (fora da chave): <b>"+_ct.name+"</b> · bolsa fechada "+fmt(G.contract.purse):
-   G.money>=15000?" · 🛒 <b>loja no celular</b>":"");
+   G.money>=15000?" · 🛒 <b>lojas na rua do bairro</b>":"");
 }
 function gymPerson(st){
  if(st.person==="coach")return {name:"Seu Jorge",role:"Mestre",nick:"Mestre",id:"jorge"};
@@ -15916,6 +17917,68 @@ function gymPromptHtml(st){
   return st.label+" · "+feeTxt+
    "<small>"+st.sub+" · aperta E ou toca aqui</small>";
  }
+ if(st.id.indexOf("buyEquip:")===0){
+  var eq=EQUIP.filter(function(x){return x.id===st.id.slice(9);})[0];
+  if(eq){var own=G.equip&&G.equip[eq.id];
+   return eq.name+" · "+(own?(equipActive(eq.id)?"✓ em uso":"guardado · toca pra usar"):fmt(eq.cost))+
+    "<small>"+eq.desc+" · aperta E ou toca aqui</small>";}
+ }
+ if(st.id.indexOf("buyShop:")===0){
+  var it=shopItem(st.id.slice(8));
+  if(it){var own2=shopOwned(it.id);
+   return it.ico+" "+it.name+" · "+(own2?(it.car&&shopState().car===it.car?"✓ teu carro na rua":"✓ teu · toca pra usar"):fmt(it.cost))+
+    "<small>"+it.desc+" · aperta E ou toca aqui</small>";}
+ }
+ if(st.id.indexOf("buyFood:")===0){
+  var fd=foodItem(st.id.slice(8));
+  if(fd)return fd.ico+" "+fd.name+" · "+fmt(fd.cost)+
+   "<small>+"+fd.corpo+" de CORPO ao comer · "+fd.desc+" · na sacola: "+(foodState()[fd.id]||0)+" · aperta E ou toca aqui</small>";
+ }
+ if(st.id.indexOf("casaSign:")===0){
+  var hs=shopItem(st.id.slice(9));
+  if(hs)return hs.ico+" "+hs.name+" · "+(shopOwned(hs.id)?"✓ tua":fmt(hs.cost))+
+   "<small>"+hs.desc+" · aperta E ou toca aqui</small>";
+ }
+ if(st.id.indexOf("wealth:")===0){
+  var wid=st.id.slice(7),wst=wealthState();
+  if(wid==="academia"){
+   var nx=nextAcademiaItem();
+   if(!nx)return "👑 Centro do campeão · academia tua no topo<small>equipamento de elite e treino rendendo o máximo · aperta E ou toca aqui</small>";
+   return nx.ico+" "+nx.name+" · "+fmt(nx.cost)+
+    "<small>"+nx.desc+" · aperta E ou toca aqui pra comprar</small>";}
+  if(wid.indexOf("team:")===0){
+   var tm=wealthTeamMember(wid.slice(5));
+   if(tm){
+    if(!wst.team[tm.id])return tm.ico+" Contratar "+tm.person+" · "+fmt(tm.sign)+
+     "<small>"+tm.name+": "+tm.desc+" · salário "+fmt(tm.salary)+"/semana · aperta E ou toca aqui</small>";
+    if(wst.teamPaidWeek!==wealthWeek())return tm.ico+" "+tm.person+" · equipe sem salário"+
+     "<small>pagar "+fmt(wealthTeamSalary())+" da semana pra equipe voltar · aperta E ou toca aqui</small>";
+    return tm.ico+" "+tm.person+" · "+tm.name+
+     "<small>"+tm.desc+" · salário "+fmt(tm.salary)+"/semana · falar · aperta E ou toca aqui</small>";}}
+  if(wid==="loja"){
+   var lj=shopItem("lojaMercado");
+   return shopOwned("lojaMercado")?
+    "🏪 Mercadinho do Campeão · loja sua<small>aluguel "+fmt(lj.rent)+"/semana caindo depois da luta · aperta E ou toca aqui</small>":
+    "🏪 Comprar o mercadinho · "+fmt(lj.cost)+
+    "<small>a placa muda pra MERCADINHO DO CAMPEÃO e o aluguel é "+fmt(lj.rent)+"/semana · aperta E ou toca aqui</small>";}
+  if(wid==="festa"){
+   if(!(G.champion||G.titles>0))return "🎉 Festa do campeão<small>ganha o cinturão primeiro — aí a festa aqui custa "+fmt(FESTA_COST)+" e a rua inteira vem · aperta E ou toca aqui</small>";
+   if(wst.festaWeek===wealthWeek())return "🎉 Festa do campeão<small>já rolou essa semana · semana que vem tem outra · aperta E ou toca aqui</small>";
+   return "🎉 Festa do cinturão · "+fmt(FESTA_COST)+
+    "<small>som, luz e a rua inteira no ringue do bairro · fama +30 · respeito +5 · CORPO −6 · aperta E ou toca aqui</small>";}
+  if(wid==="invest"){
+   var inv=wst.invest;
+   if(!inv)return "🥊 Investir no Caio “Relâmpago” · "+fmt(INVEST_FIRST)+
+    "<small>vira empresário do novato: ele luta toda semana e tu ganha junto quando ele vencer · aperta E ou toca aqui</small>";
+   return "🥊 Caio “Relâmpago” · teu lutador "+inv.wins+"V · "+inv.losses+"D"+
+    "<small>investido "+fmt(inv.invested)+" · já te rendeu "+fmt(inv.earned)+
+    (inv.invested<INVEST_MAX?" · investir mais "+fmt(INVEST_STEP):" · investimento no teto")+
+    " · aperta E ou toca aqui</small>";}
+ }
+ if(st.id==="geladeira"||st.id==="comer"){
+  return st.label+" · "+foodCount()+" itens"+
+   "<small>"+(foodCount()?"come o melhor da geladeira · recupera CORPO":"vazia · compra no mercadinho da rua")+" · aperta E ou toca aqui</small>";
+ }
  return st.label+"<small>"+st.sub+" · aperta E ou toca aqui</small>";
 }
 var _gymPromptCache="",_promptStation=null,_gymPromptMuteUntil=0;
@@ -15926,7 +17989,7 @@ function refreshGymControls(){
     Roda todo frame na academia: só escreve no DOM quando muda.
     _promptStation é a estação DO RÓTULO: tocar no botão executa
     ela, nunca outra recalculada no aperto. */
- if(free&&typeof GYM_STATIONS!=="undefined")nearStation=nearestGymStation(G.phase==="home"?HOME_STATIONS:GYM_STATIONS);
+ if(free&&typeof GYM_STATIONS!=="undefined")nearStation=nearestGymStation(G.phase==="home"?(typeof curStations==="function"?curStations():HOME_STATIONS):GYM_STATIONS);
  if(!inGym||!free)nearStation=null;
  /* falando com alguém, a fala ocupa a tela sozinha: o prompt volta
     quando ela some, sem empilhar aviso sobre aviso */
@@ -15939,6 +18002,11 @@ function refreshGymControls(){
    btn.style.borderColor=nearStation.color;}
  }else _promptStation=null;
  var hint=$("gymHint"),fab=$("phoneFab");
+ if(G.phase==="home"&&typeof CUR_INT!=="undefined"&&CUR_INT&&
+    hint.dataset.money!==String(G.money)){
+  hint.dataset.money=String(G.money);
+  hint.innerHTML=CUR_INT.hint+" · 💰 <b>"+fmt(G.money)+"</b>";
+ }
  var wantHint=free?"block":"none",
   wantBtn=free&&nearStation&&!muted?"block":"none";
  if(inGym){ /* HUD de luta/treino nunca vaza pra academia */
@@ -16017,7 +18085,19 @@ function gymCamFrame(aspect,outPos,outLook){
   look.z=lerp(look.z,7.8,street);
   /* encostou na casa (lado esquerdo da rua): camera vira pra ela,
      fachada e placa no quadro, sem perder o jogador */
-  var homeSide=smooth(clamp((-P.pos.x-2.1)/1.5,0,1))*street;
+  /* rua funda: a camera gira pra tras do jogador e segue rua
+     abaixo, vendo as lojas chegando (antes ela ficava fixa no
+     carro e a rua acabava ali) */
+  var deep=smooth(clamp((P.pos.z-10.5)/2.6,0,1));
+  if(deep>0){
+   pos.x=lerp(pos.x,clamp(P.pos.x*.55,-2.6,2.6)+Math.sin(deep*Math.PI)*2.0,deep);
+   pos.y=lerp(pos.y,portrait?3.7:3.45,deep);
+   pos.z=lerp(pos.z,P.pos.z-6.9,deep);
+   look.x=lerp(look.x,P.pos.x*.8,deep);
+   look.y=lerp(look.y,1.0,deep);
+   look.z=lerp(look.z,P.pos.z+2.3,deep);
+  }
+  var homeSide=smooth(clamp((-P.pos.x-2.1)/1.5,0,1))*street*(1-deep);
   if(homeSide>0){
    var tall=(typeof houseTier==="function"&&houseTier()>=3)?1:0;
    pos.x=lerp(pos.x,-.9,homeSide);
@@ -16067,6 +18147,8 @@ function enterGym(spawn){
  clearSceneProps();setStationLabelsVisible(true);
  setArenaVisible(false);gym.visible=true;
  if(window.__homeVis)window.__homeVis.group.visible=false;
+ if(typeof hideInteriors==="function")hideInteriors();
+ if(typeof gymNightLook==="function")gymNightLook();
  stickPivot.visible=false; /* vara guardada no barril da zona de golpes */
  ropeGroup.visible=false;
  padL.visible=padR.visible=true;
@@ -16083,7 +18165,7 @@ function enterGym(spawn){
  PREP_F.pos.set(TEAM_SPOTS.prep[0],0,TEAM_SPOTS.prep[1]);
  MGR_F.pos.set(TEAM_SPOTS.mgr[0],0,TEAM_SPOTS.mgr[1]);
  if(spawn!==false||!isFinite(P.pos.x)||!isFinite(P.pos.z)||
-    Math.abs(P.pos.x)>8.2||P.pos.z<-6.2||P.pos.z>9.15)
+    Math.abs(P.pos.x)>8.2||P.pos.z<-6.2||P.pos.z>39.8)
   resetFighter(P,0,1.8,Math.PI);
  /* volta pra academia sempre visivel e em pe (carro/round passado
     nao deixam corpo invisivel nem pose de KO/vitoria vazando) */
@@ -16109,34 +18191,8 @@ function enterGym(spawn){
    Entra pela porta da rua, anda pela sala (cama, sofa, TV,
    cozinha, trofeus; sobrado/mansao ganham saco de pancada),
    descansa pra recuperar o CORPO 1x por semana e sai pra rua. */
-function enterHome(){
- var h=houseInfo();if(!h)return;
- G.phase="home";G.phaseT=0;
- nearStation=null;_promptStation=null;_gymPromptCache="";
- gym.visible=false;setArenaVisible(false);setStationLabelsVisible(false);
- if(window.__homeVis)window.__homeVis.group.visible=true;
- COACH.model.root.visible=false;E.model.root.visible=false;
- if(typeof REF_F!=="undefined"){REF_F.model.root.visible=false;
-  if(REF_F._label)REF_F._label.visible=false;}
- [CUT_F,PREP_F,MGR_F].forEach(function(f){
-  f.model.root.visible=false;if(f._label)f._label.visible=false;});
- P.model.root.visible=true;P.attack=null;P.guard=false;P.down=false;
- P.speedNow=0;P.vel.set(0,0,0);P.pos.set(2.4,0,1.25);
- P.yaw=Math.PI;P.faceYaw=Math.PI;resetAnim(P);
- $("gymHint").innerHTML="🏠 <b>"+h.name+"</b> · tua casa na torcida · descansa pra recuperar o corpo";
- hideFightHud();$("trainHud").style.display="none";
- if(typeof camPos!=="undefined"){camPos.set(0,3.15,6.1);camTarget.set(0,.95,-.4);}
- sfx("good");refreshGymControls();
-}
-function exitHome(){
- if(window.__homeVis)window.__homeVis.group.visible=false;
- enterGym(false);
- P.pos.set(-3.95,0,9.0);P.yaw=Math.PI/2;P.faceYaw=P.yaw;P.vel.set(0,0,0);
- if(typeof camPos!=="undefined"){
-  var frame=gymCamFrame(window.innerWidth/Math.max(1,window.innerHeight));
-  camPos.copy(frame.pos);camTarget.copy(frame.look);}
- refreshGymControls();
-}
+function enterHome(){enterInterior("home");}
+function exitHome(){exitInterior();}
 function restHome(){
  var h=houseInfo();if(!h)return;
  var lf=life();
@@ -16145,7 +18201,8 @@ function restHome(){
    "</b> — semana que vem tem descanso de novo.",3.2);
   sfx("bad");return;}
  G.homeRestWeek=lf.weekN;
- var before=lf.body;lf.body=clamp(lf.body+h.rest,0,100);
+ var before=lf.body;
+ lf.body=clamp(lf.body+h.rest+(wealthTeamActive("nutri")?10:0),0,100);
  saveGame();updateChips();sfx("good");buzz(20);
  showBanner("🛏 Descanso em casa",
   "CORPO "+before+" → "+lf.body+" (+"+(lf.body-before)+"). "+h.name+" cuidando do campeão.",3);
@@ -16156,17 +18213,21 @@ function updateHome(dt){
  if(free&&PHONE3D.target===0)playerMove(dt,2.4);
  else P.vel.multiplyScalar(Math.max(0,1-dt*8));
  P.pos.x+=P.vel.x*dt;P.pos.z+=P.vel.z*dt;
- P.pos.x=clamp(P.pos.x,-3.05,3.05);
- P.pos.z=clamp(P.pos.z,-2.2,2.3);
- /* moveis solidos: cama, sofa, mesa, geladeira, saco (sobrado+) */
- var furn=[[-2.45,-1.55,.95],[-.55,-1.75,.85],[1.55,-.55,.72],[2.95,-2.05,.62]];
- if(houseTier()>=3)furn.push([2.75,.55,.58]);
+ var _int=(typeof CUR_INT!=="undefined"&&CUR_INT)?CUR_INT:null;
+ var _bx=_int?_int.bx:3.05,_bz0=_int?_int.bz0:-2.2,_bz1=_int?_int.bz1:2.3;
+ P.pos.x=clamp(P.pos.x,-_bx,_bx);
+ P.pos.z=clamp(P.pos.z,_bz0,_bz1);
+ /* moveis solidos do interior atual (casa ou loja) */
+ var furn;
+ if(_int&&_int.furn)furn=_int.furn;
+ else{furn=[[-2.45,-1.55,.95],[-.55,-1.75,.85],[1.55,-.55,.72],[2.95,-2.05,.62]];
+  if(houseTier()>=3)furn.push([2.75,.55,.58]);}
  furn.forEach(function(ob){
   var dx=P.pos.x-ob[0],dz=P.pos.z-ob[1],d=Math.hypot(dx,dz);
   if(d<ob[2]&&d>.001){P.pos.x=ob[0]+dx/d*ob[2];P.pos.z=ob[1]+dz/d*ob[2];}
  });
- P.pos.x=clamp(P.pos.x,-3.05,3.05);
- P.pos.z=clamp(P.pos.z,-2.2,2.3);
+ P.pos.x=clamp(P.pos.x,-_bx,_bx);
+ P.pos.z=clamp(P.pos.z,_bz0,_bz1);
  playerRing.visible=true;
  playerRing.position.set(P.pos.x,.04,P.pos.z);
  playerRing.material.opacity=.65+.3*Math.sin(G.time*4);
@@ -16177,7 +18238,7 @@ function updateHome(dt){
   var diff=((want-P.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
   P.yaw+=diff*clamp(dt*10,0,1);
  }
- HOME_STATIONS.forEach(function(st){
+ (typeof curStations==="function"?curStations():HOME_STATIONS).forEach(function(st){
   var on=st===nearStation;
   if(st.ring){st.ring.visible=true;
    st.ring.material.opacity=on?.95:.35;
@@ -16186,21 +18247,34 @@ function updateHome(dt){
   if(st.sprite){st.sprite.visible=true;
    st.sprite.material.opacity=on?1:.75;}
  });
+ if(_int&&_int.group&&_int.group.userData.people)
+  _int.group.userData.people.forEach(function(pp){
+   pp.phase+=dt*1.6;
+   pp.armL.rotation.x=Math.sin(pp.phase)*.14;
+   pp.armR.rotation.x=Math.sin(pp.phase*1.3+1)*.2;
+   pp.g.position.y=Math.sin(pp.phase*2)*.012;
+  });
  refreshGymControls();
 }
 function nearestGymStation(list){
- var best=null,bd=1e9;
+ var best=null,bd=1e9,bs=1e9;
  (list||GYM_STATIONS).forEach(function(st){
   if(st.person==="mgr"&&!teamMgr())return; /* sem empresário, sem prompt dele */
   var d=Math.hypot(P.pos.x-st.x,P.pos.z-st.z);
-  if(d<(st.r||1.2)+.35&&d<bd){bd=d;best=st;} /* raio próprio + tolerância do corpo no círculo */
+  /* prioridade pelo quanto entrou no raio DA estacao (d-r), nao
+     pela distancia crua: o quadro da chave (r curto) roubava o
+     prompt de quem estava colado no saco (r longo) na area de
+     sobreposicao entre os dois */
+  var score=d-(st.r||1.2);
+  if(d<(st.r||1.2)+.35&&score<bs){bs=score;bd=d;best=st;}
  });
  /* histerese: na fronteira entre duas estações o prompt não
     fica piscando/trocando — só troca se a outra estiver bem
     mais perto ou se saiu de vez do raio da atual */
  if(_promptStation&&best!==_promptStation){
   var curD=Math.hypot(P.pos.x-_promptStation.x,P.pos.z-_promptStation.z);
-  if(curD<(_promptStation.r||1.2)+.28&&(!best||bd>curD-.38))
+  var curScore=curD-(_promptStation.r||1.2);
+  if(curD<(_promptStation.r||1.2)+.28&&(!best||bs>curScore-.38))
    return _promptStation;
  }
  return best;
@@ -16221,13 +18295,13 @@ function doInteract(fromButton){
   }
   st=_promptStation;
  }
- nearStation=st||nearestGymStation();
+ nearStation=st||nearestGymStation(G.phase==="home"?(typeof curStations==="function"?curStations():HOME_STATIONS):GYM_STATIONS);
  if(!nearStation){
   /* longe demais: NÃO cobra, NÃO começa, NÃO teleporta — só avisa
      pra chegar perto da estação mais próxima (antes o E num raio
      generoso iniciava e cobrava o treino sem prompt nenhum) */
   var _bd=1e9,_near=null;
-  (G.phase==="home"?HOME_STATIONS:GYM_STATIONS).forEach(function(st2){
+  (G.phase==="home"?(typeof curStations==="function"?curStations():HOME_STATIONS):GYM_STATIONS).forEach(function(st2){
    if(st2.person==="mgr"&&!teamMgr())return;
    var _d=Math.hypot(P.pos.x-st2.x,P.pos.z-st2.z);
    if(_d<_bd){_bd=_d;_near=st2;}
@@ -16264,11 +18338,35 @@ function doInteract(fromButton){
  }
  if(id==="casa"){
   if(!houseTier()){
-   showCoachHint("🏠 <b>Casa à venda</b> bem aqui na rua, do lado da academia. Na loja tu vê cada casa, o preço e o que ela dá — comprada, ela é tua: entra e descansa.",3.6);
-   openShop();refreshGymControls();return;}
+   showCoachHint("🏠 <b>Casa à venda</b> bem aqui na rua. As <b>placas na calçada</b> mostram cada casa, o preço e o benefício — encosta numa placa pra comprar. Comprada, ela é tua: entra e descansa.",4.2);
+   refreshGymControls();return;}
   enterHome();return;}
  if(id==="descansar"){restHome();return;}
- if(id==="sairCasa"){exitHome();return;}
+ if(id==="sairCasa"||id==="sairLoja"){exitInterior();return;}
+ if(id==="geladeira"||id==="comer"){eatFood();refreshGymControls();return;}
+ if(id==="lojaRoupa"){enterInterior("roupa");return;}
+ if(id==="lojaMercado"){enterInterior("mercado");return;}
+ if(id==="lojaCarros"){enterInterior("carros");return;}
+ if(id.indexOf("buyEquip:")===0){buyOrToggleEquip(id.slice(9));refreshGymControls();return;}
+ if(id.indexOf("buyShop:")===0){buyShop(id.slice(8));refreshGymControls();return;}
+ if(id.indexOf("buyFood:")===0){buyFood(id.slice(8));refreshGymControls();return;}
+ if(id.indexOf("casaSign:")===0){buyShop(id.slice(9));refreshGymControls();return;}
+ if(id.indexOf("wealth:")===0){
+  var wid2=id.slice(7);
+  if(wid2==="academia"){
+   var nx2=nextAcademiaItem();
+   if(!nx2){showCoachHint("👑 <b>Centro do campeão</b>: a academia é tua e tá no topo. Agora é treinar e defender o cinturão.",3.4);sfx("good");}
+   else buyShop(nx2.id);
+   refreshGymControls();return;}
+  if(wid2.indexOf("team:")===0){hireWealthTeam(wid2.slice(5));refreshGymControls();return;}
+  if(wid2==="loja"){buyShop("lojaMercado");refreshGymControls();return;}
+  if(wid2==="festa"){throwParty();refreshGymControls();return;}
+  if(wid2==="invest"){investNovato();refreshGymControls();return;}
+ }
+ if(id.indexOf("vendor:")===0){
+  var _v=VENDOR_LINES[id.slice(7)]||"“Bem-vindo à rua do bairro, campeão.”";
+  _gymPromptMuteUntil=Date.now()+3600;
+  showCoachHint(_v,3.6);sfx("good");refreshGymControls();return;}
  if(id==="vestiario"){renderMenu();$("menuOverlay").classList.add("open");refreshGymControls();sfx("good");return;}
  if(id==="chave"||id==="hall"){openBracket();refreshGymControls();return;}
  if(id==="carro"){startCarRide();return;}
@@ -16345,6 +18443,12 @@ function updateCar(dt){
 }
 function updateGym(dt){
  var free=!gymOverlayOpen();
+ /* camera da rua funda: liga depois da casa/carro, desliga
+    voltando — o comando acompanha a camera (ver playerMove) */
+ if(P.pos.z>11.6)G._streetCam=true;
+ else if(P.pos.z<9.7)G._streetCam=false;
+ if(typeof updateWorldPeople==="function")updateWorldPeople(dt);
+ if(typeof worldStreetLook==="function")worldStreetLook();
  if(free&&PHONE3D.target===0){
   playerMove(dt,2.75);
  }else{P.vel.multiplyScalar(Math.max(0,1-dt*8));}
@@ -16369,11 +18473,16 @@ function updateGym(dt){
    [TEAM_SPOTS.cut[0],TEAM_SPOTS.cut[1],.74],
    [TEAM_SPOTS.prep[0],TEAM_SPOTS.prep[1],.74]];
   if(teamMgr())dyn.push([TEAM_SPOTS.mgr[0],TEAM_SPOTS.mgr[1],.74]);
+  dyn.push([-1.8,-5.15,.74],[1.9,-5.15,.74],[8.1,-2.55,.74]); /* equipe completa */
   if(gymGrowth.kids)gymGrowth.kids.forEach(function(k){
    if(k.visible)dyn.push([k.position.x,k.position.z,.64]);});
   if(window.__gymVis&&window.__gymVis.octGroup&&
      window.__gymVis.octGroup.visible&&window.__gymVis.octPts)
    window.__gymVis.octPts.forEach(function(pt){dyn.push([pt.x,pt.z,.48]);});
+  if(typeof WORLD_PEOPLE!=="undefined")WORLD_PEOPLE.forEach(function(pp){
+   if(pp.g.visible===false)return; /* gente da festa só barra quando a festa existe */
+   if(Math.abs(pp.g.position.z-P.pos.z)<3&&Math.abs(pp.g.position.x-P.pos.x)<3)
+    dyn.push([pp.g.position.x,pp.g.position.z,.66]);});
   return dyn;
  }
  resolveGymBody(P.pos,P.vel,gymDyn());
@@ -16414,6 +18523,13 @@ function updateGym(dt){
   P.yaw+=diff*clamp(dt*10,0,1);
  }
  COACH.speedNow=0;
+ if(window.__wealthTeamPeople)window.__wealthTeamPeople.forEach(function(pp){
+  pp.phase+=dt*1.7;
+  pp.armL.rotation.x=Math.sin(pp.phase)*.16;
+  pp.armR.rotation.x=Math.sin(pp.phase*1.3+1)*.22;
+  pp.g.position.y=Math.sin(pp.phase*2)*.012;
+  pp.g.rotation.y+=(((Math.atan2(P.pos.x-pp.g.position.x,P.pos.z-pp.g.position.z)
+   -pp.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*3);});
  COACH.yaw=Math.atan2(P.pos.x-COACH.pos.x,P.pos.z-COACH.pos.z);
  [CUT_F,PREP_F,MGR_F].forEach(function(f){f.speedNow=0;
   f.yaw=Math.atan2(P.pos.x-f.pos.x,P.pos.z-f.pos.z);});
@@ -16528,10 +18644,10 @@ function updateGym(dt){
    var sc=on?1.12+Math.sin(G.time*6)*.04:.92;
    st.sprite.scale.set(base*sc,base*.22*sc,1);
    /* longe some, perto acende: sem pilha de rótulo cobrindo a tela */
-   if(st.id==="carro"||st.id==="casa"){ /* só perto da porta/rua: de dentro da academia
+   if(st.id==="carro"||st.id==="casa"||st.street){ /* só perto da porta/rua: de dentro da academia
       o rótulo aparecia deslocado do carro, atrás da parede sul */
-    st.sprite.visible=P.pos.z>3.2||labD<5.2;
-    st.sprite.material.opacity=on?1:clamp(1.12-labD*.09,.38,.92);
+    st.sprite.visible=(P.pos.z>3.2&&labD<(st.street?11:5.2))||labD<5.2;
+    st.sprite.material.opacity=on?1:clamp(1.12-labD*.07,.3,.92);
    }else{
     /* colado na estação o rótulo some: quem fala é o prompt, sem
        placa gigante cortada na cara da câmera */
@@ -16540,7 +18656,7 @@ function updateGym(dt){
    }
    st.sprite.position.set(st.x,st.ly||2.45,st.z-(st.id==="forca"?.1:0));
   }
-  st.ring.visible=(labD<((st.id==="carro"||st.id==="casa")?5.2:3.4)||on)&&
+  st.ring.visible=(labD<((st.id==="carro"||st.id==="casa"||st.street)?6.5:3.4)||on)&&
    !(st.person==="mgr"&&!teamMgr());
   st.ring.material.opacity=on?.95:.32;
   var rs=on?1+Math.sin(G.time*6)*.12:1;
@@ -17761,25 +19877,46 @@ window.__rdqArbitroTest=function(){
  return out;
 };
 function updatePhone3d(dt){
+ /* de luva o celular fica guardado: so sai na mao livre, fora
+    da luta — nunca dentro da luva nem atravessando o braco */
+ if(P.model&&P.model.gloveWorn)PHONE3D.target=0;
  PHONE3D.t+=(PHONE3D.target-PHONE3D.t)*clamp(dt*7,0,1);
  if(Math.abs(PHONE3D.target-PHONE3D.t)<.01)PHONE3D.t=PHONE3D.target;
  var k=smooth(PHONE3D.t);
- phoneProp.visible=k>.02&&G.phase==="gym";
+ phoneProp.visible=k>.02&&(G.phase==="gym"||G.phase==="home")&&
+  !(P.model&&P.model.gloveWorn);
  if(!phoneProp.visible)return;
- /* modelo NA MÃO direita, tamanho de celular de verdade (antes
-    flutuava gigante na frente dele) */
- var fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);
- var hx=P.pos.x+fx*.34,hy=.78+k*.5,hz=P.pos.z+fz*.34;
+ if(phoneSkinM&&P.cfg&&P.cfg.skin)phoneSkinM.color.setHex(P.cfg.skin);
+ var fx=Math.sin(P.yaw),fz=Math.cos(P.yaw); /* frente dele */
+ var rx=-Math.cos(P.yaw),rz=Math.sin(P.yaw); /* direita dele */
+ /* bolso: quadril direito, aparelho encostado na perna */
+ var px=P.pos.x+rx*.21+fx*.10,py=.84,pz=P.pos.z+rz*.21+fz*.10;
+ /* mao direita de verdade: centro do aparelho adiante e acima
+    do punho, fora do antebraco, palma e dedos em volta dele */
+ var hx=P.pos.x+rx*.11+fx*.36,hy=1.24,hz=P.pos.z+rz*.11+fz*.36;
  var hand=P.model&&P.model.bones&&P.model.bones.RightHand;
- if(hand&&k>.5){
+ if(hand){
   hand.updateWorldMatrix(true,false);
   var hp=new THREE.Vector3();hand.getWorldPosition(hp);
-  var mix=clamp((k-.5)*2,0,1);
-  hx+=(hp.x-hx)*mix;hy+=(hp.y+.05-hy)*mix;hz+=(hp.z-hz)*mix;
+  if(isFinite(hp.x)&&isFinite(hp.y)&&isFinite(hp.z)){
+   hx=hp.x+rx*.012+fx*.078;hy=hp.y+.088;hz=hp.z+rz*.012+fz*.078;}
+ }else if(P.model&&P.model.armR&&P.model.armR.wrist){
+  /* corpo procedural: punho e grupo, mesma ancora */
+  P.model.armR.wrist.updateWorldMatrix(true,false);
+  var wp2=new THREE.Vector3();P.model.armR.wrist.getWorldPosition(wp2);
+  if(isFinite(wp2.x)&&isFinite(wp2.y)&&isFinite(wp2.z)){
+   hx=wp2.x+rx*.012+fx*.078;hy=wp2.y+.02;hz=wp2.z+rz*.012+fz*.078;}
  }
- phoneProp.position.set(hx,hy,hz);
- phoneProp.rotation.set(-.5*k,P.yaw,0);
- var sc=.16+k*.17;phoneProp.scale.set(sc,sc,sc);
+ phoneProp.position.set(lerp(px,hx,k),lerp(py,hy,k),lerp(pz,hz,k));
+ /* orientacao: +x direita dele, +y topo inclinado pra fora,
+    +z tela virada pra ele e um pouco pra cima, pro rosto */
+ var xAxis=new THREE.Vector3(rx,0,rz);
+ var yAxis=new THREE.Vector3(fx*.34,1,fz*.34).normalize();
+ var zAxis=new THREE.Vector3().crossVectors(xAxis,yAxis).normalize();
+ yAxis=new THREE.Vector3().crossVectors(zAxis,xAxis).normalize();
+ phoneProp.quaternion.setFromRotationMatrix(
+  new THREE.Matrix4().makeBasis(xAxis,yAxis,zAxis));
+ var sc=.72+.28*k;phoneProp.scale.set(sc,sc,sc);
 }
 
 var TRAIN=null;
@@ -18011,6 +20148,7 @@ function updateTraining(dt,realDt){
    [TEAM_SPOTS.cut[0],TEAM_SPOTS.cut[1],.74],
    [TEAM_SPOTS.prep[0],TEAM_SPOTS.prep[1],.74]];
   if(teamMgr())dyn.push([TEAM_SPOTS.mgr[0],TEAM_SPOTS.mgr[1],.74]);
+  dyn.push([-1.8,-5.15,.74],[1.9,-5.15,.74],[8.1,-2.55,.74]);
   if(gymGrowth.kids)gymGrowth.kids.forEach(function(k){
    if(k.visible)dyn.push([k.position.x,k.position.z,.64]);});
   return dyn;
@@ -18116,10 +20254,10 @@ function updateTraining(dt,realDt){
   var _bagBx=GYM_BAG.x+1.55*Math.sin(bagPivot.rotation.z),
    _bagBz=GYM_BAG.z-1.55*Math.sin(clamp(T.bagSwing,-.6,.6)),
    _bagDx=P.pos.x-_bagBx,_bagDz=P.pos.z-_bagBz;
-  if(Math.hypot(_bagDx,_bagDz)<.64){
+  if(Math.hypot(_bagDx,_bagDz)<.74){
    var _bagSide=P.pos.z>=GYM_BAG.z?1:-1;
    var _bagTz=P.pos.z-_bagSide*
-    Math.sqrt(Math.max(.64*.64-_bagDx*_bagDx,0));
+    Math.sqrt(Math.max(.74*.74-_bagDx*_bagDx,0));
    T.bagSwing=Math.asin(clamp(-(_bagTz-GYM_BAG.z)/1.55,-1,1));
    if(T.bagVel*_bagSide<0)T.bagVel*=-.3; /* bate no corpo e volta */
   }
@@ -18310,7 +20448,8 @@ function finishTraining(){
   clamp(Math.round(T.score/5.5*ageMods().xp),2,69); /* jovem aprende voando, veterano no osso */
  var xpBonus=xpBase?Math.round(xpBase*(prepXpMult(T.id)-1)):0;
  var xpShop=xpBase?Math.round(xpBase*(shopXpMult(T.id)-1)):0;
- var xpGain=xpBase+xpBonus+xpShop; /* preparador e academia comprada fazem o treino render */
+ var xpEquipe=(xpBase&&wealthTeamActive("treinador"))?Math.round(xpBase*.20):0;
+ var xpGain=xpBase+xpBonus+xpShop+xpEquipe; /* preparador, academia própria e treinador de elite fazem o treino render */
  var before=G.levels[T.id];
  G.xp[T.id]+=xpGain;
  var leveled=false;
@@ -18331,7 +20470,8 @@ function finishTraining(){
   "<div class='earnRow'><span>Inscrição</span><span class='amt'>"+(T.fee?"-"+fmt(T.fee):"da casa")+"</span></div>"+
   "<div class='earnRow'><span>Progresso de "+a.name+"</span><span class='amt'>+"+xpBase+" XP</span></div>"+
   (xpBonus?"<div class='earnRow'><span>🧢 "+teamPrep().name+" “"+teamPrep().nick+"” (preparador)</span><span class='amt'>+"+xpBonus+" XP</span></div>":"")+
-  (xpShop?"<div class='earnRow'><span>🏋 Academia da loja</span><span class='amt'>+"+xpShop+" XP</span></div>":"")+
+  (xpShop?"<div class='earnRow'><span>🏋 "+(academiaTier()?"Academia própria":"Academia da loja")+"</span><span class='amt'>+"+xpShop+" XP</span></div>":"")+
+  (xpEquipe?"<div class='earnRow'><span>🧢 Coach Renan (treinador de elite)</span><span class='amt'>+"+xpEquipe+" XP</span></div>":"")+
   "<div class='earnRow total'><span>"+a.name+"</span><span class='amt'>Nível "+G.levels[T.id]+(leveled?" ⬆":"")+" · "+Math.round(G.xp[T.id])+"%</span></div>"+
   "<div class='earnRow'><span>💪 Físico</span><span class='amt'>"+physiqueLabel()+" · "+Math.round(physiqueEvo()*100)+"%</span></div>";
  paintAmts("earnRows");
@@ -18397,7 +20537,13 @@ function playerMove(dt,baseSpeed){
  if(G.phase==="gym"||G.phase==="home"||G.phase==="training")sp=Math.min(sp,2.5); /* academia, casa e treino não são pista */
  var mv;
  if(autoMv)mv=autoMv;
- else if(G.phase==="gym"||G.phase==="home"||G.phase==="training"){
+ else if(G.phase==="gym"&&G._streetCam){
+  /* rua funda: camera atras do jogador olhando rua abaixo —
+     comando relativo a ela (pra cima = rua abaixo, pras lojas) */
+  var fwdS=new THREE.Vector3();camera.getWorldDirection(fwdS);fwdS.y=0;fwdS.normalize();
+  var rightS=new THREE.Vector3(-fwdS.z,0,fwdS.x);
+  mv=new THREE.Vector3().addScaledVector(fwdS,-iy).addScaledVector(rightS,ix);
+ }else if(G.phase==="gym"||G.phase==="home"||G.phase==="training"){
   /* academia, rua, casa e treino: direção fixa — direita é
      direita, pra baixo sai da estação. No treino o corpo gira
      pro Mestre/saco; comando relativo à câmera girava junto e
@@ -18956,12 +21102,13 @@ function updateCamera(dt){
    desired.x=clamp(desired.x,-8.35,8.35);
    desired.z=clamp(desired.z,-6.55,4.55);
   }else{
-   desired.x=clamp(desired.x,-3.8,3.8);
-   desired.z=clamp(desired.z,5.6,13.9);
+   desired.x=clamp(desired.x,-4.4,4.4);
+   desired.z=clamp(desired.z,5.6,44);
   }
   look.set(P.pos.x,1.18,P.pos.z);
  }else if(G.phase==="home"){
-  desired.set(P.pos.x*.32,aspect<.8?3.5:3.15,aspect<.8?7.0:6.1);
+  var _ci=(typeof CUR_INT!=="undefined"&&CUR_INT)?CUR_INT:null;
+  desired.set(P.pos.x*.32,aspect<.8?3.5:3.15,(aspect<.8?7.0:6.1)+(_ci?_ci.camZ||0:0));
   look.set(P.pos.x*.55,.95,-.4);
  }else if(G.phase==="gym"&&window.__rdqBoot&&window.__rdqBoot.active){
   /* carregamento: academia inteira no quadro, sem esconder a cena;
@@ -19164,6 +21311,53 @@ function updateCamera(dt){
    if(camPos.y>3.3&&Math.abs(camPos.x-GYM_BAG.x)<1.7&&
       Math.abs(camPos.z-GYM_BAG.z)<.3)
     camPos.z=GYM_BAG.z+(camPos.z>=GYM_BAG.z?.3:-.3); /* viga do suporte */
+  }
+  /* camera tambem nao entra em gente nem em poste/arvore/banco/
+     carro: colada num NPC ela enchia a tela com o corpo dele
+     (playtest). Empurra pra fora do cilindro e desliza ao redor,
+     igual ao corpo do jogador — sem prender nem teleportar. */
+  if(camPos.y<2.45&&!(camModeApplies()&&camMode()==="primeira")){
+   var _camPeople=[[GYM_COACH.x,GYM_COACH.z],
+    [TEAM_SPOTS.cut[0],TEAM_SPOTS.cut[1]],
+    [TEAM_SPOTS.prep[0],TEAM_SPOTS.prep[1]],
+    [-1.8,-5.15],[1.9,-5.15],[8.1,-2.55]];
+   if(teamMgr())_camPeople.push([TEAM_SPOTS.mgr[0],TEAM_SPOTS.mgr[1]]);
+   if(typeof WORLD_PEOPLE!=="undefined")WORLD_PEOPLE.forEach(function(pp){
+    if(pp.g.visible!==false&&
+       Math.abs(pp.g.position.z-camPos.z)<2&&
+       Math.abs(pp.g.position.x-camPos.x)<2)
+     _camPeople.push([pp.g.position.x,pp.g.position.z]);});
+   if(typeof gymGrowth!=="undefined"&&gymGrowth.kids)
+    gymGrowth.kids.forEach(function(k){
+     if(k.visible)_camPeople.push([k.position.x,k.position.z]);});
+   _camPeople.forEach(function(pp){
+    var dx=camPos.x-pp[0],dz=camPos.z-pp[1],d=Math.hypot(dx,dz);
+    if(d<.58){if(d<.001){dx=0;dz=1;d=1;}
+     camPos.x=pp[0]+dx/d*.58;camPos.z=pp[1]+dz/d*.58;}});
+   if(typeof GYM_CIRCLES!=="undefined")GYM_CIRCLES.forEach(function(ob){
+    if(ob[2]>.62)return; /* saco/corda/pneu ja tem regra propria */
+    var dx=camPos.x-ob[0],dz=camPos.z-ob[1],d=Math.hypot(dx,dz);
+    var need=Math.min(ob[2],.46);
+    if(d<need){if(d<.001){dx=0;dz=1;d=1;}
+     camPos.x=ob[0]+dx/d*need;camPos.z=ob[1]+dz/d*need;}});
+   if(camPos.y<1.95&&typeof GYM_RECTS!=="undefined")
+    GYM_RECTS.forEach(function(rc){
+     /* carro/moveis: camera nao pousa dentro da caixa deles */
+     if(camPos.x>rc[0]+.08&&camPos.x<rc[1]-.08&&
+        camPos.z>rc[2]+.08&&camPos.z<rc[3]-.08){
+      var exits=[[camPos.x-rc[0],"l"],[rc[1]-camPos.x,"r"],
+       [camPos.z-rc[2],"b"],[rc[3]-camPos.z,"f"]];
+      exits.sort(function(a,b){return a[0]-b[0];});
+      if(exits[0][1]==="l")camPos.x=rc[0]+.08;
+      else if(exits[0][1]==="r")camPos.x=rc[1]-.08;
+      else if(exits[0][1]==="b")camPos.z=rc[2]+.08;
+      else camPos.z=rc[3]-.08;
+     }});
+   /* empurrao nao fura parede: contenção de novo no fim */
+   if(camPos.z<=5.05){
+    camPos.x=clamp(camPos.x,-8.35,8.35);
+    camPos.z=clamp(camPos.z,-6.55,4.98);
+   }else camPos.x=clamp(camPos.x,-3.8,3.8);
   }
  }
  camera.position.copy(camPos);
@@ -19527,7 +21721,10 @@ function showCaption(html,secs,who){
  var now=Date.now();
  if(html===_captionLast.html&&now-_captionLast.at<8000)return;
  _captionLast={html:html,at:now};
- if(G.phase==="fighting")secs=Math.min(secs||3,3);
+ /* frase inteira na tela: o tempo acompanha o tamanho do texto,
+    sem teto de 3s cortando a narração no meio (playtest) */
+ var _len=String(html||"").replace(/<[^>]*>/g,"").length;
+ secs=Math.max(secs||3,clamp(1.2+_len/17,2.4,14));
  var _ch=$("coachHint");
  if(_ch&&!(typeof teachActive==="function"&&teachActive()))_ch.style.display="none";
  var el=$("caption");el.innerHTML=html;el.style.display="block";
@@ -20049,8 +22246,7 @@ function tvSay(who,text,opts){
  /* frase da decisão sai inteira: sem o teto de 6,5s que cortava
     a legenda no meio enquanto a voz ainda falava (playtest
     2026-12-29) — o tempo acompanha o tamanho do texto */
- var secs=clamp(1.1+text.length/(who==="narrador"?19:16.5),2.2,
-  opts.full?14:6.5);
+ var secs=clamp(1.1+text.length/(who==="narrador"?19:16.5),2.2,14);
  if(opts.full)TV.decisionUntil=now+(secs+.7)*1000+1500;
  TV.busyUntil=now+secs*1000;TV.busyPrio=prio;
  TV.lastText=text;TV.lastAt=now;
@@ -22181,10 +24377,15 @@ function lifeAfterFight(){
  var L=life();
  var hurt=clamp(1-(P.maxHp?P.hp/P.maxHp:1),0,1);
  var wear=4+Math.round(hurt*12)+(G.result&&G.result.how==="KO"&&!G.result.win?6:0);
- L.body=clamp(L.body-wear,0,100);
+ var fisio=wealthTeamActive("fisio");
+ if(fisio)wear=Math.max(1,Math.round(wear*.6)); /* fisio: corpo apanha 40% menos */
+ L.body=clamp(L.body-wear+(fisio?8:0),0,100);
  var wasClosed=L.closed;
  L.slots=[null,null,null];L.closed=false;L.weekN++;
- return {wear:wear,body:L.body,wasClosed:wasClosed};
+ /* semana nova: salário da equipe sai, aluguel entra, novato luta */
+ var wrows="";
+ try{wrows=wealthWeekly();}catch(e){}
+ return {wear:wear,body:L.body,wasClosed:wasClosed,fisio:fisio,rows:wrows};
 }
 /* ===== semana da luta: 3 batidas com escolha e preço ===== */
 var WEEK=[
@@ -22950,7 +25151,11 @@ function openCorner(card){
    " +"+_recE+" de vida. Os dois recuperam "+
    Math.round(JUSTICA_DA_LUTA.recoverFrac*100)+
    "% da vida que perderam — quem perdeu mais volta mais pontos, "+
-   "ninguém volta cheio.";
+   "ninguém volta cheio."+
+   (Math.max(swellLvl(P),swellLvl(E))>=SWELL_MIN?
+    " 🧊 Gelo no olho inchado no intervalo: o inchaço baixa, "+
+    "mas o machucado não some de uma vez — volta pro round "+
+    "ainda marcado.":"");
   var _rep=$("cornerReplyTxt");if(_rep){_rep.style.display="none";_rep.innerHTML="";}
   var _inp=$("cornerInput");if(_inp)_inp.value="";
   $("cornerChoiceNote").textContent=
@@ -24929,6 +27134,7 @@ function startFight(){
   sfx("bad");return false;
  }
  G.ghostFight=false;G.ghostOpp=null;G.ghostProfile=null;G.exFight=false;G.exOpp=null;G.exMode=null;
+ updateFightBanner();
  if(typeof resetGrapple==="function")resetGrapple();
  var o=opp();
  var deal=currentCageDeal();
@@ -25238,6 +27444,9 @@ function nextRound(){
     tvSay("comentarista",_tvRead,{prio:1});
   },1100);
  }
+ if(typeof drawScreen==="function")
+  drawScreen("ROUND "+G.round,"PONTOS 0 × 0 · CARTÕES "+
+   (G.score.card.length?cardsText(judgesNow()):"0 × 0"),"#38c8ff");
  updateHud();
 }
 function resetPositions(){
@@ -25275,6 +27484,7 @@ function resetPositions(){
  G._pDanger=false;G._eDanger=false;
 }
 function finishFight(){
+ G.money=Math.round(G.money); /* bolsa da tela = bolsa creditada, sem centavo escondido */
  var moneyBefore=G.money,oppIdBefore=currentOppId();
  var o=opp(),win=G.result&&G.result.win,ko=G.result&&G.result.how==="KO",
   sub=G.result&&G.result.how==="SUB",tko=G.result&&G.result.how==="TKO",
@@ -25541,10 +27751,12 @@ function finishFight(){
   " afinidade"+(_aff.ups.length?" · "+_aff.ups.join(" · "):"")+"</span></div>";
  if(_aff.ups.length)coachMsg+=" "+_aff.ups.join(". ")+".";
  var _life=lifeAfterFight();
- rows+="<div class='earnRow'><span>🏠 Corpo depois da luta</span><span class='amt'>−"+_life.wear+" · "+_life.body+" ("+bodyLabel(_life.body)+") · semana nova aberta</span></div>";
+ rows+="<div class='earnRow'><span>🏠 Corpo depois da luta</span><span class='amt'>−"+_life.wear+(_life.fisio?" (Dra. Camila cuidou)":"")+" · "+_life.body+" ("+bodyLabel(_life.body)+") · semana nova aberta</span></div>";
+ if(_life.rows)rows+=_life.rows; /* salário, aluguel e novato no contracheque */
  var _pf=postFightPhone(o,oppIdBefore,win,method,ko,tko,sub,dq);
  rows+=_pf.rows;coachMsg+=_pf.coach;
  try{var _tok=tokAfterFight(o,oppIdBefore,win,method,ko||tko||sub,draw);rows+=_tok.rows;coachMsg+=_tok.coach;}catch(e){}
+ G.money=Math.round(G.money);
  rows+="<div class='earnRow total'><span>Contracheque da luta</span><span class='amt'>"+fmt(G.money-moneyBefore)+"</span></div>";
   G.camp=null;G.planKey=null;G.planOpp=-1;G.week={};G.fightMods=null;G.cornerMods=null; /* camp, chave do plano e semana valem uma luta */
   G.cageDeal=null;G.fightVenue=null; /* negociacao era daquela luta grande */
@@ -26214,6 +28426,7 @@ function loop(ts){
     ninguem fora da grade nem invisivel atras do painel */
  if(["entrance","intro","fighting","roundEnd","decision","finished","result","replay","paused"].indexOf(G.phase)>=0)
    enforceArenaBounds();
+  syncGlovesForPhase(); /* luva so na luta, mao livre fora dela */
   var poseDt=(paused||G._bonecoHold)?0:(G.phase==="replay"?rawDt*REPLAY.speed:dt);
   var _teamShow=(G.phase==="gym"||!!G._variantesFreeze)&&!(window.__rdqBoot&&window.__rdqBoot.active&&!window.__rdqBoot.fightersReady);
   [[CUT_F,true],[PREP_F,true],[MGR_F,!!teamMgr()]].forEach(function(pair){
@@ -26224,7 +28437,14 @@ function loop(ts){
     if(show)f._label.position.set(f.pos.x,1.96,f.pos.z);}
    if(show)poseFighter(f,t,poseDt);
   });
-  if(G.phase==="gym"||G.phase==="car"||G.phase==="home"){
+  if(G.phase==="home"){
+   poseFighter(P,t,poseDt);
+   COACH.model.root.visible=false;E.model.root.visible=false;
+   REF_F.model.root.visible=false;if(REF_F._label)REF_F._label.visible=false;
+   if(typeof REP_F!=="undefined"){REP_F.model.root.visible=false;
+    if(REP_F._mic)REP_F._mic.visible=false;}
+   if(typeof padL!=="undefined"){padL.visible=false;padR.visible=false;}
+  }else if(G.phase==="gym"||G.phase==="car"){
    poseFighter(P,t,poseDt);poseFighter(COACH,t,poseDt);
    REF_F.model.root.visible=false;if(REF_F._label)REF_F._label.visible=false;
    E.model.root.visible=false;
@@ -27114,8 +29334,9 @@ function tokSanitize(s){
   return {id:num(v.id,999999),au:au,ty:v.ty,a:acc(v.a),b:acc(v.b),
    kind:TOK_KINDS.indexOf(v.kind)>=0?v.kind:"direto",
    win:v.win==null?null:!!v.win,method:str(v.method,40),
-   round:num(v.round,9),ti:str(v.ti,110),cap:str(v.cap,220),
-   nar:str(v.nar,520),views:num(v.views),likes:num(v.likes),
+   round:num(v.round,9),ti:cleanWords(str(v.ti,110)),
+   cap:cleanWords(str(v.cap,220)),
+   nar:cleanWords(str(v.nar,520)),views:num(v.views),likes:num(v.likes),
    at:num(v.at,9999999999999),seed:num(v.seed,999999),
    brand:str(v.brand,60),
    tag:Array.isArray(v.tag)?v.tag.slice(0,4).map(function(x){
@@ -27124,7 +29345,7 @@ function tokSanitize(s){
     return x!=null;}):null,
    cm:Array.isArray(v.cm)?v.cm.slice(0,24).filter(function(c){
     return c&&typeof c.text==="string";}).map(function(c){
-    return {who:str(c.who,44),text:str(c.text,220),me:!!c.me,
+    return {who:str(c.who,44),text:cleanWords(str(c.text,220)),me:!!c.me,
      lk:num(c.lk,999999),tag:str(c.tag,24)};}):[]};
  }
  if(Array.isArray(s.videos))
@@ -27955,11 +30176,9 @@ function tokTick(){
     }
    }
   });
-  Object.keys(t.fol).forEach(function(id){
-   var base=t.fol[id]||0;
-   var g=Math.round(base*.00045*mins*(.4+Math.random()));
-   if(g>0){t.fol[id]=base+g;t.gain[id]=(t.gain[id]||0)+g;}
-  });
+  /* seguidor NÃO sobe sozinho com o tempo nem olhando a tela:
+     só com motivo visível (luta, post, parceria) — playtest
+     2026-12-30 viu o número subir parado e voltar no reload */
   changed=true;
  }
  if(!t._histAt||now-t._histAt>50*60000){
@@ -29367,9 +31586,11 @@ function tokFeedList(){
   var f=list.filter(function(v){return v.id===tokView.focus;});
   if(f.length)return f;
  }
- if(tokView.tab==="following")
+ if(tokView.tab==="following"){
   list=list.filter(function(v){
    return v.au==="me"||t.following[v.au]||t.saved[v.id];});
+  list.sort(function(x,y){return y.at-x.at;}); /* mais novo primeiro */
+ }
  else
   list.sort(function(x,y){
    var sx=x.views/Math.pow(Math.max(1,(Date.now()-x.at)/3600000),.55)+
@@ -29628,10 +31849,29 @@ function renderTok(){
   if(tokView.focus!=null)
    html+="<button class='pBack' type='button' data-tokunfocus>‹ Voltar pro feed</button>";
   var list=tokFeedList();
-  if(!list.length)
-   html+="<p class='chatHint'>"+(tokView.tab==="following"?
-    "Segue uns lutadores nas <b>Contas</b> que os vídeos deles aparecem aqui.":
-    "Nenhum vídeo ainda — daqui a pouco o povo posta.")+"</p>";
+  if(tokView.tab==="following"){
+   var _folIds=Object.keys(t.following).filter(function(id){
+    return t.following[id];});
+   if(_folIds.length)
+    html+="<div class='tokAccounts' style='margin-bottom:10px'>"+
+     _folIds.map(function(id){
+      return "<div class='tokAccount'>"+
+       "<button class='tokWho' type='button' data-tokprofile='"+id+"'>"+
+       tokAvatar(id,40)+"<span><b>"+escHtml(tokFull(id))+"</b>"+
+       "<small>"+escHtml(tokHandle(id))+" · "+tokFmt(tokFol(id))+
+       " seguidores</small></span></button>"+tokFollowBtn(id)+"</div>";
+     }).join("")+"</div>";
+   else
+    html+="<p class='chatHint'>Tu ainda não segue ninguém — "+
+     "segue uns lutadores nas <b>Contas</b> que os vídeos deles "+
+     "aparecem aqui.</p>";
+  }
+  if(!list.length&&tokView.tab!=="following")
+   html+="<p class='chatHint'>Nenhum vídeo ainda — daqui a pouco o povo posta.</p>";
+  else if(!list.length&&tokView.tab==="following"&&
+   Object.keys(t.following).length)
+   html+="<p class='chatHint'>Quem tu segue ainda não postou vídeo novo — "+
+    "quando postar, aparece aqui primeiro.</p>";
   html+=list.slice(0,tokView.limit).map(tokCard).join("");
   if(list.length>tokView.limit)
    html+="<button class='ghostBtn' type='button' data-tokmore "+
@@ -29708,19 +31948,8 @@ function renderTok(){
  var badge=$("tokBadge");
  if(badge)badge.textContent=unseen?unseen+" novos":"";
  tokFillPortraits(box);
- /* o número de seguidores sobe na frente dos teus olhos */
- Array.prototype.forEach.call(
-  box.querySelectorAll("[data-tokfol]"),function(el){
-   var id=el.getAttribute("data-tokfol");
-   var alvo=tokFol(id==="me"||tokPerson(id)?id:+id);
-   var ini=Math.round(alvo*.94),t0=performance.now();
-   var passo=function(now){
-    var p=Math.min(1,(now-t0)/750);
-    el.textContent=tokFmt(Math.round(ini+(alvo-ini)*p));
-    if(p<1&&el.isConnected)requestAnimationFrame(passo);
-   };
-   requestAnimationFrame(passo);
-  });
+ /* seguidor mostra o número exato e parado: nada de contagem
+    animada fingindo crescimento só de abrir a tela */
  if(tokView.mode==="feed"&&typeof neuralFetch==="function"){
   list.slice(0,3).forEach(function(v,i){
    setTimeout(function(){
@@ -29792,6 +32021,7 @@ function tokBind(box){
   else{t.following[id]=true;
    t.fol[id]=tokFol(tokPerson(id)?id:+id)+1;}
   sfx("good");buzz(12);saveGame();
+  if(tokView.mode==="feed"&&tokView.tab==="following"){renderTok();return;}
   Array.prototype.forEach.call(
    document.querySelectorAll("[data-tokfollow='"+id+"']"),
    function(b){b.classList.toggle("on",!!t.following[id]);
@@ -31258,13 +33488,14 @@ function openPhone(){
  if($("phoneOverlay").classList.contains("open")||phoneOpening)return;
  G._phonePostFight=false;
  audio();renderPhone();showPhoneApp("home");
- if(G.phase==="gym"&&!REDUCED){
-  phoneOpening=true;P.vel.set(0,0,0);P.yaw=0;PHONE3D.target=1;sfx("good");
+ if((G.phase==="gym"||G.phase==="home")&&!REDUCED){
+  phoneOpening=true;P.vel.set(0,0,0);if(G.phase==="gym")P.yaw=0;PHONE3D.target=1;sfx("good");
   setTimeout(function(){
    phoneOpening=false;$("phoneOverlay").classList.add("open");refreshGymControls();
   },520);
  }else{
   if(G.phase==="gym"){P.yaw=0;PHONE3D.target=1;}
+  if(G.phase==="home")PHONE3D.target=1;
   $("phoneOverlay").classList.add("open");refreshGymControls();
  }
 }
@@ -31533,7 +33764,7 @@ function startGhostFight(profile,own){
  G.ghostProfile=profile;G.ghostOwn=!!own;
  profile._style=ghostStyle(profile);
  G.exFight=false;G.exOpp=null;G.exMode=null;
- G.ghostOpp=ghostOpponent(profile,own);G.ghostFight=true;
+ G.ghostOpp=ghostOpponent(profile,own);G.ghostFight=true;updateFightBanner();
  G.fightVenue={venue:"ginasio",cage:"media",big:false,mult:1,fame:0,base:0,prize:0};
  applyVenueVisual("ginasio","media");
  var o=G.ghostOpp;
@@ -31753,6 +33984,28 @@ function ladderOpp(step){
  var over=Math.max(0,step-12); /* passou do topo: continua endurecendo */
  return scaledOpp(base,1+(step-1)*.045+over*.03,1+(step-1)*.03+over*.02);
 }
+/* faixa pendurada na arquibancada diz o tipo certo da luta:
+   TORNEIO só na chave; contrato/revanche, desafio, escada,
+   rápida e fantasma têm a faixa deles (playtest 2026-12-30) */
+function updateFightBanner(){
+ var tex=window.__fightBannerTex;if(!tex||!tex.image)return;
+ var m=G.exMode||{},txt="TORNEIO";
+ if(G.ghostFight)txt="FANTASMA";
+ else if(G.exFight){
+  txt=m.type==="contrato"?(m.trilogy?"TRILOGIA":"CONTRATO"):
+   m.type==="daily"?"DESAFIO DO DIA":
+   m.type==="ladder"?"ESCADA":
+   m.type==="heavy"?"PESADOS":"LUTA RÁPIDA";
+ }
+ var x=tex.image.getContext("2d"),w=tex.image.width,h=tex.image.height;
+ x.fillStyle="#b8860b";x.fillRect(0,0,w,h);
+ x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=6;
+ x.strokeRect(8,8,w-16,h-16);
+ x.fillStyle="#ffffff";x.textAlign="center";
+ x.font="italic 900 "+(txt.length>12?42:54)+"px Archivo, Arial";
+ x.fillText(txt,w/2,66);
+ tex.needsUpdate=true;
+}
 function exBannerLine(){
  var m=G.exMode||{};
  if(m.type==="contrato")return (m.trilogy?"🔥 TRILOGIA":"📝 Contrato de revanche")+
@@ -31819,7 +34072,7 @@ function startExtraFight(type,step){
   G.exMode={type:"quick",oppId:qid};
   G.exOpp=scaledOpp(OPPONENTS[qid],1,1);
  }
- G.exFight=true;
+ G.exFight=true;updateFightBanner();
  var _ev=type==="daily"?VENUES[0]:(type==="heavy"||type==="contrato")?VENUES[2]:type==="ladder"?(step>=9?VENUES[2]:(step>=5?VENUES[1]:VENUES[0])):VENUES[1];
  G.fightVenue={venue:_ev.id,cage:_ev.cage,big:false,mult:1,fame:0,base:0,prize:0,
   country:type==="contrato"?countryForContract(G.exMode.oppId,G.exMode.meetings).id:"brasil"};
